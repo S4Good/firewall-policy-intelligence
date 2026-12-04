@@ -11,6 +11,16 @@ from typing import Any
 
 import pandas as pd
 
+from fpi.adapters.batfish import BATFISH_UNAVAILABLE_MESSAGE, evaluate_batfish
+from fpi.adapters.mangle import evaluate_mangle
+from fpi.benchmarking import compare_with_ground_truth
+from fpi.findings import PROBLEM_CATALOGUE, aggregate_findings, summarize_findings
+from fpi.ingestion import DatasetBundle, load_dataset
+from fpi.ingestion.telemetry import analyze_usage_telemetry_duckdb
+from fpi.normalization import normalize_dataset
+from fpi.process_intelligence import analyze_change_process
+from fpi.schema import validate_dataset
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -21,16 +31,6 @@ def _portable_path(path: Path) -> str:
         return Path(os.path.relpath(resolved, REPO_ROOT)).as_posix()
     except ValueError:
         return resolved.as_posix()
-
-from fpi.adapters.batfish import BATFISH_UNAVAILABLE_MESSAGE, evaluate_batfish
-from fpi.adapters.mangle import evaluate_mangle
-from fpi.benchmarking import compare_with_ground_truth
-from fpi.findings import PROBLEM_CATALOGUE, aggregate_findings, summarize_findings
-from fpi.ingestion import DatasetBundle, load_dataset
-from fpi.ingestion.telemetry import analyze_usage_telemetry_duckdb
-from fpi.normalization import normalize_dataset
-from fpi.process_intelligence import analyze_change_process
-from fpi.schema import validate_dataset
 
 # Categories that require packet-space / ACL reachability semantics (Batfish)
 _BATFISH_CATEGORY_SPECS: dict[str, tuple[str, str, str]] = {

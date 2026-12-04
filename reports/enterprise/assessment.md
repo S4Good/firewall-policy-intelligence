@@ -15,7 +15,7 @@
   - Intentional exceptions (explicitly approved): **2**
 - **Usage Telemetry Completeness (DuckDB):** **99.68%** complete (291,075 / 292,000); **771 / 800** rules (96.38%) have full 365-day coverage.
 - **Batfish Packet-Space & Reachability Status:** Verified (`Batfish 2026.08.27.3685`): 5 device configs parsed (`PASSED`), 0 init issues, 0 parse warnings, 10 Layer 3 edges, 141 routes.
-- **Total Pipeline Execution Time:** 15.008 s.
+- **Total Pipeline Execution Time:** 15.343 s.
 
 ## 2. Scope, Architecture, and Engine Attribution
 
@@ -32,11 +32,11 @@
 
 | Engine | Version | Status | Analysis Status | Runtime | Scope |
 |---|---|---|---|---:|---|
-| Batfish / Pybatfish (`pybatfish`) | `2026.08.27.3685` | Batfish snapshot parsed and verified. | `parsed` | 11.228 s | Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10). |
-| Google Mangle via codeberg.org/TauCeti/mangle-go (`mangle-go`) | `0.7.0` | available | `completed` | 1.736 s | Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs. |
-| DuckDB Telemetry Analytics (`duckdb`) | `2.0.1` | available | `completed` | 0.092 s | SQL aggregation of rule usage telemetry completeness and zero-hit windows. |
-| Open Process Intelligence (`opi`) | `0.1.0` | available | `completed` | 0.052 s | Change-request process discovery, variants, throughput, and bottlenecks. |
-| FPI Custom Governance Checks (`fpi-custom-governance-check`) | `1.0` | available | `completed` | 0.838 s | Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata. |
+| Batfish / Pybatfish (`pybatfish`) | `2026.08.27.3685` | Batfish snapshot parsed and verified. | `parsed` | 11.059 s | Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10). |
+| Google Mangle via codeberg.org/TauCeti/mangle-go (`mangle-go`) | `0.7.0` | available | `completed` | 2.093 s | Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs. |
+| DuckDB Telemetry Analytics (`duckdb`) | `2.0.1` | available | `completed` | 0.101 s | SQL aggregation of rule usage telemetry completeness and zero-hit windows. |
+| Open Process Intelligence (`opi`) | `0.1.0` | available | `completed` | 0.067 s | Change-request process discovery, variants, throughput, and bottlenecks. |
+| FPI Custom Governance Checks (`fpi-custom-governance-check`) | `1.0` | available | `completed` | 0.926 s | Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata. |
 
 ### Assessment Coverage Matrix (P01–P12)
 
@@ -129,7 +129,7 @@
 
 ## 5. Process Intelligence (Genuine OPI Results)
 
-- **Engine:** Open Process Intelligence `v0.1.0` (0.052 s) | **Cases:** 500 | **Events:** 2,037
+- **Engine:** Open Process Intelligence `v0.1.0` (0.067 s) | **Cases:** 500 | **Events:** 2,037
 - **Throughput:** Mean **13.88 d**, Median **4.00 d**, P90 **33.60 d**, Max **100.00 d**.
 
 | # | Process Variant | Cases | Share (%) |

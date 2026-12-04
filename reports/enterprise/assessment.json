@@ -162,7 +162,7 @@
     "display_status": "Batfish snapshot parsed and verified.",
     "endpoint": "localhost:9996",
     "engine": "pybatfish",
-    "execution_time_seconds": 11.22813,
+    "execution_time_seconds": 11.05887,
     "findings": [
       {
         "category_id": "P02",
@@ -790,7 +790,7 @@
       }
     ],
     "snapshot": "enterprise",
-    "snapshot_directory": "C:\\Users\\shkh\\Projects\\synthetic-firewall-enterprise\\snapshots\\synthetic\\enterprise",
+    "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/enterprise",
     "snapshot_validation": {
       "config_file_count": 5,
       "config_files": [
@@ -814,7 +814,7 @@
       "interface_attachment": "modelled_and_exported",
       "manifest_present": true,
       "routing_protocol": "ospf_area_0",
-      "snapshot_directory": "C:\\Users\\shkh\\Projects\\synthetic-firewall-enterprise\\snapshots\\synthetic\\enterprise",
+      "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/enterprise",
       "snapshot_layout": "configs",
       "temporary_rules_exported": [
         {
@@ -1002,7 +1002,7 @@
       "display_status": "Batfish snapshot parsed and verified.",
       "endpoint": "localhost:9996",
       "engine": "pybatfish",
-      "execution_time_seconds": 11.22813,
+      "execution_time_seconds": 11.05887,
       "p02_differential_verification": {
         "candidates_tested": 5,
         "differing_flow_rows": 0,
@@ -1098,7 +1098,7 @@
         }
       ],
       "snapshot": "enterprise",
-      "snapshot_directory": "C:\\Users\\shkh\\Projects\\synthetic-firewall-enterprise\\snapshots\\synthetic\\enterprise",
+      "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/enterprise",
       "snapshot_validation": {
         "config_file_count": 5,
         "config_files": [
@@ -1122,7 +1122,7 @@
         "interface_attachment": "modelled_and_exported",
         "manifest_present": true,
         "routing_protocol": "ospf_area_0",
-        "snapshot_directory": "C:\\Users\\shkh\\Projects\\synthetic-firewall-enterprise\\snapshots\\synthetic\\enterprise",
+        "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/enterprise",
         "snapshot_layout": "configs",
         "temporary_rules_exported": [
           {
@@ -1147,7 +1147,7 @@
       "status": "available"
     },
     "custom_governance": {
-      "execution_time_seconds": 0.837772,
+      "execution_time_seconds": 0.926403,
       "origin": "FPI deterministic policy checks (not OPI findings)",
       "review_sla_days": 30,
       "rule_review_interval_days": 180,
@@ -9049,7 +9049,7 @@
       ],
       "complete_records": 291075,
       "engine": "DuckDB",
-      "execution_time_seconds": 0.092368,
+      "execution_time_seconds": 0.101407,
       "missing_records": 925,
       "observation_days": 365,
       "record_completeness_pct": 99.68,
@@ -9073,7 +9073,7 @@
       "analysis_status": "completed",
       "engine": "Google Mangle via codeberg.org/TauCeti/mangle-go",
       "engine_version": "0.7.0",
-      "execution_time_seconds": 1.735766,
+      "execution_time_seconds": 2.092864,
       "findings": [
         {
           "category_id": "P07",
@@ -10701,7 +10701,7 @@
       },
       "engine": "Open Process Intelligence",
       "event_count": 2037,
-      "execution_time_seconds": 0.052164,
+      "execution_time_seconds": 0.06669,
       "start_activities": {
         "request_submitted": 500
       },
@@ -10754,18 +10754,18 @@
     }
   },
   "execution_timings_seconds": {
-    "aggregation_seconds": 0.004113,
-    "batfish_seconds": 11.22813,
+    "aggregation_seconds": 0.007739,
+    "batfish_seconds": 11.05887,
     "benchmark_seconds": 0.0,
-    "custom_governance_seconds": 0.837772,
-    "duckdb_telemetry_seconds": 0.092368,
-    "ingestion_seconds": 0.204422,
-    "mangle_seconds": 1.735766,
-    "normalization_seconds": 0.064892,
-    "opi_seconds": 0.052164,
-    "summary_seconds": 0.079007,
-    "total_seconds": 15.00798,
-    "validation_seconds": 0.705044
+    "custom_governance_seconds": 0.926403,
+    "duckdb_telemetry_seconds": 0.101407,
+    "ingestion_seconds": 0.220785,
+    "mangle_seconds": 2.092864,
+    "normalization_seconds": 0.069565,
+    "opi_seconds": 0.06669,
+    "summary_seconds": 0.125423,
+    "total_seconds": 15.342693,
+    "validation_seconds": 0.668592
   },
   "findings": [
     {
@@ -37679,7 +37679,7 @@
       "verification_requirements": "Verify change-ticket records, management approvals, and attestation timestamps against current organizational policy thresholds."
     }
   ],
-  "input_directory": "C:\\Users\\shkh\\Projects\\synthetic-firewall-enterprise\\data\\synthetic\\enterprise",
+  "input_directory": "../synthetic-firewall-enterprise/data/synthetic/enterprise",
   "schema_version": "1.2",
   "summary": {
     "assessment_coverage": [
@@ -37833,7 +37833,7 @@
         "analysis_status": "parsed",
         "display_status": "Batfish snapshot parsed and verified.",
         "engine_id": "pybatfish",
-        "execution_time_seconds": 11.22813,
+        "execution_time_seconds": 11.05887,
         "name": "Batfish / Pybatfish",
         "scope": "Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10).",
         "status": "available",
@@ -37842,7 +37842,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "mangle-go",
-        "execution_time_seconds": 1.735766,
+        "execution_time_seconds": 2.092864,
         "name": "Google Mangle via codeberg.org/TauCeti/mangle-go",
         "scope": "Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs.",
         "status": "available",
@@ -37851,7 +37851,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "duckdb",
-        "execution_time_seconds": 0.092368,
+        "execution_time_seconds": 0.101407,
         "name": "DuckDB Telemetry Analytics",
         "scope": "SQL aggregation of rule usage telemetry completeness and zero-hit windows.",
         "status": "available",
@@ -37860,7 +37860,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "opi",
-        "execution_time_seconds": 0.052164,
+        "execution_time_seconds": 0.06669,
         "name": "Open Process Intelligence",
         "scope": "Change-request process discovery, variants, throughput, and bottlenecks.",
         "status": "available",
@@ -37869,7 +37869,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "fpi-custom-governance-check",
-        "execution_time_seconds": 0.837772,
+        "execution_time_seconds": 0.926403,
         "name": "FPI Custom Governance Checks",
         "scope": "Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata.",
         "status": "available",
@@ -38403,7 +38403,7 @@
       ],
       "complete_records": 291075,
       "engine": "DuckDB",
-      "execution_time_seconds": 0.092368,
+      "execution_time_seconds": 0.101407,
       "missing_records": 925,
       "observation_days": 365,
       "record_completeness_pct": 99.68,
