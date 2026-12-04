@@ -1,0 +1,47 @@
+"""Visualization and dashboard data preparation helpers."""
+
+from fpi.visualization.dashboard_data import (
+    assessment_coverage_figure,
+    build_engine_availability_table,
+    change_throughput_histogram,
+    declared_topology_figure,
+    declared_zone_matrix_figure,
+    engine_timings_figure,
+    filter_findings,
+    filter_rules_frame,
+    findings_by_category_figure,
+    findings_by_firewall_figure,
+    load_json_report,
+    load_operational_bundle,
+    opi_bottlenecks_figure,
+    opi_dfg_figure,
+    opi_variants_figure,
+    prepare_change_lifecycle_frame,
+    prepare_declared_zone_flows,
+    prepare_findings_frame,
+    prepare_rule_explorer_frame,
+)
+from fpi.visualization.summary import findings_figure
+
+__all__ = [
+    "assessment_coverage_figure",
+    "build_engine_availability_table",
+    "change_throughput_histogram",
+    "declared_topology_figure",
+    "declared_zone_matrix_figure",
+    "engine_timings_figure",
+    "filter_findings",
+    "filter_rules_frame",
+    "findings_by_category_figure",
+    "findings_by_firewall_figure",
+    "findings_figure",
+    "load_json_report",
+    "load_operational_bundle",
+    "opi_bottlenecks_figure",
+    "opi_dfg_figure",
+    "opi_variants_figure",
+    "prepare_change_lifecycle_frame",
+    "prepare_declared_zone_flows",
+    "prepare_findings_frame",
+    "prepare_rule_explorer_frame",
+]

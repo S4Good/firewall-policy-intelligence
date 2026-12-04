@@ -1,0 +1,2612 @@
+{
+  "assessment_date": "2026-12-04",
+  "batfish": {
+    "analysis_status": "parsed",
+    "categories_evaluated": [
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P07",
+      "P09",
+      "P10"
+    ],
+    "component_versions": {
+      "Batfish": "2026.08.27.3685",
+      "api_version": "0.0.0"
+    },
+    "cross_firewall_checks": [
+      {
+        "consistent": true,
+        "effective_actions": {
+          "FW-03": "PERMIT",
+          "FW-04": "PERMIT"
+        },
+        "firewalls": [
+          "FW-03",
+          "FW-04"
+        ],
+        "policy_id": "POL-CONSISTENT",
+        "rule_ids": [
+          "REF-R031",
+          "REF-R032"
+        ]
+      },
+      {
+        "consistent": false,
+        "effective_actions": {
+          "FW-01": "PERMIT",
+          "FW-02": "DENY"
+        },
+        "firewalls": [
+          "FW-01",
+          "FW-02"
+        ],
+        "policy_id": "POL-CUSTOMER-API",
+        "rule_ids": [
+          "REF-R016",
+          "REF-R017"
+        ]
+      }
+    ],
+    "diagnostics": {
+      "init_issues_count": 0,
+      "interface_count": 23,
+      "layer3_edge_count": 10,
+      "layer3_edges": [
+        {
+          "IPs": [
+            "172.16.0.1"
+          ],
+          "Interface": "fw-01[GigabitEthernet0/10]",
+          "Remote_IPs": [
+            "172.16.0.2"
+          ],
+          "Remote_Interface": "fw-02[GigabitEthernet0/10]"
+        },
+        {
+          "IPs": [
+            "172.16.0.2"
+          ],
+          "Interface": "fw-02[GigabitEthernet0/10]",
+          "Remote_IPs": [
+            "172.16.0.1"
+          ],
+          "Remote_Interface": "fw-01[GigabitEthernet0/10]"
+        },
+        {
+          "IPs": [
+            "172.16.0.5"
+          ],
+          "Interface": "fw-02[GigabitEthernet0/11]",
+          "Remote_IPs": [
+            "172.16.0.6"
+          ],
+          "Remote_Interface": "fw-03[GigabitEthernet0/10]"
+        },
+        {
+          "IPs": [
+            "172.16.0.9"
+          ],
+          "Interface": "fw-02[GigabitEthernet0/12]",
+          "Remote_IPs": [
+            "172.16.0.10"
+          ],
+          "Remote_Interface": "fw-04[GigabitEthernet0/10]"
+        },
+        {
+          "IPs": [
+            "172.16.0.6"
+          ],
+          "Interface": "fw-03[GigabitEthernet0/10]",
+          "Remote_IPs": [
+            "172.16.0.5"
+          ],
+          "Remote_Interface": "fw-02[GigabitEthernet0/11]"
+        },
+        {
+          "IPs": [
+            "172.16.0.17"
+          ],
+          "Interface": "fw-03[GigabitEthernet0/11]",
+          "Remote_IPs": [
+            "172.16.0.18"
+          ],
+          "Remote_Interface": "fw-04[GigabitEthernet0/12]"
+        },
+        {
+          "IPs": [
+            "172.16.0.10"
+          ],
+          "Interface": "fw-04[GigabitEthernet0/10]",
+          "Remote_IPs": [
+            "172.16.0.9"
+          ],
+          "Remote_Interface": "fw-02[GigabitEthernet0/12]"
+        },
+        {
+          "IPs": [
+            "172.16.0.13"
+          ],
+          "Interface": "fw-04[GigabitEthernet0/11]",
+          "Remote_IPs": [
+            "172.16.0.14"
+          ],
+          "Remote_Interface": "fw-05[GigabitEthernet0/10]"
+        },
+        {
+          "IPs": [
+            "172.16.0.18"
+          ],
+          "Interface": "fw-04[GigabitEthernet0/12]",
+          "Remote_IPs": [
+            "172.16.0.17"
+          ],
+          "Remote_Interface": "fw-03[GigabitEthernet0/11]"
+        },
+        {
+          "IPs": [
+            "172.16.0.14"
+          ],
+          "Interface": "fw-05[GigabitEthernet0/10]",
+          "Remote_IPs": [
+            "172.16.0.13"
+          ],
+          "Remote_Interface": "fw-04[GigabitEthernet0/11]"
+        }
+      ],
+      "parse_warnings_count": 0,
+      "route_count": 111,
+      "vi_conversion_warnings_count": 0
+    },
+    "display_status": "Batfish snapshot parsed and verified.",
+    "endpoint": "localhost:9996",
+    "engine": "pybatfish",
+    "execution_time_seconds": 10.254287,
+    "findings": [
+      {
+        "category_id": "P02",
+        "confidence": 0.95,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+            ],
+            "blocking_rule_ids": [
+              "REF-R001"
+            ],
+            "differential_differences_count": 0,
+            "filter": "FW-01-IN",
+            "kind": "batfish_differential_compare_filters",
+            "node": "fw-01",
+            "questions": [
+              "filterLineReachability",
+              "compareFilters"
+            ],
+            "redundant_line": "20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+          }
+        ],
+        "finding_id": "FIND-P02-REF-R002",
+        "severity": "medium",
+        "source_engine": "pybatfish",
+        "status": "candidate",
+        "subject_ids": [
+          "REF-R002"
+        ],
+        "summary": "Batfish filterLineReachability and differential compareFilters verified that removing same-action rule REF-R002 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review."
+      },
+      {
+        "category_id": "P02",
+        "confidence": 0.95,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "30 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 8443"
+            ],
+            "blocking_rule_ids": [
+              "REF-R003"
+            ],
+            "differential_differences_count": 0,
+            "filter": "FW-01-IN",
+            "kind": "batfish_differential_compare_filters",
+            "node": "fw-01",
+            "questions": [
+              "filterLineReachability",
+              "compareFilters"
+            ],
+            "redundant_line": "40 permit tcp 10.10.20.0 0.0.0.255 10.20.20.0 0.0.0.255 eq 8443"
+          }
+        ],
+        "finding_id": "FIND-P02-REF-R004",
+        "severity": "medium",
+        "source_engine": "pybatfish",
+        "status": "candidate",
+        "subject_ids": [
+          "REF-R004"
+        ],
+        "summary": "Batfish filterLineReachability and differential compareFilters verified that removing same-action rule REF-R004 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review."
+      },
+      {
+        "category_id": "P02",
+        "confidence": 0.95,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "50 deny tcp 10.10.30.0 0.0.0.255 10.20.30.0 0.0.0.255 eq 22"
+            ],
+            "blocking_rule_ids": [
+              "REF-R005"
+            ],
+            "differential_differences_count": 0,
+            "filter": "FW-01-IN",
+            "kind": "batfish_differential_compare_filters",
+            "node": "fw-01",
+            "questions": [
+              "filterLineReachability",
+              "compareFilters"
+            ],
+            "redundant_line": "60 deny tcp host 10.10.30.8 host 10.20.30.8 eq 22"
+          }
+        ],
+        "finding_id": "FIND-P02-REF-R006",
+        "severity": "medium",
+        "source_engine": "pybatfish",
+        "status": "candidate",
+        "subject_ids": [
+          "REF-R006"
+        ],
+        "summary": "Batfish filterLineReachability and differential compareFilters verified that removing same-action rule REF-R006 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review."
+      },
+      {
+        "category_id": "P02",
+        "confidence": 0.95,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+            ],
+            "blocking_rule_ids": [
+              "REF-R001"
+            ],
+            "differential_differences_count": 0,
+            "filter": "FW-01-IN",
+            "kind": "batfish_differential_compare_filters",
+            "node": "fw-01",
+            "questions": [
+              "filterLineReachability",
+              "compareFilters"
+            ],
+            "redundant_line": "160 permit tcp 10.10.50.0 0.0.0.255 10.20.50.0 0.0.0.255 eq 443"
+          }
+        ],
+        "finding_id": "FIND-P02-REF-R016",
+        "severity": "medium",
+        "source_engine": "pybatfish",
+        "status": "candidate",
+        "subject_ids": [
+          "REF-R016"
+        ],
+        "summary": "Batfish filterLineReachability and differential compareFilters verified that removing same-action rule REF-R016 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review."
+      },
+      {
+        "category_id": "P02",
+        "confidence": 0.95,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "260 permit udp 10.10.160.0 0.0.0.255 10.20.160.0 0.0.0.255 eq 7504"
+            ],
+            "blocking_rule_ids": [
+              "REF-R026"
+            ],
+            "differential_differences_count": 0,
+            "filter": "FW-01-IN",
+            "kind": "batfish_differential_compare_filters",
+            "node": "fw-01",
+            "questions": [
+              "filterLineReachability",
+              "compareFilters"
+            ],
+            "redundant_line": "270 permit udp 10.10.160.128 0.0.0.127 10.20.160.128 0.0.0.127 eq 7504"
+          }
+        ],
+        "finding_id": "FIND-P02-REF-R027",
+        "severity": "medium",
+        "source_engine": "pybatfish",
+        "status": "candidate",
+        "subject_ids": [
+          "REF-R027"
+        ],
+        "summary": "Batfish filterLineReachability and differential compareFilters verified that removing same-action rule REF-R027 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review."
+      },
+      {
+        "category_id": "P03",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+            ],
+            "blocking_rule_ids": [
+              "REF-R001"
+            ],
+            "different_action": false,
+            "filter": "FW-01-IN",
+            "kind": "batfish_filter_line_reachability",
+            "node": "fw-01",
+            "question": "filterLineReachability",
+            "reason": "BLOCKING_LINES",
+            "unreachable_action": "PERMIT",
+            "unreachable_line": "20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+          }
+        ],
+        "finding_id": "FIND-P03-REF-R002",
+        "severity": "high",
+        "source_engine": "pybatfish",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R002"
+        ],
+        "summary": "Batfish filterLineReachability confirmed rule REF-R002 is completely unreachable on FW-01:FW-01-IN, shadowed by REF-R001."
+      },
+      {
+        "category_id": "P03",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "30 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 8443"
+            ],
+            "blocking_rule_ids": [
+              "REF-R003"
+            ],
+            "different_action": false,
+            "filter": "FW-01-IN",
+            "kind": "batfish_filter_line_reachability",
+            "node": "fw-01",
+            "question": "filterLineReachability",
+            "reason": "BLOCKING_LINES",
+            "unreachable_action": "PERMIT",
+            "unreachable_line": "40 permit tcp 10.10.20.0 0.0.0.255 10.20.20.0 0.0.0.255 eq 8443"
+          }
+        ],
+        "finding_id": "FIND-P03-REF-R004",
+        "severity": "high",
+        "source_engine": "pybatfish",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R004"
+        ],
+        "summary": "Batfish filterLineReachability confirmed rule REF-R004 is completely unreachable on FW-01:FW-01-IN, shadowed by REF-R003."
+      },
+      {
+        "category_id": "P03",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "50 deny tcp 10.10.30.0 0.0.0.255 10.20.30.0 0.0.0.255 eq 22"
+            ],
+            "blocking_rule_ids": [
+              "REF-R005"
+            ],
+            "different_action": false,
+            "filter": "FW-01-IN",
+            "kind": "batfish_filter_line_reachability",
+            "node": "fw-01",
+            "question": "filterLineReachability",
+            "reason": "BLOCKING_LINES",
+            "unreachable_action": "DENY",
+            "unreachable_line": "60 deny tcp host 10.10.30.8 host 10.20.30.8 eq 22"
+          }
+        ],
+        "finding_id": "FIND-P03-REF-R006",
+        "severity": "high",
+        "source_engine": "pybatfish",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R006"
+        ],
+        "summary": "Batfish filterLineReachability confirmed rule REF-R006 is completely unreachable on FW-01:FW-01-IN, shadowed by REF-R005."
+      },
+      {
+        "category_id": "P03",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+            ],
+            "blocking_rule_ids": [
+              "REF-R001"
+            ],
+            "different_action": false,
+            "filter": "FW-01-IN",
+            "kind": "batfish_filter_line_reachability",
+            "node": "fw-01",
+            "question": "filterLineReachability",
+            "reason": "BLOCKING_LINES",
+            "unreachable_action": "PERMIT",
+            "unreachable_line": "160 permit tcp 10.10.50.0 0.0.0.255 10.20.50.0 0.0.0.255 eq 443"
+          }
+        ],
+        "finding_id": "FIND-P03-REF-R016",
+        "severity": "high",
+        "source_engine": "pybatfish",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R016"
+        ],
+        "summary": "Batfish filterLineReachability confirmed rule REF-R016 is completely unreachable on FW-01:FW-01-IN, shadowed by REF-R001."
+      },
+      {
+        "category_id": "P03",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "blocking_lines": [
+              "260 permit udp 10.10.160.0 0.0.0.255 10.20.160.0 0.0.0.255 eq 7504"
+            ],
+            "blocking_rule_ids": [
+              "REF-R026"
+            ],
+            "different_action": false,
+            "filter": "FW-01-IN",
+            "kind": "batfish_filter_line_reachability",
+            "node": "fw-01",
+            "question": "filterLineReachability",
+            "reason": "BLOCKING_LINES",
+            "unreachable_action": "PERMIT",
+            "unreachable_line": "270 permit udp 10.10.160.128 0.0.0.127 10.20.160.128 0.0.0.127 eq 7504"
+          }
+        ],
+        "finding_id": "FIND-P03-REF-R027",
+        "severity": "high",
+        "source_engine": "pybatfish",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R027"
+        ],
+        "summary": "Batfish filterLineReachability confirmed rule REF-R027 is completely unreachable on FW-01:FW-01-IN, shadowed by REF-R026."
+      },
+      {
+        "category_id": "P04",
+        "confidence": 0.95,
+        "evidence": [
+          {
+            "filter": "FW-01-IN",
+            "intercepting_rules": [
+              {
+                "earlier_action": "DENY",
+                "earlier_line": "70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443",
+                "earlier_rule_id": "REF-R007",
+                "intercepted_witness_flow": "start=fw-01 [10.10.31.0:49152->10.20.31.0:9443 TCP (SYN)]"
+              }
+            ],
+            "kind": "batfish_partial_shadowing",
+            "node": "fw-01",
+            "questions": [
+              "findMatchingFilterLines",
+              "searchFilters"
+            ],
+            "remaining_reachable_witness_flow": "start=fw-01 [10.10.31.128:49152->10.20.31.0:9443 TCP (SYN)]",
+            "rule_id": "REF-R008",
+            "rule_line": "80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443"
+          }
+        ],
+        "finding_id": "FIND-P04-REF-R008",
+        "severity": "medium",
+        "source_engine": "pybatfish",
+        "status": "candidate",
+        "subject_ids": [
+          "REF-R008"
+        ],
+        "summary": "Batfish searchFilters proved partial shadowing on REF-R008 (FW-01:FW-01-IN): earlier opposing-action rule(s) REF-R007 intercept part of its match space while remaining packets still reach this rule."
+      },
+      {
+        "category_id": "P04",
+        "confidence": 0.95,
+        "evidence": [
+          {
+            "filter": "FW-01-IN",
+            "intercepting_rules": [
+              {
+                "earlier_action": "PERMIT",
+                "earlier_line": "90 permit udp 10.10.40.128 0.0.0.127 10.20.40.128 0.0.0.127 eq 53",
+                "earlier_rule_id": "REF-R009",
+                "intercepted_witness_flow": "start=fw-01 [10.10.40.128:49152->10.20.40.128:53 UDP]"
+              }
+            ],
+            "kind": "batfish_partial_shadowing",
+            "node": "fw-01",
+            "questions": [
+              "findMatchingFilterLines",
+              "searchFilters"
+            ],
+            "remaining_reachable_witness_flow": "start=fw-01 [10.10.40.0:49152->10.20.40.0:53 UDP]",
+            "rule_id": "REF-R010",
+            "rule_line": "100 deny udp 10.10.40.0 0.0.0.255 10.20.40.0 0.0.0.255 eq 53"
+          }
+        ],
+        "finding_id": "FIND-P04-REF-R010",
+        "severity": "medium",
+        "source_engine": "pybatfish",
+        "status": "candidate",
+        "subject_ids": [
+          "REF-R010"
+        ],
+        "summary": "Batfish searchFilters proved partial shadowing on REF-R010 (FW-01:FW-01-IN): earlier opposing-action rule(s) REF-R009 intercept part of its match space while remaining packets still reach this rule."
+      },
+      {
+        "category_id": "P05",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "conflict_witness_flow": "start=fw-01 [10.10.31.0:49152->10.20.31.0:9443 TCP (SYN)]",
+            "earlier_action": "DENY",
+            "earlier_line": "70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443",
+            "earlier_rule_id": "REF-R007",
+            "filter": "FW-01-IN",
+            "kind": "batfish_search_filters_conflict",
+            "later_action": "PERMIT",
+            "later_line": "80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443",
+            "later_rule_id": "REF-R008",
+            "node": "fw-01",
+            "questions": [
+              "findMatchingFilterLines",
+              "searchFilters"
+            ]
+          }
+        ],
+        "finding_id": "FIND-P05-REF-R007-REF-R008",
+        "severity": "high",
+        "source_engine": "pybatfish",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R007",
+          "REF-R008"
+        ],
+        "summary": "Batfish searchFilters confirmed opposing-action conflict between REF-R007 (deny, seq 70) and REF-R008 (permit, seq 80) on FW-01:FW-01-IN."
+      },
+      {
+        "category_id": "P05",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "conflict_witness_flow": "start=fw-01 [10.10.40.128:49152->10.20.40.128:53 UDP]",
+            "earlier_action": "PERMIT",
+            "earlier_line": "90 permit udp 10.10.40.128 0.0.0.127 10.20.40.128 0.0.0.127 eq 53",
+            "earlier_rule_id": "REF-R009",
+            "filter": "FW-01-IN",
+            "kind": "batfish_search_filters_conflict",
+            "later_action": "DENY",
+            "later_line": "100 deny udp 10.10.40.0 0.0.0.255 10.20.40.0 0.0.0.255 eq 53",
+            "later_rule_id": "REF-R010",
+            "node": "fw-01",
+            "questions": [
+              "findMatchingFilterLines",
+              "searchFilters"
+            ]
+          }
+        ],
+        "finding_id": "FIND-P05-REF-R009-REF-R010",
+        "severity": "high",
+        "source_engine": "pybatfish",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R009",
+          "REF-R010"
+        ],
+        "summary": "Batfish searchFilters confirmed opposing-action conflict between REF-R009 (permit, seq 90) and REF-R010 (deny, seq 100) on FW-01:FW-01-IN."
+      },
+      {
+        "category_id": "P07",
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "approved_exception_present": false,
+            "filter": "FW-05-IN",
+            "kind": "batfish_overly_permissive_witness",
+            "line": "120 permit ip any any",
+            "node": "fw-05",
+            "questions": [
+              "findMatchingFilterLines",
+              "searchFilters",
+              "filterLineReachability"
+            ],
+            "shadows_explicit_default_deny": true,
+            "supplementary_engine": "fpi-policy-context",
+            "witness_flow": "start=fw-05 [10.0.0.0:49152->8.8.8.8:80 TCP (SYN)]"
+          }
+        ],
+        "finding_id": "FIND-P07-REF-R012",
+        "severity": "high",
+        "source_engine": "pybatfish+policy-context",
+        "status": "candidate",
+        "subject_ids": [
+          "REF-R012"
+        ],
+        "summary": "Batfish searchFilters verified that REF-R012 on FW-05:FW-05-IN permits unrestricted/broad traffic (0.0.0.0/0 -> 0.0.0.0/0, protocol ip) without an approved exception policy. Batfish filterLineReachability also shows this rule shadows the explicit default-deny tail."
+      },
+      {
+        "category_id": "P09",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "destination_zone": "DATABASE",
+            "kind": "batfish_modeled_reachability",
+            "permitting_filter": "fw-02:FW-02-IN",
+            "permitting_line": "150 permit tcp 10.70.0.0 0.0.255.255 10.30.0.0 0.0.255.255 eq 5432",
+            "questions": [
+              "reachability",
+              "testFilters"
+            ],
+            "source_zone": "GUEST",
+            "start_location": "@enter(fw-02[GigabitEthernet0/0])",
+            "supplementary_engine": "fpi-zone-trust-policy",
+            "trace_summary": "['EXITS_NETWORK\\n1. node: fw-02\\n  RECEIVED(GigabitEthernet0/0)\\n  PERMITTED(FW-02-IN (INGRESS_FILTER))\\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1, Routes: [connected (Network: 10.30.0.0/16, Next Hop: interface GigabitEthernet0/1)])\\n  TRANSMITTED(GigabitEthernet0/1)\\n  EXITS_NETWORK(Output Interface: GigabitEthernet0/1, Resolved Next Hop IP: 10.30.0.0)']",
+            "witness_flow": "start=fw-02 interface=GigabitEthernet0/0 [10.70.0.0:49152->10.30.0.0:5432 TCP (SYN)]"
+          }
+        ],
+        "finding_id": "FIND-P09-REF-R015",
+        "severity": "critical",
+        "source_engine": "pybatfish+policy-context",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R015"
+        ],
+        "summary": "Batfish end-to-end reachability confirmed unauthorized traffic from low-trust zone GUEST (10.70.0.0/16) to high-trust zone DATABASE (10.30.0.0/16), permitted by REF-R015."
+      },
+      {
+        "category_id": "P10",
+        "confidence": 1.0,
+        "evidence": [
+          {
+            "firewall_a": {
+              "action": "PERMIT",
+              "filter": "FW-01-IN",
+              "flow": "start=fw-01 [10.10.50.1:49152->10.20.50.1:443 TCP (SYN)]",
+              "matched_line": "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443",
+              "node": "fw-01",
+              "rule_id": "REF-R016"
+            },
+            "firewall_b": {
+              "action": "DENY",
+              "filter": "FW-02-IN",
+              "flow": "start=fw-02 [10.10.50.1:49152->10.20.50.1:443 TCP (SYN)]",
+              "matched_line": "170 deny tcp 10.10.50.0 0.0.0.255 10.20.50.0 0.0.0.255 eq 443",
+              "node": "fw-02",
+              "rule_id": "REF-R017"
+            },
+            "kind": "batfish_cross_firewall_test_filters",
+            "policy_id": "POL-CUSTOMER-API",
+            "question": "testFilters",
+            "supplementary_engine": "fpi-policy-linkage"
+          }
+        ],
+        "finding_id": "FIND-P10-REF-R016-REF-R017",
+        "severity": "high",
+        "source_engine": "pybatfish+policy-context",
+        "status": "confirmed",
+        "subject_ids": [
+          "REF-R016",
+          "REF-R017"
+        ],
+        "summary": "Batfish testFilters confirmed cross-firewall policy inconsistency for POL-CUSTOMER-API: FW-01:FW-01-IN effectively PERMITs while FW-02:FW-02-IN effectively DENYs the same test flow."
+      }
+    ],
+    "p02_differential_verification": {
+      "candidates_tested": 5,
+      "differing_flow_rows": 0,
+      "executed": true
+    },
+    "parse_results": [
+      {
+        "File_Format": "CISCO_IOS",
+        "File_Name": "configs/FW-01.cfg",
+        "Nodes": [
+          "fw-01"
+        ],
+        "Status": "PASSED"
+      },
+      {
+        "File_Format": "CISCO_IOS",
+        "File_Name": "configs/FW-02.cfg",
+        "Nodes": [
+          "fw-02"
+        ],
+        "Status": "PASSED"
+      },
+      {
+        "File_Format": "CISCO_IOS",
+        "File_Name": "configs/FW-03.cfg",
+        "Nodes": [
+          "fw-03"
+        ],
+        "Status": "PASSED"
+      },
+      {
+        "File_Format": "CISCO_IOS",
+        "File_Name": "configs/FW-04.cfg",
+        "Nodes": [
+          "fw-04"
+        ],
+        "Status": "PASSED"
+      },
+      {
+        "File_Format": "CISCO_IOS",
+        "File_Name": "configs/FW-05.cfg",
+        "Nodes": [
+          "fw-05"
+        ],
+        "Status": "PASSED"
+      }
+    ],
+    "parse_status_values": [
+      "PASSED"
+    ],
+    "questions_executed": [
+      "fileParseStatus",
+      "initIssues",
+      "parseWarning",
+      "viConversionWarning",
+      "interfaceProperties",
+      "layer3Edges",
+      "routes",
+      "filterLineReachability",
+      "compareFilters",
+      "findMatchingFilterLines",
+      "searchFilters",
+      "reachability",
+      "testFilters"
+    ],
+    "segmentation_checks": [
+      {
+        "authorized_by_policy": false,
+        "destination_zone": "DATABASE",
+        "permitting_rule_id": "REF-R015",
+        "reachable": true,
+        "source_zone": "GUEST",
+        "start_location": "@enter(fw-02[GigabitEthernet0/0])",
+        "status": "violation_confirmed",
+        "witness_flow": "start=fw-02 interface=GigabitEthernet0/0 [10.70.0.0:49152->10.30.0.0:5432 TCP (SYN)]"
+      },
+      {
+        "destination_zone": "MANAGEMENT",
+        "reachable": false,
+        "source_zone": "GUEST",
+        "start_location": "@enter(fw-02[GigabitEthernet0/0])",
+        "status": "blocked_verified"
+      },
+      {
+        "authorized_by_policy": true,
+        "destination_zone": "SERVER",
+        "permitting_rule_id": "REF-R033",
+        "policy_id": "POL-DR",
+        "reachable": true,
+        "source_zone": "BACKUP",
+        "start_location": "@enter(fw-05[GigabitEthernet0/0])",
+        "status": "approved_requirement_verified"
+      }
+    ],
+    "snapshot": "reference",
+    "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/reference",
+    "snapshot_validation": {
+      "config_file_count": 5,
+      "config_files": [
+        "configs/FW-01.cfg",
+        "configs/FW-02.cfg",
+        "configs/FW-03.cfg",
+        "configs/FW-04.cfg",
+        "configs/FW-05.cfg"
+      ],
+      "dataset_id": "reference",
+      "default_action": "deny",
+      "directory_exists": true,
+      "export_format": "cisco_ios_device_snapshot",
+      "exported_files": [
+        "configs/FW-01.cfg",
+        "configs/FW-02.cfg",
+        "configs/FW-03.cfg",
+        "configs/FW-04.cfg",
+        "configs/FW-05.cfg"
+      ],
+      "interface_attachment": "modelled_and_exported",
+      "manifest_present": true,
+      "routing_protocol": "ospf_area_0",
+      "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/reference",
+      "snapshot_layout": "configs",
+      "temporary_rules_exported": [
+        {
+          "acl_id": "FW-01-IN",
+          "calendar_expiry_enforced_by_acl": false,
+          "expiration_date": "2026-11-30",
+          "firewall_id": "FW-01",
+          "rule_id": "REF-R018"
+        },
+        {
+          "acl_id": "FW-01-IN",
+          "calendar_expiry_enforced_by_acl": false,
+          "expiration_date": "2027-01-31",
+          "firewall_id": "FW-01",
+          "rule_id": "REF-R034"
+        }
+      ],
+      "unsupported_cases": [],
+      "verification_note": "Verified by Batfish 2026.08.27.3685: 5 files parsed, 0 init issues, 0 parse warnings, 0 conversion warnings.",
+      "verification_status": "verified"
+    },
+    "status": "available"
+  },
+  "benchmark": {
+    "by_category": [
+      {
+        "category_id": "P01",
+        "classification_discrepancies": [],
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P01-negative",
+            "category_id": "P01",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R020",
+              "REF-R021"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P01-positive",
+            "category_id": "P01",
+            "detected_status": "confirmed",
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R001",
+              "REF-R002"
+            ]
+          }
+        ],
+        "title": "Duplicate rules",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P02",
+        "classification_discrepancies": [],
+        "engines": [
+          "pybatfish"
+        ],
+        "evidence_kinds": [
+          "batfish_differential_compare_filters"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P02-negative",
+            "category_id": "P02",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R022"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P02-positive",
+            "category_id": "P02",
+            "detected_status": "candidate",
+            "engines": [
+              "pybatfish"
+            ],
+            "evidence_kinds": [
+              "batfish_differential_compare_filters"
+            ],
+            "expected_status": "candidate",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R004"
+            ]
+          }
+        ],
+        "title": "Redundant rules",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P03",
+        "classification_discrepancies": [],
+        "engines": [
+          "pybatfish"
+        ],
+        "evidence_kinds": [
+          "batfish_filter_line_reachability"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P03-negative",
+            "category_id": "P03",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R023"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P03-positive",
+            "category_id": "P03",
+            "detected_status": "confirmed",
+            "engines": [
+              "pybatfish"
+            ],
+            "evidence_kinds": [
+              "batfish_filter_line_reachability"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R006"
+            ]
+          }
+        ],
+        "title": "Fully shadowed rules",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P04",
+        "classification_discrepancies": [],
+        "engines": [
+          "pybatfish"
+        ],
+        "evidence_kinds": [
+          "batfish_partial_shadowing"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P04-negative",
+            "category_id": "P04",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R024",
+              "REF-R025"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P04-positive",
+            "category_id": "P04",
+            "detected_status": "candidate",
+            "engines": [
+              "pybatfish"
+            ],
+            "evidence_kinds": [
+              "batfish_partial_shadowing"
+            ],
+            "expected_status": "candidate",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R008"
+            ]
+          }
+        ],
+        "title": "Partially shadowed rules",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P05",
+        "classification_discrepancies": [],
+        "engines": [
+          "pybatfish"
+        ],
+        "evidence_kinds": [
+          "batfish_search_filters_conflict"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P05-negative",
+            "category_id": "P05",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R026",
+              "REF-R027"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P05-positive",
+            "category_id": "P05",
+            "detected_status": "confirmed",
+            "engines": [
+              "pybatfish"
+            ],
+            "evidence_kinds": [
+              "batfish_search_filters_conflict"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R009",
+              "REF-R010"
+            ]
+          }
+        ],
+        "title": "Conflicting rules",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P06",
+        "classification_discrepancies": [
+          {
+            "category_id": "P06",
+            "engine_status": "candidate",
+            "evidence_requirement_weakened": false,
+            "ground_truth_modified": false,
+            "ground_truth_status": "confirmed",
+            "rationale": "Zero observed hits across a complete 365-day telemetry window proves only that no hits were recorded in the available counter window. It does not distinguish an obsolete rule from a disaster-recovery/seasonal path, a shadowed rule (e.g. duplicate/redundant entries also record zero hits), or a telemetry blind spot. Keeping P06 as 'candidate' preserves evidence integrity and prevents unsafe removal recommendations.",
+            "rule_ids": [
+              "REF-R011"
+            ]
+          }
+        ],
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P06-negative",
+            "category_id": "P06",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R029"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P06-positive",
+            "category_id": "P06",
+            "detected_status": "candidate",
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "conservative_candidate_discrepancy",
+            "rule_ids": [
+              "REF-R011"
+            ]
+          }
+        ],
+        "title": "Unused rules",
+        "unknown_cases": [
+          {
+            "case_id": "P06-incomplete-telemetry",
+            "category_id": "P06",
+            "detected_status": "unknown",
+            "matched": true,
+            "reason": "Missing telemetry is not evidence of zero usage.",
+            "rule_ids": [
+              "REF-R028"
+            ]
+          }
+        ]
+      },
+      {
+        "category_id": "P07",
+        "classification_discrepancies": [],
+        "engines": [
+          "mangle-go",
+          "pybatfish+policy-context"
+        ],
+        "evidence_kinds": [
+          "batfish_overly_permissive_witness",
+          "mangle_edb_fact"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [
+          {
+            "case_id": "P07-approved-broad-exception",
+            "category_id": "P07",
+            "detected_status": "intentional_exception",
+            "matched": true,
+            "reason": "Broad access is explicitly approved for network administration.",
+            "rule_ids": [
+              "REF-R013"
+            ]
+          }
+        ],
+        "negative_cases": [
+          {
+            "case_id": "P07-negative",
+            "category_id": "P07",
+            "detected_status": "intentional_exception",
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R013"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P07-positive",
+            "category_id": "P07",
+            "detected_status": "candidate",
+            "engines": [
+              "pybatfish+policy-context"
+            ],
+            "evidence_kinds": [
+              "batfish_overly_permissive_witness"
+            ],
+            "expected_status": "candidate",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R012"
+            ]
+          }
+        ],
+        "title": "Overly permissive rules",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P08",
+        "classification_discrepancies": [
+          {
+            "category_id": "P08",
+            "engine_status": "candidate",
+            "evidence_requirement_weakened": false,
+            "ground_truth_modified": false,
+            "ground_truth_status": "confirmed",
+            "rationale": "A CMDB application status of 'retired' indicates probable obsolescence, not verified traffic cessation. In both the reference and enterprise datasets, rules linked to retired application APP-13 still show thousands of observed hits in usage telemetry. Keeping P08 as 'candidate' enforces dependency and owner verification before rule retirement.",
+            "rule_ids": [
+              "REF-R014"
+            ]
+          }
+        ],
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P08-negative",
+            "category_id": "P08",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R030"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P08-positive",
+            "category_id": "P08",
+            "detected_status": "candidate",
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "conservative_candidate_discrepancy",
+            "rule_ids": [
+              "REF-R014"
+            ]
+          }
+        ],
+        "title": "Obsolete rules",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P09",
+        "classification_discrepancies": [],
+        "engines": [
+          "pybatfish+policy-context"
+        ],
+        "evidence_kinds": [
+          "batfish_modeled_reachability"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P09-negative",
+            "category_id": "P09",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R033"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P09-positive",
+            "category_id": "P09",
+            "detected_status": "confirmed",
+            "engines": [
+              "pybatfish+policy-context"
+            ],
+            "evidence_kinds": [
+              "batfish_modeled_reachability"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R015"
+            ]
+          }
+        ],
+        "title": "Segmentation violations",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P10",
+        "classification_discrepancies": [],
+        "engines": [
+          "pybatfish+policy-context"
+        ],
+        "evidence_kinds": [
+          "batfish_cross_firewall_test_filters"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P10-negative",
+            "category_id": "P10",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R031",
+              "REF-R032"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P10-positive",
+            "category_id": "P10",
+            "detected_status": "confirmed",
+            "engines": [
+              "pybatfish+policy-context"
+            ],
+            "evidence_kinds": [
+              "batfish_cross_firewall_test_filters"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R016",
+              "REF-R017"
+            ]
+          }
+        ],
+        "title": "Cross-firewall inconsistencies",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P11",
+        "classification_discrepancies": [],
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [
+          {
+            "case_id": "P11-valid-temporary-rule",
+            "category_id": "P11",
+            "detected_status": "intentional_exception",
+            "matched": true,
+            "reason": "Temporary access is in date and has an owner.",
+            "rule_ids": [
+              "REF-R034"
+            ]
+          }
+        ],
+        "negative_cases": [
+          {
+            "case_id": "P11-negative",
+            "category_id": "P11",
+            "detected_status": "intentional_exception",
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R034"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P11-positive",
+            "category_id": "P11",
+            "detected_status": "confirmed",
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R018"
+            ]
+          }
+        ],
+        "title": "Expired temporary rules",
+        "unknown_cases": []
+      },
+      {
+        "category_id": "P12",
+        "classification_discrepancies": [],
+        "engines": [
+          "fpi-custom-governance-check"
+        ],
+        "evidence_kinds": [
+          "change_event",
+          "rule_metadata"
+        ],
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "intentional_exceptions": [],
+        "negative_cases": [
+          {
+            "case_id": "P12-negative",
+            "category_id": "P12",
+            "detected_status": "not_detected",
+            "engines": [],
+            "evidence_kinds": [],
+            "expected_status": "no_finding",
+            "passed": true,
+            "rule_ids": [
+              "REF-R035"
+            ]
+          }
+        ],
+        "positive_cases": [
+          {
+            "case_id": "P12-positive",
+            "category_id": "P12",
+            "detected_status": "confirmed",
+            "engines": [
+              "fpi-custom-governance-check"
+            ],
+            "evidence_kinds": [
+              "rule_metadata",
+              "change_event"
+            ],
+            "expected_status": "confirmed",
+            "outcome": "exact_match",
+            "rule_ids": [
+              "REF-R019"
+            ]
+          }
+        ],
+        "title": "Governance failures",
+        "unknown_cases": []
+      }
+    ],
+    "candidate_truth_count": 3,
+    "candidate_truth_matches": 3,
+    "classification_discrepancies": [
+      {
+        "category_id": "P06",
+        "engine_status": "candidate",
+        "evidence_requirement_weakened": false,
+        "ground_truth_modified": false,
+        "ground_truth_status": "confirmed",
+        "rationale": "Zero observed hits across a complete 365-day telemetry window proves only that no hits were recorded in the available counter window. It does not distinguish an obsolete rule from a disaster-recovery/seasonal path, a shadowed rule (e.g. duplicate/redundant entries also record zero hits), or a telemetry blind spot. Keeping P06 as 'candidate' preserves evidence integrity and prevents unsafe removal recommendations.",
+        "rule_ids": [
+          "REF-R011"
+        ]
+      },
+      {
+        "category_id": "P08",
+        "engine_status": "candidate",
+        "evidence_requirement_weakened": false,
+        "ground_truth_modified": false,
+        "ground_truth_status": "confirmed",
+        "rationale": "A CMDB application status of 'retired' indicates probable obsolescence, not verified traffic cessation. In both the reference and enterprise datasets, rules linked to retired application APP-13 still show thousands of observed hits in usage telemetry. Keeping P08 as 'candidate' enforces dependency and owner verification before rule retirement.",
+        "rule_ids": [
+          "REF-R014"
+        ]
+      }
+    ],
+    "confirmed_cases_only_matched_as_candidate": [
+      {
+        "category_id": "P06",
+        "rule_ids": [
+          "REF-R011"
+        ]
+      },
+      {
+        "category_id": "P08",
+        "rule_ids": [
+          "REF-R014"
+        ]
+      }
+    ],
+    "confirmed_truth_count": 9,
+    "dataset_id": "reference",
+    "ground_truth_path": "../synthetic-firewall-enterprise/data/ground_truth/reference_expected_findings.json",
+    "intentional_exception_detection_count": 2,
+    "intentional_exception_truth_count": 2,
+    "intentional_exceptions_detail": [
+      {
+        "case_id": "P07-approved-broad-exception",
+        "category_id": "P07",
+        "detected_status": "intentional_exception",
+        "matched": true,
+        "reason": "Broad access is explicitly approved for network administration.",
+        "rule_ids": [
+          "REF-R013"
+        ]
+      },
+      {
+        "case_id": "P11-valid-temporary-rule",
+        "category_id": "P11",
+        "detected_status": "intentional_exception",
+        "matched": true,
+        "reason": "Temporary access is in date and has an owner.",
+        "rule_ids": [
+          "REF-R034"
+        ]
+      }
+    ],
+    "negative_case_collisions": [],
+    "negative_case_count": 12,
+    "negative_controls": [
+      {
+        "case_id": "P01-negative",
+        "category_id": "P01",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R020",
+          "REF-R021"
+        ]
+      },
+      {
+        "case_id": "P02-negative",
+        "category_id": "P02",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R022"
+        ]
+      },
+      {
+        "case_id": "P03-negative",
+        "category_id": "P03",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R023"
+        ]
+      },
+      {
+        "case_id": "P04-negative",
+        "category_id": "P04",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R024",
+          "REF-R025"
+        ]
+      },
+      {
+        "case_id": "P05-negative",
+        "category_id": "P05",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R026",
+          "REF-R027"
+        ]
+      },
+      {
+        "case_id": "P06-negative",
+        "category_id": "P06",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R029"
+        ]
+      },
+      {
+        "case_id": "P07-negative",
+        "category_id": "P07",
+        "detected_status": "intentional_exception",
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R013"
+        ]
+      },
+      {
+        "case_id": "P08-negative",
+        "category_id": "P08",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R030"
+        ]
+      },
+      {
+        "case_id": "P09-negative",
+        "category_id": "P09",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R033"
+        ]
+      },
+      {
+        "case_id": "P10-negative",
+        "category_id": "P10",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R031",
+          "REF-R032"
+        ]
+      },
+      {
+        "case_id": "P11-negative",
+        "category_id": "P11",
+        "detected_status": "intentional_exception",
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R034"
+        ]
+      },
+      {
+        "case_id": "P12-negative",
+        "category_id": "P12",
+        "detected_status": "not_detected",
+        "engines": [],
+        "evidence_kinds": [],
+        "expected_status": "no_finding",
+        "passed": true,
+        "rule_ids": [
+          "REF-R035"
+        ]
+      }
+    ],
+    "note": "Confirmed ground-truth cases classified only as candidates are reported separately, not promoted to confirmed detections. Reference fixture metrics are not production accuracy estimates and do not measure accuracy on unlabeled enterprise records.",
+    "positive_controls": [
+      {
+        "case_id": "P01-positive",
+        "category_id": "P01",
+        "detected_status": "confirmed",
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R001",
+          "REF-R002"
+        ]
+      },
+      {
+        "case_id": "P02-positive",
+        "category_id": "P02",
+        "detected_status": "candidate",
+        "engines": [
+          "pybatfish"
+        ],
+        "evidence_kinds": [
+          "batfish_differential_compare_filters"
+        ],
+        "expected_status": "candidate",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R004"
+        ]
+      },
+      {
+        "case_id": "P03-positive",
+        "category_id": "P03",
+        "detected_status": "confirmed",
+        "engines": [
+          "pybatfish"
+        ],
+        "evidence_kinds": [
+          "batfish_filter_line_reachability"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R006"
+        ]
+      },
+      {
+        "case_id": "P04-positive",
+        "category_id": "P04",
+        "detected_status": "candidate",
+        "engines": [
+          "pybatfish"
+        ],
+        "evidence_kinds": [
+          "batfish_partial_shadowing"
+        ],
+        "expected_status": "candidate",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R008"
+        ]
+      },
+      {
+        "case_id": "P05-positive",
+        "category_id": "P05",
+        "detected_status": "confirmed",
+        "engines": [
+          "pybatfish"
+        ],
+        "evidence_kinds": [
+          "batfish_search_filters_conflict"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R009",
+          "REF-R010"
+        ]
+      },
+      {
+        "case_id": "P06-positive",
+        "category_id": "P06",
+        "detected_status": "candidate",
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "conservative_candidate_discrepancy",
+        "rule_ids": [
+          "REF-R011"
+        ]
+      },
+      {
+        "case_id": "P07-positive",
+        "category_id": "P07",
+        "detected_status": "candidate",
+        "engines": [
+          "pybatfish+policy-context"
+        ],
+        "evidence_kinds": [
+          "batfish_overly_permissive_witness"
+        ],
+        "expected_status": "candidate",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R012"
+        ]
+      },
+      {
+        "case_id": "P08-positive",
+        "category_id": "P08",
+        "detected_status": "candidate",
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "conservative_candidate_discrepancy",
+        "rule_ids": [
+          "REF-R014"
+        ]
+      },
+      {
+        "case_id": "P09-positive",
+        "category_id": "P09",
+        "detected_status": "confirmed",
+        "engines": [
+          "pybatfish+policy-context"
+        ],
+        "evidence_kinds": [
+          "batfish_modeled_reachability"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R015"
+        ]
+      },
+      {
+        "case_id": "P10-positive",
+        "category_id": "P10",
+        "detected_status": "confirmed",
+        "engines": [
+          "pybatfish+policy-context"
+        ],
+        "evidence_kinds": [
+          "batfish_cross_firewall_test_filters"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R016",
+          "REF-R017"
+        ]
+      },
+      {
+        "case_id": "P11-positive",
+        "category_id": "P11",
+        "detected_status": "confirmed",
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R018"
+        ]
+      },
+      {
+        "case_id": "P12-positive",
+        "category_id": "P12",
+        "detected_status": "confirmed",
+        "engines": [
+          "fpi-custom-governance-check"
+        ],
+        "evidence_kinds": [
+          "rule_metadata",
+          "change_event"
+        ],
+        "expected_status": "confirmed",
+        "outcome": "exact_match",
+        "rule_ids": [
+          "REF-R019"
+        ]
+      }
+    ],
+    "status": "completed",
+    "strict_confirmed_matches": 7,
+    "unknown_cases_detail": [
+      {
+        "case_id": "P06-incomplete-telemetry",
+        "category_id": "P06",
+        "detected_status": "unknown",
+        "matched": true,
+        "reason": "Missing telemetry is not evidence of zero usage.",
+        "rule_ids": [
+          "REF-R028"
+        ]
+      }
+    ],
+    "unknown_matched_count": 1,
+    "unknown_truth_count": 1
+  },
+  "dataset_id": "reference",
+  "execution_timings_seconds": {
+    "aggregation_seconds": 0.000672,
+    "batfish_seconds": 10.254287,
+    "benchmark_seconds": 0.003025,
+    "custom_governance_seconds": 0.843729,
+    "duckdb_telemetry_seconds": 0.105483,
+    "ingestion_seconds": 0.237195,
+    "mangle_seconds": 0.749893,
+    "normalization_seconds": 0.01782,
+    "opi_seconds": 0.056349,
+    "summary_seconds": 0.01485,
+    "total_seconds": 12.345031,
+    "validation_seconds": 0.05839
+  },
+  "input_directory": "../synthetic-firewall-enterprise/data/synthetic/reference",
+  "schema_version": "1.2",
+  "summary": {
+    "assessment_coverage": [
+      {
+        "candidate": 0,
+        "category_id": "P01",
+        "confirmed": 1,
+        "detail": "Exact enabled duplicate rule detection on same firewall/ACL with provenance proofs.",
+        "engine": "mangle-go",
+        "execution_state": "executed",
+        "finding_count": 1,
+        "intentional_exception": 0,
+        "title": "Duplicate rules",
+        "unknown": 0
+      },
+      {
+        "candidate": 5,
+        "category_id": "P02",
+        "confirmed": 0,
+        "detail": "Batfish filterLineReachability and differential compareFilters verified removal equivalence for same-action redundant rules.",
+        "engine": "pybatfish",
+        "execution_state": "executed",
+        "finding_count": 5,
+        "intentional_exception": 0,
+        "title": "Redundant rules",
+        "unknown": 0
+      },
+      {
+        "candidate": 0,
+        "category_id": "P03",
+        "confirmed": 5,
+        "detail": "Batfish filterLineReachability identified unreachable shadowed filter lines.",
+        "engine": "pybatfish",
+        "execution_state": "executed",
+        "finding_count": 5,
+        "intentional_exception": 0,
+        "title": "Fully shadowed rules",
+        "unknown": 0
+      },
+      {
+        "candidate": 2,
+        "category_id": "P04",
+        "confirmed": 0,
+        "detail": "Batfish findMatchingFilterLines and searchFilters proved intercepted and remaining reachable packet spaces.",
+        "engine": "pybatfish",
+        "execution_state": "executed",
+        "finding_count": 2,
+        "intentional_exception": 0,
+        "title": "Partially shadowed rules",
+        "unknown": 0
+      },
+      {
+        "candidate": 0,
+        "category_id": "P05",
+        "confirmed": 2,
+        "detail": "Batfish findMatchingFilterLines and searchFilters proved opposing-action conflicts with concrete witness flows.",
+        "engine": "pybatfish",
+        "execution_state": "executed",
+        "finding_count": 2,
+        "intentional_exception": 0,
+        "title": "Conflicting rules",
+        "unknown": 0
+      },
+      {
+        "candidate": 4,
+        "category_id": "P06",
+        "confirmed": 0,
+        "detail": "DuckDB SQL telemetry rollup and Mangle logic: complete-window zero-hit as candidate, incomplete telemetry as unknown.",
+        "engine": "mangle-go; duckdb",
+        "execution_state": "executed",
+        "finding_count": 7,
+        "intentional_exception": 0,
+        "title": "Unused rules",
+        "unknown": 3
+      },
+      {
+        "candidate": 1,
+        "category_id": "P07",
+        "confirmed": 0,
+        "detail": "Batfish searchFilters and default-deny shadowing detected broad permitted traffic; Mangle surfaced approved exceptions separately.",
+        "engine": "pybatfish+policy-context; mangle-go",
+        "execution_state": "executed",
+        "finding_count": 2,
+        "intentional_exception": 1,
+        "title": "Overly permissive rules",
+        "unknown": 0
+      },
+      {
+        "candidate": 1,
+        "category_id": "P08",
+        "confirmed": 0,
+        "detail": "Retired-application linkage detection as review candidate with provenance proofs.",
+        "engine": "mangle-go",
+        "execution_state": "executed",
+        "finding_count": 1,
+        "intentional_exception": 0,
+        "title": "Obsolete rules",
+        "unknown": 0
+      },
+      {
+        "candidate": 0,
+        "category_id": "P09",
+        "confirmed": 1,
+        "detail": "Batfish end-to-end reachability and testFilters verified modeled zone-to-zone paths against trust-level segmentation policies.",
+        "engine": "pybatfish+policy-context",
+        "execution_state": "executed",
+        "finding_count": 1,
+        "intentional_exception": 0,
+        "title": "Segmentation violations",
+        "unknown": 0
+      },
+      {
+        "candidate": 0,
+        "category_id": "P10",
+        "confirmed": 1,
+        "detail": "Batfish testFilters compared effective actions across firewalls linked to shared security requirements.",
+        "engine": "pybatfish+policy-context",
+        "execution_state": "executed",
+        "finding_count": 1,
+        "intentional_exception": 0,
+        "title": "Cross-firewall inconsistencies",
+        "unknown": 0
+      },
+      {
+        "candidate": 0,
+        "category_id": "P11",
+        "confirmed": 1,
+        "detail": "Expired temporary rule confirmation and in-date approved temporary exceptions.",
+        "engine": "mangle-go",
+        "execution_state": "executed",
+        "finding_count": 2,
+        "intentional_exception": 1,
+        "title": "Expired temporary rules",
+        "unknown": 0
+      },
+      {
+        "candidate": 0,
+        "category_id": "P12",
+        "confirmed": 224,
+        "detail": "Deterministic checks for unapproved changes, overdue review SLAs, stale reviews, and missing owner/justification metadata.",
+        "engine": "fpi-custom-governance-check",
+        "execution_state": "executed",
+        "finding_count": 224,
+        "intentional_exception": 0,
+        "title": "Governance failures",
+        "unknown": 0
+      }
+    ],
+    "engine_availability": [
+      {
+        "analysis_status": "parsed",
+        "display_status": "Batfish snapshot parsed and verified.",
+        "engine_id": "pybatfish",
+        "execution_time_seconds": 10.254287,
+        "name": "Batfish / Pybatfish",
+        "scope": "Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10).",
+        "status": "available",
+        "version": "2026.08.27.3685"
+      },
+      {
+        "analysis_status": "completed",
+        "engine_id": "mangle-go",
+        "execution_time_seconds": 0.749893,
+        "name": "Google Mangle via codeberg.org/TauCeti/mangle-go",
+        "scope": "Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs.",
+        "status": "available",
+        "version": "0.7.0"
+      },
+      {
+        "analysis_status": "completed",
+        "engine_id": "duckdb",
+        "execution_time_seconds": 0.105483,
+        "name": "DuckDB Telemetry Analytics",
+        "scope": "SQL aggregation of rule usage telemetry completeness and zero-hit windows.",
+        "status": "available",
+        "version": "2.0.1"
+      },
+      {
+        "analysis_status": "completed",
+        "engine_id": "opi",
+        "execution_time_seconds": 0.056349,
+        "name": "Open Process Intelligence",
+        "scope": "Change-request process discovery, variants, throughput, and bottlenecks.",
+        "status": "available",
+        "version": "0.1.0"
+      },
+      {
+        "analysis_status": "completed",
+        "engine_id": "fpi-custom-governance-check",
+        "execution_time_seconds": 0.843729,
+        "name": "FPI Custom Governance Checks",
+        "scope": "Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata.",
+        "status": "available",
+        "version": "1.0"
+      }
+    ],
+    "findings": {
+      "by_category": {
+        "P01": {
+          "candidate": 0,
+          "category_id": "P01",
+          "confirmed": 1,
+          "intentional_exception": 0,
+          "title": "Duplicate rules",
+          "total": 1,
+          "unknown": 0
+        },
+        "P02": {
+          "candidate": 5,
+          "category_id": "P02",
+          "confirmed": 0,
+          "intentional_exception": 0,
+          "title": "Redundant rules",
+          "total": 5,
+          "unknown": 0
+        },
+        "P03": {
+          "candidate": 0,
+          "category_id": "P03",
+          "confirmed": 5,
+          "intentional_exception": 0,
+          "title": "Fully shadowed rules",
+          "total": 5,
+          "unknown": 0
+        },
+        "P04": {
+          "candidate": 2,
+          "category_id": "P04",
+          "confirmed": 0,
+          "intentional_exception": 0,
+          "title": "Partially shadowed rules",
+          "total": 2,
+          "unknown": 0
+        },
+        "P05": {
+          "candidate": 0,
+          "category_id": "P05",
+          "confirmed": 2,
+          "intentional_exception": 0,
+          "title": "Conflicting rules",
+          "total": 2,
+          "unknown": 0
+        },
+        "P06": {
+          "candidate": 4,
+          "category_id": "P06",
+          "confirmed": 0,
+          "intentional_exception": 0,
+          "title": "Unused rules",
+          "total": 7,
+          "unknown": 3
+        },
+        "P07": {
+          "candidate": 1,
+          "category_id": "P07",
+          "confirmed": 0,
+          "intentional_exception": 1,
+          "title": "Overly permissive rules",
+          "total": 2,
+          "unknown": 0
+        },
+        "P08": {
+          "candidate": 1,
+          "category_id": "P08",
+          "confirmed": 0,
+          "intentional_exception": 0,
+          "title": "Obsolete rules",
+          "total": 1,
+          "unknown": 0
+        },
+        "P09": {
+          "candidate": 0,
+          "category_id": "P09",
+          "confirmed": 1,
+          "intentional_exception": 0,
+          "title": "Segmentation violations",
+          "total": 1,
+          "unknown": 0
+        },
+        "P10": {
+          "candidate": 0,
+          "category_id": "P10",
+          "confirmed": 1,
+          "intentional_exception": 0,
+          "title": "Cross-firewall inconsistencies",
+          "total": 1,
+          "unknown": 0
+        },
+        "P11": {
+          "candidate": 0,
+          "category_id": "P11",
+          "confirmed": 1,
+          "intentional_exception": 1,
+          "title": "Expired temporary rules",
+          "total": 2,
+          "unknown": 0
+        },
+        "P12": {
+          "candidate": 0,
+          "category_id": "P12",
+          "confirmed": 224,
+          "intentional_exception": 0,
+          "title": "Governance failures",
+          "total": 224,
+          "unknown": 0
+        }
+      },
+      "by_category_and_status": [
+        {
+          "category_id": "P01",
+          "category_title": "Duplicate rules",
+          "count": 1,
+          "status": "confirmed"
+        },
+        {
+          "category_id": "P02",
+          "category_title": "Redundant rules",
+          "count": 5,
+          "status": "candidate"
+        },
+        {
+          "category_id": "P03",
+          "category_title": "Fully shadowed rules",
+          "count": 5,
+          "status": "confirmed"
+        },
+        {
+          "category_id": "P04",
+          "category_title": "Partially shadowed rules",
+          "count": 2,
+          "status": "candidate"
+        },
+        {
+          "category_id": "P05",
+          "category_title": "Conflicting rules",
+          "count": 2,
+          "status": "confirmed"
+        },
+        {
+          "category_id": "P06",
+          "category_title": "Unused rules",
+          "count": 4,
+          "status": "candidate"
+        },
+        {
+          "category_id": "P06",
+          "category_title": "Unused rules",
+          "count": 3,
+          "status": "unknown"
+        },
+        {
+          "category_id": "P07",
+          "category_title": "Overly permissive rules",
+          "count": 1,
+          "status": "candidate"
+        },
+        {
+          "category_id": "P07",
+          "category_title": "Overly permissive rules",
+          "count": 1,
+          "status": "intentional_exception"
+        },
+        {
+          "category_id": "P08",
+          "category_title": "Obsolete rules",
+          "count": 1,
+          "status": "candidate"
+        },
+        {
+          "category_id": "P09",
+          "category_title": "Segmentation violations",
+          "count": 1,
+          "status": "confirmed"
+        },
+        {
+          "category_id": "P10",
+          "category_title": "Cross-firewall inconsistencies",
+          "count": 1,
+          "status": "confirmed"
+        },
+        {
+          "category_id": "P11",
+          "category_title": "Expired temporary rules",
+          "count": 1,
+          "status": "confirmed"
+        },
+        {
+          "category_id": "P11",
+          "category_title": "Expired temporary rules",
+          "count": 1,
+          "status": "intentional_exception"
+        },
+        {
+          "category_id": "P12",
+          "category_title": "Governance failures",
+          "count": 224,
+          "status": "confirmed"
+        }
+      ],
+      "by_engine": {
+        "fpi-custom-governance-check": 224,
+        "mangle-go": 12,
+        "pybatfish": 14,
+        "pybatfish+policy-context": 3
+      },
+      "by_firewall": [
+        {
+          "by_category": {
+            "P01": 1,
+            "P02": 5,
+            "P03": 5,
+            "P04": 2,
+            "P05": 2,
+            "P06": 7,
+            "P08": 1,
+            "P10": 1,
+            "P11": 2,
+            "P12": 173
+          },
+          "candidate": 12,
+          "confirmed": 183,
+          "firewall_id": "FW-01",
+          "intentional_exception": 1,
+          "location": "Dresden",
+          "name": "Perimeter Firewall",
+          "total_findings": 199,
+          "total_rules": 37,
+          "unique_affected_rules": 36,
+          "unknown": 3
+        },
+        {
+          "by_category": {
+            "P07": 1,
+            "P09": 1,
+            "P10": 1,
+            "P12": 17
+          },
+          "candidate": 0,
+          "confirmed": 19,
+          "firewall_id": "FW-02",
+          "intentional_exception": 1,
+          "location": "Dresden",
+          "name": "Internal Firewall",
+          "total_findings": 20,
+          "total_rules": 6,
+          "unique_affected_rules": 6,
+          "unknown": 0
+        },
+        {
+          "by_category": {
+            "P12": 11
+          },
+          "candidate": 0,
+          "confirmed": 11,
+          "firewall_id": "FW-03",
+          "intentional_exception": 0,
+          "location": "Munich",
+          "name": "Branch Firewall",
+          "total_findings": 11,
+          "total_rules": 3,
+          "unique_affected_rules": 3,
+          "unknown": 0
+        },
+        {
+          "by_category": {
+            "P12": 16
+          },
+          "candidate": 0,
+          "confirmed": 16,
+          "firewall_id": "FW-04",
+          "intentional_exception": 0,
+          "location": "Frankfurt",
+          "name": "Data Center Firewall",
+          "total_findings": 16,
+          "total_rules": 3,
+          "unique_affected_rules": 3,
+          "unknown": 0
+        },
+        {
+          "by_category": {
+            "P07": 1,
+            "P12": 7
+          },
+          "candidate": 1,
+          "confirmed": 7,
+          "firewall_id": "FW-05",
+          "intentional_exception": 0,
+          "location": "Frankfurt",
+          "name": "Backup Firewall",
+          "total_findings": 8,
+          "total_rules": 1,
+          "unique_affected_rules": 1,
+          "unknown": 0
+        }
+      ],
+      "by_status": {
+        "candidate": 13,
+        "confirmed": 235,
+        "intentional_exception": 2,
+        "unknown": 3
+      },
+      "total_findings": 253,
+      "unique_affected_rules": 49,
+      "unique_rules_by_status": {
+        "candidate": 10,
+        "confirmed": 49,
+        "intentional_exception": 2,
+        "unknown": 3
+      },
+      "unique_rules_confirmed_or_candidate": 49
+    },
+    "governance": {
+      "by_reason": {
+        "Change log explicitly records implementation without approval.": 125,
+        "Required ownership or business justification is missing.": 1,
+        "Review occurred after the configured review SLA.": 49,
+        "Rule review date exceeds the configured review interval.": 49
+      },
+      "origin": "FPI deterministic policy checks (not OPI findings)",
+      "review_sla_days": 30,
+      "rule_last_review_date_distribution": {
+        "2024-01-01": 1,
+        "2026-06-01": 48,
+        "2026-10-01": 1
+      },
+      "rule_review_interval_days": 180,
+      "total_violations": 224,
+      "unique_rules_with_violations": 49
+    },
+    "inventory": {
+      "active_applications": 24,
+      "active_assets": 23,
+      "applications": 25,
+      "assets": 24,
+      "change_events": 2037,
+      "change_requests": 500,
+      "decommissioned_assets": 1,
+      "disabled_rules": 0,
+      "enabled_rules": 50,
+      "firewall_rules": 50,
+      "firewalls": 5,
+      "network_zones": 8,
+      "observation_days": 365,
+      "retired_applications": 1,
+      "temporary_rules": 2,
+      "usage_records": 18250
+    },
+    "obsolete_references": {
+      "decommissioned_assets": [
+        {
+          "application_id": "APP-13",
+          "asset_id": "ASSET-0013",
+          "cidr": "10.50.0.113/32",
+          "name": "synthetic-host-0013",
+          "status": "decommissioned",
+          "zone_id": "MANAGEMENT"
+        }
+      ],
+      "decommissioned_assets_count": 1,
+      "note": "Broad CIDR overlaps (/16 or 0.0.0.0/0 rules whose address space includes a decommissioned /32 host IP) are distinct from dedicated host rules and do not imply the broad rule is obsolete.",
+      "retired_application_rules_total_observed_hits": 3454,
+      "retired_application_rules_with_observed_hits_count": 1,
+      "retired_applications": [
+        {
+          "application_id": "APP-13",
+          "name": "Retired Archive",
+          "owner": "Team-13",
+          "status": "retired"
+        }
+      ],
+      "retired_applications_count": 1,
+      "rules_broad_cidr_covering_decommissioned_asset_count": 2,
+      "rules_broad_cidr_covering_decommissioned_asset_pairs": 2,
+      "rules_exact_cidr_match_decommissioned_asset": [],
+      "rules_exact_cidr_match_decommissioned_asset_count": 0,
+      "rules_referencing_retired_applications": [
+        "REF-R014"
+      ],
+      "rules_referencing_retired_applications_count": 1
+    },
+    "temporary_rules": {
+      "active_in_date_count": 1,
+      "approved_in_date_exception_count": 1,
+      "details": [
+        {
+          "approved_in_date_exception": false,
+          "business_justification": "Temporary recovery path from the previous release.",
+          "enabled": true,
+          "expiration_date": "2026-11-30",
+          "expired": true,
+          "firewall_id": "FW-01",
+          "owner": "Network-Operations",
+          "rule_id": "REF-R018"
+        },
+        {
+          "approved_in_date_exception": true,
+          "business_justification": "Temporary recovery access with an active approval.",
+          "enabled": true,
+          "expiration_date": "2027-01-31",
+          "expired": false,
+          "firewall_id": "FW-01",
+          "owner": "Network-Operations",
+          "rule_id": "REF-R034"
+        }
+      ],
+      "expired_count": 1,
+      "total_temporary_rules": 2
+    },
+    "usage_telemetry": {
+      "by_firewall": [
+        {
+          "complete_records": 13100,
+          "completeness_pct": 97.0,
+          "firewall_id": "FW-01",
+          "total_hits": 108787,
+          "total_records": 13505
+        },
+        {
+          "complete_records": 2190,
+          "completeness_pct": 100.0,
+          "firewall_id": "FW-02",
+          "total_hits": 20688,
+          "total_records": 2190
+        },
+        {
+          "complete_records": 1095,
+          "completeness_pct": 100.0,
+          "firewall_id": "FW-03",
+          "total_hits": 10563,
+          "total_records": 1095
+        },
+        {
+          "complete_records": 1095,
+          "completeness_pct": 100.0,
+          "firewall_id": "FW-04",
+          "total_hits": 10456,
+          "total_records": 1095
+        },
+        {
+          "complete_records": 365,
+          "completeness_pct": 100.0,
+          "firewall_id": "FW-05",
+          "total_hits": 3601,
+          "total_records": 365
+        }
+      ],
+      "complete_records": 17845,
+      "engine": "DuckDB",
+      "execution_time_seconds": 0.105483,
+      "missing_records": 405,
+      "observation_days": 365,
+      "record_completeness_pct": 97.78,
+      "rule_completeness_pct": 94.0,
+      "rules_with_complete_telemetry": 47,
+      "rules_with_complete_zero_hits": [
+        "REF-R002",
+        "REF-R004",
+        "REF-R006",
+        "REF-R011"
+      ],
+      "rules_with_complete_zero_hits_count": 4,
+      "rules_with_no_telemetry": 1,
+      "rules_with_partial_telemetry": 2,
+      "status": "completed",
+      "total_observed_hits": 154095,
+      "total_records": 18250,
+      "version": "2.0.1"
+    }
+  }
+}

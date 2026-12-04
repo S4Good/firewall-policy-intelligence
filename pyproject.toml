@@ -1,0 +1,29 @@
+[project]
+name = "firewall-policy-intelligence"
+version = "0.1.0"
+description = "Evidence-based firewall policy analysis and governance"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "duckdb==2.0.1",
+    "open-process-intelligence==0.1.0",
+    "pandas==3.1.2",
+    "plotly==7.2.0",
+    "pyarrow==26.0.1",
+    "pybatfish==2026.9.17.3748",
+    "PyYAML==6.0.4",
+    "streamlit==1.68.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPI Executive Assessment — Nexora GmbH (enterprise)</title>
+  <style>
+    :root {
+      --bg: #101113;
+      --surface: #18191C;
+      --border: #292B30;
+      --text: #F4F4F5;
+      --muted: #A1A1AA;
+      --accent: #4DB49A;
+      --warn: #D4A574;
+      --confirmed: #E16B6B;
+      --font: "SF Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 44px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    p { margin: 0 0 10px 0; }
+    p:last-child { margin-bottom: 0; }
+    ul, ol { margin: 6px 0 0 0; padding-left: 18px; }
+    li { margin-bottom: 6px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill-ok { border-color: rgba(77, 180, 154, 0.4); color: var(--accent); }
+    .pill-warn { border-color: rgba(212, 165, 116, 0.4); color: var(--warn); }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0 14px 0;
+    }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi-val { font-size: 20px; font-weight: 600; margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .c-confirmed { color: var(--confirmed); }
+    .c-warn { color: var(--warn); }
+    .c-accent { color: var(--accent); }
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .chart-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+    }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    .svg-title { fill: #F4F4F5; font-size: 11px; font-weight: 600; }
+    .svg-label { fill: #A1A1AA; font-size: 10px; }
+    .svg-val { fill: #F4F4F5; font-size: 10px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    code {
+      background: #202226;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #F4F4F5;
+    }
+    details {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      margin-top: 10px;
+      padding: 8px 12px;
+    }
+    summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 600; }
+    summary:hover { color: var(--text); }
+    .details-body { margin-top: 10px; }
+    .ev-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .ev-item:first-child { border-top: none; padding-top: 0; }
+    .code-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      overflow-x: auto;
+      font-size: 11px;
+      color: var(--accent);
+      margin: 6px 0;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 11px; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Firewall Policy Intelligence — Executive Assessment</h1>
+        <div class="muted small">
+          Nexora GmbH (fictional) &middot; dataset <code>enterprise</code> &middot;
+          assessed <code>2026-12-04</code> &middot; runtime 15.008 s
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill pill-ok">Batfish verified &middot; 12/12 categories</span>
+        <span class="pill">Synthetic &middot; Read-only</span>
+      </div>
+    </header>
+
+    <section id="company-profile">
+      <h2>1. Nexora Company Profile</h2>
+      <p>
+        <strong>Nexora GmbH</strong> is a <strong>fictional enterprise</strong> (mid-sized
+        European organization, 5,000 employees across Dresden, Munich, and Frankfurt) modeled in
+        the independent <code>synthetic-firewall-enterprise</code> repository. Its simulated
+        network comprises <strong>5 Cisco IOS firewalls</strong> separating
+        <strong>8 zones</strong> (Employee, Server, Database, DMZ,
+        Management, Backup, Guest, Branch), supporting <strong>25 business
+        applications</strong> and <strong>150 assets</strong>.
+      </p>
+    </section>
+
+    <section id="scope">
+      <h2>2. Assessment Scope and Synthetic Data</h2>
+      <p>
+        This strictly read-only assessment evaluated <strong>800 firewall
+        rules</strong> (800 enabled, 2 temporary),
+        complete Cisco IOS device snapshots (28 modeled interfaces,
+        10 Layer 3 edges, 141 OSPF
+        and connected routes), <strong>292,000 daily usage telemetry
+        records</strong> (365 days), and
+        <strong>500 change-management cases</strong>
+        (2,037 events). All data are synthetic; no production networks were
+        touched and <strong>no accuracy claim is made for unlabeled enterprise records</strong>.
+      </p>
+    </section>
+
+    <section id="business-problems">
+      <h2>3. Business Problems</h2>
+      <p>
+        Enterprise firewall estates accumulate operational debt across twelve problem categories
+        (<code>P01</code>–<code>P12</code>): redundant, duplicated, shadowed, and conflicting rules
+        increase audit complexity and outage risk; overly permissive and segmentation-violating
+        rules expose high-trust assets; expired temporary rules, retired application references,
+        telemetry blind spots, and unapproved changes weaken security governance.
+      </p>
+    </section>
+
+    <section id="methodology">
+      <h2>4. Analysis Methodology and Technologies</h2>
+      <p>
+        FPI combines five independent, read-only engines strictly isolated from ground truth:
+        <strong>Batfish / Pybatfish</strong> (Cisco IOS parsing, packet-space shadowing,
+        differential redundancy verification, conflict witness search, and modeled OSPF
+        reachability for <code>P02</code>–<code>P05</code>, <code>P07</code>, <code>P09</code>,
+        <code>P10</code>), <strong>Go + Google Mangle v0.7.0</strong> (declarative reasoning with
+        derivation proofs for <code>P01</code>, <code>P06</code>, <code>P08</code>,
+        <code>P11</code>, and approved exceptions), <strong>Python + DuckDB</strong> (schema
+        validation and SQL telemetry completeness analytics), <strong>Open Process Intelligence
+        v0.1.0</strong> (change-process discovery, variants, throughput, and bottlenecks), and
+        separate <strong>FPI custom governance checks</strong> (<code>P12</code>).
+      </p>
+      <details>
+        <summary>Engine versions, execution status, and runtimes</summary>
+        <div class="details-body">
+          <table>
+            <thead>
+              <tr><th>Engine</th><th>Version</th><th>Status</th><th class="num">Runtime</th></tr>
+            </thead>
+            <tbody><tr><td>Batfish / Pybatfish</td><td><code>2026.08.27.3685</code></td><td>Batfish snapshot parsed and verified.</td><td class="num">11.228 s</td></tr><tr><td>Google Mangle via codeberg.org/TauCeti/mangle-go</td><td><code>0.7.0</code></td><td>available</td><td class="num">1.736 s</td></tr><tr><td>DuckDB Telemetry Analytics</td><td><code>2.0.1</code></td><td>available</td><td class="num">0.092 s</td></tr><tr><td>Open Process Intelligence</td><td><code>0.1.0</code></td><td>available</td><td class="num">0.052 s</td></tr><tr><td>FPI Custom Governance Checks</td><td><code>1.0</code></td><td>available</td><td class="num">0.838 s</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="results">
+      <h2>5. Actual Results (12/12 Categories Evaluated)</h2>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Firewalls / Rules</div>
+          <div class="kpi-val">5 / 800</div>
+          <div class="kpi-sub">799 unique rules affected</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Confirmed Findings</div>
+          <div class="kpi-val c-confirmed">986</div>
+          <div class="kpi-sub">P01, P03, P05, P09, P10, P11, P12</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Candidate Findings</div>
+          <div class="kpi-val c-warn">43</div>
+          <div class="kpi-sub">P02, P04, P06, P07, P08 (verify first)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Unknown / Exceptions</div>
+          <div class="kpi-val c-accent">29 / 2</div>
+          <div class="kpi-sub">Telemetry 99.68% complete</div>
+        </div>
+      </div>
+
+      <p>
+        Batfish verified all 5 Cisco IOS configs with <strong>0 parse/conversion warnings</strong>
+        and confirmed <strong>1 critical segmentation violation</strong> (Guest to Database
+        TCP/5432), <strong>2 opposing-action rule conflicts</strong>,
+        <strong>1 cross-firewall policy inconsistency</strong>,
+        <strong>5 fully shadowed rules</strong>, and
+        <strong>1 overly permissive catch-all candidate</strong>. OPI analyzed
+        500 change requests (mean throughput 13.88 d, median 4.00 d,
+        P90 33.60 d; 25.0% unapproved bypass variant). Separate governance checks flagged
+        975 violations (125 unapproved implementations).
+      </p>
+
+      <div class="charts">
+        <div class="chart-card"><svg viewBox="0 0 560 428" class="chart-svg" role="img" aria-label="Findings by category &amp; status (linear scale)">
+<text x="0" y="16" class="svg-title">Findings by category &amp; status (linear scale)</text>
+<text x="172" y="42" text-anchor="end" class="svg-label">P01 · confirmed</text>
+<rect x="180" y="31" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="31" width="2.0" height="14" rx="3" fill="#E16B6B" />
+<text x="488" y="42" class="svg-val">1</text>
+<text x="172" y="68" text-anchor="end" class="svg-label">P02 · candidate</text>
+<rect x="180" y="57" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="57" width="2.0" height="14" rx="3" fill="#D4A574" />
+<text x="488" y="68" class="svg-val">5</text>
+<text x="172" y="94" text-anchor="end" class="svg-label">P03 · confirmed</text>
+<rect x="180" y="83" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="83" width="2.0" height="14" rx="3" fill="#E16B6B" />
+<text x="488" y="94" class="svg-val">5</text>
+<text x="172" y="120" text-anchor="end" class="svg-label">P04 · candidate</text>
+<rect x="180" y="109" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="109" width="2.0" height="14" rx="3" fill="#D4A574" />
+<text x="488" y="120" class="svg-val">2</text>
+<text x="172" y="146" text-anchor="end" class="svg-label">P05 · confirmed</text>
+<rect x="180" y="135" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="135" width="2.0" height="14" rx="3" fill="#E16B6B" />
+<text x="488" y="146" class="svg-val">2</text>
+<text x="172" y="172" text-anchor="end" class="svg-label">P06 · candidate</text>
+<rect x="180" y="161" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="161" width="2.0" height="14" rx="3" fill="#D4A574" />
+<text x="488" y="172" class="svg-val">4</text>
+<text x="172" y="198" text-anchor="end" class="svg-label">P06 · unknown</text>
+<rect x="180" y="187" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="187" width="8.9" height="14" rx="3" fill="#71717A" />
+<text x="488" y="198" class="svg-val">29</text>
+<text x="172" y="224" text-anchor="end" class="svg-label">P07 · candidate</text>
+<rect x="180" y="213" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="213" width="2.0" height="14" rx="3" fill="#D4A574" />
+<text x="488" y="224" class="svg-val">1</text>
+<text x="172" y="250" text-anchor="end" class="svg-label">P07 · intentional_exception</text>
+<rect x="180" y="239" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="239" width="2.0" height="14" rx="3" fill="#4DB49A" />
+<text x="488" y="250" class="svg-val">1</text>
+<text x="172" y="276" text-anchor="end" class="svg-label">P08 · candidate</text>
+<rect x="180" y="265" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="265" width="9.5" height="14" rx="3" fill="#D4A574" />
+<text x="488" y="276" class="svg-val">31</text>
+<text x="172" y="302" text-anchor="end" class="svg-label">P09 · confirmed</text>
+<rect x="180" y="291" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="291" width="2.0" height="14" rx="3" fill="#E16B6B" />
+<text x="488" y="302" class="svg-val">1</text>
+<text x="172" y="328" text-anchor="end" class="svg-label">P10 · confirmed</text>
+<rect x="180" y="317" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="317" width="2.0" height="14" rx="3" fill="#E16B6B" />
+<text x="488" y="328" class="svg-val">1</text>
+<text x="172" y="354" text-anchor="end" class="svg-label">P11 · confirmed</text>
+<rect x="180" y="343" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="343" width="2.0" height="14" rx="3" fill="#E16B6B" />
+<text x="488" y="354" class="svg-val">1</text>
+<text x="172" y="380" text-anchor="end" class="svg-label">P11 · intentional_exception</text>
+<rect x="180" y="369" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="369" width="2.0" height="14" rx="3" fill="#4DB49A" />
+<text x="488" y="380" class="svg-val">1</text>
+<text x="172" y="406" text-anchor="end" class="svg-label">P12 · confirmed</text>
+<rect x="180" y="395" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="395" width="300.0" height="14" rx="3" fill="#E16B6B" />
+<text x="488" y="406" class="svg-val">975</text>
+</svg></div>
+        <div class="chart-card"><svg viewBox="0 0 560 168" class="chart-svg" role="img" aria-label="Findings by firewall (linear scale)">
+<text x="0" y="16" class="svg-title">Findings by firewall (linear scale)</text>
+<text x="172" y="42" text-anchor="end" class="svg-label">FW-01 (Dresden)</text>
+<rect x="180" y="31" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="31" width="300.0" height="14" rx="3" fill="#4DB49A" />
+<text x="488" y="42" class="svg-val">260</text>
+<text x="172" y="68" text-anchor="end" class="svg-label">FW-02 (Dresden)</text>
+<rect x="180" y="57" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="57" width="230.8" height="14" rx="3" fill="#4DB49A" />
+<text x="488" y="68" class="svg-val">200</text>
+<text x="172" y="94" text-anchor="end" class="svg-label">FW-03 (Munich)</text>
+<rect x="180" y="83" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="83" width="255.0" height="14" rx="3" fill="#4DB49A" />
+<text x="488" y="94" class="svg-val">221</text>
+<text x="172" y="120" text-anchor="end" class="svg-label">FW-04 (Frankfurt)</text>
+<rect x="180" y="109" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="109" width="219.2" height="14" rx="3" fill="#4DB49A" />
+<text x="488" y="120" class="svg-val">190</text>
+<text x="172" y="146" text-anchor="end" class="svg-label">FW-05 (Frankfurt)</text>
+<rect x="180" y="135" width="300" height="14" rx="3" fill="#202226" />
+<rect x="180" y="135" width="219.2" height="14" rx="3" fill="#4DB49A" />
+<text x="488" y="146" class="svg-val">190</text>
+</svg></div>
+      </div>
+
+      <details>
+        <summary>Category results &amp; engine attribution (P01–P12)</summary>
+        <div class="details-body">
+          <table>
+            <thead>
+              <tr>
+                <th>Cat</th><th>Title</th><th>Engine</th>
+                <th class="num">Conf</th><th class="num">Cand</th>
+                <th class="num">Unk</th><th class="num">Exc</th>
+              </tr>
+            </thead>
+            <tbody><tr><td><code>P01</code></td><td>Duplicate rules</td><td class="muted">mangle-go</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P02</code></td><td>Redundant rules</td><td class="muted">pybatfish</td><td class="num">0</td><td class="num">5</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P03</code></td><td>Fully shadowed rules</td><td class="muted">pybatfish</td><td class="num">5</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P04</code></td><td>Partially shadowed rules</td><td class="muted">pybatfish</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P05</code></td><td>Conflicting rules</td><td class="muted">pybatfish</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P06</code></td><td>Unused rules</td><td class="muted">mangle-go; duckdb</td><td class="num">0</td><td class="num">4</td><td class="num">29</td><td class="num">0</td></tr><tr><td><code>P07</code></td><td>Overly permissive rules</td><td class="muted">pybatfish+policy-context; mangle-go</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><code>P08</code></td><td>Obsolete rules</td><td class="muted">mangle-go</td><td class="num">0</td><td class="num">31</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P09</code></td><td>Segmentation violations</td><td class="muted">pybatfish+policy-context</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P10</code></td><td>Cross-firewall inconsistencies</td><td class="muted">pybatfish+policy-context</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P11</code></td><td>Expired temporary rules</td><td class="muted">mangle-go</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr><tr><td><code>P12</code></td><td>Governance failures</td><td class="muted">fpi-custom-governance-check</td><td class="num">975</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details>
+        <summary>Representative Batfish witness evidence &amp; Mangle proof trees</summary>
+        <div class="details-body"><div class="ev-item"><div><strong><code>EXCEPTION-ENT-R013</code></strong> · P07 (intentional_exception) · <span class="muted">mangle-go</span></div><div class="muted small">Rule has an explicit approved exception; approval does not establish packet reachability.</div><pre class="code-box">proof 1 of 1:
+  approved_exception(&quot;ENT-R013&quot;,&quot;POL-EXCEPTION&quot;,&quot;Approved broad management-plane exception in the synthetic fixture.&quot;)  (/proof/d2a511b134fd20899c7d56a6df8d3009)
+    [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;fact&#x27;: &#x27;approved_exception(&quot;ENT-R013&quot;,&quot;POL-EXCEPTION&quot;,&quot;Approved broad management-plane exception in the synthetic fixture.&quot;)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>EXCEPTION-P11-ENT-R034</code></strong> · P11 (intentional_exception) · <span class="muted">mangle-go</span></div><div class="muted small">Temporary rule is in date and has an approval record.</div><pre class="code-box">proof 1 of 1:
+  valid_temporary_exception(&quot;ENT-R034&quot;,740012)  (/proof/7522cf914bc73750752a6db4bf94f70f) [partial]
+    by rule /rule/66607ade8293d602392c02ba5f0d3cd7:  valid_temporary_exception(R,ExpirationDay) :- temporary_rule_expiry(R,ExpirationDay), assessment_day(AssessmentDay), :ge(ExpirationDay,AssessmentDay), approval_record(CaseID,R,&quot;approved&quot;,Timestamp).
+    with AssessmentDay=739954, CaseID=&quot;CHG-00323&quot;, ExpirationDay=740012, R=&quot;ENT-R034&quot;, Timestamp=&quot;2026-03-18T00:00:00+00:00&quot;
+    premises:
+      temporary_rule_expiry(&quot;ENT-R034&quot;,740012)  (/proof/1cbc3dbecb4743e0534ec61fbf1b5ca3)
+        [EDB]
+      assessment_day(739954)  (/proof/d6961932c200000ff23202a78b47b61c)
+        [EDB]
+      approval_record(&quot;CHG-00323&quot;,&quot;ENT-R034&quot;,&quot;approved&quot;,&quot;2026-03-18T00:00:00+00:00&quot;)  (/proof/e069df371cabaed4dd5510e86182bf34)
+        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;fact&#x27;: &#x27;approval_record(&quot;CHG-00323&quot;,&quot;ENT-R034&quot;,&quot;approved&quot;,&quot;2026-03-18T00:00:00+00:00&quot;)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}, {&#x27;fact&#x27;: &#x27;assessment_day(739954)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P01-ENT-R001-ENT-R002</code></strong> · P01 (confirmed) · <span class="muted">mangle-go</span></div><div class="muted small">Enabled rules have identical match fields and action on the same ACL.</div><pre class="code-box">proof 1 of 1:
+  duplicate_rule(&quot;ENT-R001&quot;,&quot;ENT-R002&quot;)  (/proof/3ec610eb862265004fa1158fcc99507f)
+    by rule /rule/9505000cd0e6a41063007a2b5de287e9:  duplicate_rule(R1,R2) :- enabled_rule_match(R1,FW,ACL,Direction,Source,Destination,Protocol,PortStart,PortEnd,Action), enabled_rule_match(R2,FW,ACL,Direction,Source,Destination,Protocol,PortStart,PortEnd,Action), R1 != R2.
+    with ACL=&quot;FW-01-IN&quot;, Action=&quot;permit&quot;, Destination=&quot;10.20.0.0/16&quot;, Direction=&quot;inbound&quot;, FW=&quot;FW-01&quot;, PortEnd=&quot;443&quot;, PortStart=&quot;443&quot;, Protocol=&quot;tcp&quot;, R1=&quot;ENT-R001&quot;, R2=&quot;ENT-R002&quot;, Source=&quot;10.10.0.0/16&quot;
+    premises:
+      enabled_rule_match(&quot;ENT-R001&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;permit&quot;)  (/proof/975e48e3b3454c326edb8ac6e9cae9a6)
+        by rule /rule/ddef099e984ff8e525125b796e4402b9:  enabled_rule_match(R,FW,ACL,Direction,Source,Destination,Protocol,PortStart,PortEnd,Action) :- firewall_rule(R,FW,ACL,Direction,Sequence,Source,Destination,Protocol,PortStart,PortEnd,&quot;true&quot;,App,Owner,Created,Reviewed,Temporary,Expiration,Justification,Policy), rule_action(R,Action).
+        with ACL=&quot;FW-01-IN&quot;, Action=&quot;permit&quot;, App=&quot;APP-02&quot;, Created=&quot;2024-01-15&quot;, Destination=&quot;10.20.0.0/16&quot;, Direction=&quot;inbound&quot;, Expiration=&quot;&quot;, FW=&quot;FW-01&quot;, Justification=&quot;Approved broad HTTPS access for employee applications.&quot;, Owner=&quot;Network-Operations&quot;, Policy=&quot;&quot;, PortEnd=&quot;443&quot;, PortStart=&quot;443&quot;, Protocol=&quot;tcp&quot;, R=&quot;ENT-R001&quot;, Reviewed=&quot;2026-06-01&quot;, Sequence=&quot;10&quot;, Source=&quot;10.10.0.0/16&quot;, Temporary=&quot;false&quot;
+        premises:
+          firewall_rule(&quot;ENT-R001&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;10&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;true&quot;,&quot;APP-02&quot;,&quot;Network-Operations&quot;,&quot;2024-01-15&quot;,&quot;2026-06-01&quot;,&quot;false&quot;,&quot;&quot;,&quot;Approved broad HTTPS access for employee applications.&quot;,&quot;&quot;)  (/proof/bbc0e73828eb2eabb446f987a1370384)
+            [EDB]
+          rule_action(&quot;ENT-R001&quot;,&quot;permit&quot;)  (/proof/148110f2b1574c8d7014759c1d14992a)
+            [EDB]
+      enabled_rule_match(&quot;ENT-R002&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;permit&quot;)  (/proof/66dc7423d87d153868bc8f2c9e195967)
+        by rule /rule/ddef099e984ff8e525125b796e4402b9:  enabled_rule_match(R,FW,ACL,Direction,Source,Destination,Protocol,PortStart,PortEnd,Action) :- firewall_rule(R,FW,ACL,Direction,Sequence,Source,Destination,Protocol,PortStart,PortEnd,&quot;true&quot;,App,Owner,Created,Reviewed,Temporary,Expiration,Justification,Policy), rule_action(R,Action).
+        with ACL=&quot;FW-01-IN&quot;, Action=&quot;permit&quot;, App=&quot;APP-02&quot;, Created=&quot;2024-01-15&quot;, Destination=&quot;10.20.0.0/16&quot;, Direction=&quot;inbound&quot;, Expiration=&quot;&quot;, FW=&quot;FW-01&quot;, Justification=&quot;Approved broad HTTPS access for employee applications.&quot;, Owner=&quot;Network-Operations&quot;, Policy=&quot;&quot;, PortEnd=&quot;443&quot;, PortStart=&quot;443&quot;, Protocol=&quot;tcp&quot;, R=&quot;ENT-R002&quot;, Reviewed=&quot;2026-06-01&quot;, Sequence=&quot;20&quot;, Source=&quot;10.10.0.0/16&quot;, Temporary=&quot;false&quot;
+        premises:
+          firewall_rule(&quot;ENT-R002&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;20&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;true&quot;,&quot;APP-02&quot;,&quot;Network-Operations&quot;,&quot;2024-01-15&quot;,&quot;2026-06-01&quot;,&quot;false&quot;,&quot;&quot;,&quot;Approved broad HTTPS access for employee applications.&quot;,&quot;&quot;)  (/proof/38f50413e5bd7acbeba2c74a53050384)
+            [EDB]
+          rule_action(&quot;ENT-R002&quot;,&quot;permit&quot;)  (/proof/43abeecd5e9c9b31ae40354ad5e01e3a)
+            [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;fact&#x27;: &#x27;firewall_rule(&quot;ENT-R001&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;10&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;true&quot;,&quot;APP-02&quot;,&quot;Network-Operations&quot;,&quot;2024-01-15&quot;,&quot;2026-06-01&quot;,&quot;false&quot;,&quot;&quot;,&quot;Approved broad HTTPS access for employee applications.&quot;,&quot;&quot;)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}, {&#x27;fact&#x27;: &#x27;firewall_rule(&quot;ENT-R002&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;20&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;true&quot;,&quot;APP-02&quot;,&quot;Network-Operations&quot;,&quot;2024-01-15&quot;,&quot;2026-06-01&quot;,&quot;false&quot;,&quot;&quot;,&quot;Approved broad HTTPS access for employee applications.&quot;,&quot;&quot;)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P02-ENT-R002</code></strong> · P02 (candidate) · <span class="muted">pybatfish</span></div><div class="muted small">Batfish filterLineReachability and differential compareFilters verified that removing same-action rule ENT-R002 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review.</div><div class="muted small">Evidence: <code>[{&#x27;blocking_lines&#x27;: [&#x27;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;], &#x27;blocking_rule_ids&#x27;: [&#x27;ENT-R001&#x27;], &#x27;differential_differences_count&#x27;: 0, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;kind&#x27;: &#x27;batfish_differential_compare_filters&#x27;, &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;questions&#x27;: [&#x27;filterLineReachability&#x27;, &#x27;compareFilters&#x27;], &#x27;redundant_line&#x27;: &#x27;20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P03-ENT-R002</code></strong> · P03 (confirmed) · <span class="muted">pybatfish</span></div><div class="muted small">Batfish filterLineReachability confirmed rule ENT-R002 is completely unreachable on FW-01:FW-01-IN, shadowed by ENT-R001.</div><div class="muted small">Evidence: <code>[{&#x27;blocking_lines&#x27;: [&#x27;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;], &#x27;blocking_rule_ids&#x27;: [&#x27;ENT-R001&#x27;], &#x27;different_action&#x27;: False, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;kind&#x27;: &#x27;batfish_filter_line_reachability&#x27;, &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;question&#x27;: &#x27;filterLineReachability&#x27;, &#x27;reason&#x27;: &#x27;BLOCKING_LINES&#x27;, &#x27;unreachable_action&#x27;: &#x27;PERMIT&#x27;, &#x27;unreachable_line&#x27;: &#x27;20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P04-ENT-R008</code></strong> · P04 (candidate) · <span class="muted">pybatfish</span></div><div class="muted small">Batfish searchFilters proved partial shadowing on ENT-R008 (FW-01:FW-01-IN): earlier opposing-action rule(s) ENT-R007 intercept part of its match space while remaining packets still reach this rule.</div><div class="muted small">Evidence: <code>[{&#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;intercepting_rules&#x27;: [{&#x27;earlier_action&#x27;: &#x27;DENY&#x27;, &#x27;earlier_line&#x27;: &#x27;70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443&#x27;, &#x27;earlier_rule_id&#x27;: &#x27;ENT-R007&#x27;, &#x27;intercepted_witness_flow&#x27;: &#x27;start=fw-01 [10.10.31.0:49152-&gt;10.20.31.0:9443 TCP (SYN)]&#x27;}], &#x27;kind&#x27;: &#x27;batfish_partial_shadowing&#x27;, &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;questions&#x27;: [&#x27;findMatchingFilterLines&#x27;, &#x27;searchFilters&#x27;], &#x27;remaining_reachable_witness_flow&#x27;: &#x27;start=fw-01 [10.10.31.128:49152-&gt;10.20.31.0:9443 TCP (SYN)]&#x27;, &#x27;rule_id&#x27;: &#x27;ENT-R008&#x27;, &#x27;rule_line&#x27;: &#x27;80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P05-ENT-R007-ENT-R008</code></strong> · P05 (confirmed) · <span class="muted">pybatfish</span></div><div class="muted small">Batfish searchFilters confirmed opposing-action conflict between ENT-R007 (deny, seq 70) and ENT-R008 (permit, seq 80) on FW-01:FW-01-IN.</div><div class="muted small">Evidence: <code>[{&#x27;conflict_witness_flow&#x27;: &#x27;start=fw-01 [10.10.31.0:49152-&gt;10.20.31.0:9443 TCP (SYN)]&#x27;, &#x27;earlier_action&#x27;: &#x27;DENY&#x27;, &#x27;earlier_line&#x27;: &#x27;70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443&#x27;, &#x27;earlier_rule_id&#x27;: &#x27;ENT-R007&#x27;, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;kind&#x27;: &#x27;batfish_search_filters_conflict&#x27;, &#x27;later_action&#x27;: &#x27;PERMIT&#x27;, &#x27;later_line&#x27;: &#x27;80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443&#x27;, &#x27;later_rule_id&#x27;: &#x27;ENT-R008&#x27;, &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;questions&#x27;: [&#x27;findMatchingFilterLines&#x27;, &#x27;searchFilters&#x27;]}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P06-ENT-R001</code></strong> · P06 (unknown) · <span class="muted">mangle-go</span></div><div class="muted small">Usage observations are incomplete; zero usage cannot be established.</div><pre class="code-box">proof 1 of 1:
+  unknown_usage(&quot;ENT-R001&quot;,345,365)  (/proof/1ec070b9479f99ed065d666afc7e5ac5) [partial]
+    by rule /rule/fc105ba5ccfb5633d0035a9a7db1867a:  unknown_usage(R,ObservedDays,ExpectedDays) :- usage_observation(R,ObservedDays,ExpectedDays,TotalHits), :lt(ObservedDays,ExpectedDays).
+    with ExpectedDays=365, ObservedDays=345, R=&quot;ENT-R001&quot;, TotalHits=3249
+    premises:
+      usage_observation(&quot;ENT-R001&quot;,345,365,3249)  (/proof/e46b430954a56b2ac17d196911ad70e6)
+        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;fact&#x27;: &#x27;usage_observation(&quot;ENT-R001&quot;,345,365,3249)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P06-ENT-R002</code></strong> · P06 (candidate) · <span class="muted">mangle-go</span></div><div class="muted small">Complete usage window contains zero observed hits; this is a review candidate, not evidence that removal is safe.</div><pre class="code-box">proof 1 of 1:
+  unused_rule_candidate(&quot;ENT-R002&quot;,365,0)  (/proof/72438c441ef949b98896591f778b8c87)
+    by rule /rule/442dc183b6ca49ba4757d680618e8bf0:  unused_rule_candidate(R,ObservedDays,TotalHits) :- usage_observation(R,ObservedDays,ObservedDays,TotalHits), TotalHits = 0.
+    with ObservedDays=365, R=&quot;ENT-R002&quot;, TotalHits=0
+    premises:
+      usage_observation(&quot;ENT-R002&quot;,365,365,0)  (/proof/12e2f94a96f1eb8b9301d1fbe370def2)
+        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;fact&#x27;: &#x27;usage_observation(&quot;ENT-R002&quot;,365,365,0)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P07-ENT-R012</code></strong> · P07 (candidate) · <span class="muted">pybatfish+policy-context</span></div><div class="muted small">Batfish searchFilters verified that ENT-R012 on FW-05:FW-05-IN permits unrestricted/broad traffic (0.0.0.0/0 -&gt; 0.0.0.0/0, protocol ip) without an approved exception policy. Batfish filterLineReachability also shows this rule shadows the explicit default-deny tail.</div><div class="muted small">Evidence: <code>[{&#x27;approved_exception_present&#x27;: False, &#x27;filter&#x27;: &#x27;FW-05-IN&#x27;, &#x27;kind&#x27;: &#x27;batfish_overly_permissive_witness&#x27;, &#x27;line&#x27;: &#x27;120 permit ip any any&#x27;, &#x27;node&#x27;: &#x27;fw-05&#x27;, &#x27;questions&#x27;: [&#x27;findMatchingFilterLines&#x27;, &#x27;searchFilters&#x27;, &#x27;filterLineReachability&#x27;], &#x27;shadows_explicit_default_deny&#x27;: True, &#x27;supplementary_engine&#x27;: &#x27;fpi-policy-context&#x27;, &#x27;witness_flow&#x27;: &#x27;start=fw-05 [10.0.0.0:49152-&gt;8.8.8.8:80 TCP (SYN)]&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P08-ENT-R0063</code></strong> · P08 (candidate) · <span class="muted">mangle-go</span></div><div class="muted small">Rule references an application marked retired; verify dependencies and ownership before action.</div><pre class="code-box">proof 1 of 1:
+  obsolete_rule_candidate(&quot;ENT-R0063&quot;,&quot;APP-13&quot;)  (/proof/b46e4396bb8daf8ab2867a308fffe5b8)
+    by rule /rule/2ea522f045ccb73a4cf317a86c1cc65a:  obsolete_rule_candidate(R,App) :- rule_application(R,App), application_status(App,&quot;retired&quot;).
+    with App=&quot;APP-13&quot;, R=&quot;ENT-R0063&quot;
+    premises:
+      rule_application(&quot;ENT-R0063&quot;,&quot;APP-13&quot;)  (/proof/f94d7ca543bea9b5c64cb4002cd13136)
+        [EDB]
+      application_status(&quot;APP-13&quot;,&quot;retired&quot;)  (/proof/2285c4bbaf239f5cd5c54a5e49a648d5)
+        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;fact&#x27;: &#x27;application_status(&quot;APP-13&quot;,&quot;retired&quot;)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}, {&#x27;fact&#x27;: &#x27;rule_application(&quot;ENT-R0063&quot;,&quot;APP-13&quot;)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P09-ENT-R015</code></strong> · P09 (confirmed) · <span class="muted">pybatfish+policy-context</span></div><div class="muted small">Batfish end-to-end reachability confirmed unauthorized traffic from low-trust zone GUEST (10.70.0.0/16) to high-trust zone DATABASE (10.30.0.0/16), permitted by ENT-R015.</div><div class="muted small">Evidence: <code>[{&#x27;destination_zone&#x27;: &#x27;DATABASE&#x27;, &#x27;kind&#x27;: &#x27;batfish_modeled_reachability&#x27;, &#x27;permitting_filter&#x27;: &#x27;fw-02:FW-02-IN&#x27;, &#x27;permitting_line&#x27;: &#x27;150 permit tcp 10.70.0.0 0.0.255.255 10.30.0.0 0.0.255.255 eq 5432&#x27;, &#x27;questions&#x27;: [&#x27;reachability&#x27;, &#x27;testFilters&#x27;], &#x27;source_zone&#x27;: &#x27;GUEST&#x27;, &#x27;start_location&#x27;: &#x27;@enter(fw-02[GigabitEthernet0/0])&#x27;, &#x27;supplementary_engine&#x27;: &#x27;fpi-zone-trust-policy&#x27;, &#x27;trace_summary&#x27;: &quot;[&#x27;EXITS_NETWORK\\n1. node: fw-02\\n  RECEIVED(GigabitEthernet0/0)\\n  PERMITTED(FW-02-IN (INGRESS_FILTER))\\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1, Routes: [connected (Network: 10.30.0.0/16, Next Hop: interface GigabitEthernet0/1)])\\n  TRANSMITTED(GigabitEthernet0/1)\\n  EXITS_NETWORK(Output Interface: GigabitEthernet0/1, Resolved Next Hop IP: 10.30.0.0)&#x27;]&quot;, &#x27;witness_flow&#x27;: &#x27;start=fw-02 interface=GigabitEthernet0/0 [10.70.0.0:49152-&gt;10.30.0.0:5432 TCP (SYN)]&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P10-ENT-R016-ENT-R017</code></strong> · P10 (confirmed) · <span class="muted">pybatfish+policy-context</span></div><div class="muted small">Batfish testFilters confirmed cross-firewall policy inconsistency for POL-CUSTOMER-API: FW-01:FW-01-IN effectively PERMITs while FW-02:FW-02-IN effectively DENYs the same test flow.</div><div class="muted small">Evidence: <code>[{&#x27;firewall_a&#x27;: {&#x27;action&#x27;: &#x27;PERMIT&#x27;, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;flow&#x27;: &#x27;start=fw-01 [10.10.50.1:49152-&gt;10.20.50.1:443 TCP (SYN)]&#x27;, &#x27;matched_line&#x27;: &#x27;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;, &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;rule_id&#x27;: &#x27;ENT-R016&#x27;}, &#x27;firewall_b&#x27;: {&#x27;action&#x27;: &#x27;DENY&#x27;, &#x27;filter&#x27;: &#x27;FW-02-IN&#x27;, &#x27;flow&#x27;: &#x27;start=fw-02 [10.10.50.1:49152-&gt;10.20.50.1:443 TCP (SYN)]&#x27;, &#x27;matched_line&#x27;: &#x27;170 deny tcp 10.10.50.0 0.0.0.255 10.20.50.0 0.0.0.255 eq 443&#x27;, &#x27;node&#x27;: &#x27;fw-02&#x27;, &#x27;rule_id&#x27;: &#x27;ENT-R017&#x27;}, &#x27;kind&#x27;: &#x27;batfish_cross_firewall_test_filters&#x27;, &#x27;policy_id&#x27;: &#x27;POL-CUSTOMER-API&#x27;, &#x27;question&#x27;: &#x27;testFilters&#x27;, &#x27;supplementary_engine&#x27;: &#x27;fpi-policy-linkage&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P11-ENT-R018</code></strong> · P11 (confirmed) · <span class="muted">mangle-go</span></div><div class="muted small">Temporary rule expiry date precedes the assessment date.</div><pre class="code-box">proof 1 of 1:
+  expired_temporary_rule(&quot;ENT-R018&quot;,739950)  (/proof/296fbd80876edc7d5be9f0a4e1e9be7b) [partial]
+    by rule /rule/a6bd0dadd7eb33b9979402d7e6b3b542:  expired_temporary_rule(R,ExpirationDay) :- temporary_rule_expiry(R,ExpirationDay), assessment_day(AssessmentDay), :lt(ExpirationDay,AssessmentDay).
+    with AssessmentDay=739954, ExpirationDay=739950, R=&quot;ENT-R018&quot;
+    premises:
+      temporary_rule_expiry(&quot;ENT-R018&quot;,739950)  (/proof/6c006e6768fc4e38d69dc02214ff03bb)
+        [EDB]
+      assessment_day(739954)  (/proof/d6961932c200000ff23202a78b47b61c)
+        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;fact&#x27;: &#x27;assessment_day(739954)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}, {&#x27;fact&#x27;: &#x27;temporary_rule_expiry(&quot;ENT-R018&quot;,739950)&#x27;, &#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;}]</code></div></div></div>
+      </details>
+
+      <details><summary>Reference benchmark validation (50-rule fixture · 7/9 strict confirmed, 3/3 candidate, 0 FP)</summary><div class="details-body"><table><thead><tr><th>Cat</th><th>Title</th><th class="num">FP</th><th class="num">FN</th><th>Engines</th></tr></thead><tbody><tr><td><code>P01</code></td><td>Duplicate rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go</td></tr><tr><td><code>P02</code></td><td>Redundant rules</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish</td></tr><tr><td><code>P03</code></td><td>Fully shadowed rules</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish</td></tr><tr><td><code>P04</code></td><td>Partially shadowed rules</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish</td></tr><tr><td><code>P05</code></td><td>Conflicting rules</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish</td></tr><tr><td><code>P06</code></td><td>Unused rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go</td></tr><tr><td><code>P07</code></td><td>Overly permissive rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go, pybatfish+policy-context</td></tr><tr><td><code>P08</code></td><td>Obsolete rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go</td></tr><tr><td><code>P09</code></td><td>Segmentation violations</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish+policy-context</td></tr><tr><td><code>P10</code></td><td>Cross-firewall inconsistencies</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish+policy-context</td></tr><tr><td><code>P11</code></td><td>Expired temporary rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go</td></tr><tr><td><code>P12</code></td><td>Governance failures</td><td class="num">0</td><td class="num">0</td><td class="muted">fpi-custom-governance-check</td></tr></tbody></table><ul><li><code>P06</code> (REF-R011): truth <code>confirmed</code> vs engine <code>candidate</code> — Zero observed hits across a complete 365-day telemetry window proves only that no hits were recorded in the available counter window. It does not distinguish an obsolete rule from a disaster-recovery/seasonal path, a shadowed rule (e.g. duplicate/redundant entries also record zero hits), or a telemetry blind spot. Keeping P06 as &#x27;candidate&#x27; preserves evidence integrity and prevents unsafe removal recommendations.</li><li><code>P08</code> (REF-R014): truth <code>confirmed</code> vs engine <code>candidate</code> — A CMDB application status of &#x27;retired&#x27; indicates probable obsolescence, not verified traffic cessation. In both the reference and enterprise datasets, rules linked to retired application APP-13 still show thousands of observed hits in usage telemetry. Keeping P08 as &#x27;candidate&#x27; enforces dependency and owner verification before rule retirement.</li></ul></div></details>
+    </section>
+
+    <section id="recommendations">
+      <h2>6. Prioritized Recommendations (Human Review Required)</h2>
+      <ol>
+        <li>
+          <strong>Critical — Remediate Segmentation Violation (<code>P09</code>):</strong>
+          Remove or isolate unauthorized Guest-to-Database TCP/5432 access on <code>FW-02</code>
+          and re-verify isolation in Batfish.
+        </li>
+        <li>
+          <strong>High — Resolve Conflicts, Drift, Expiry &amp; Governance
+          (<code>P05</code>, <code>P10</code>, <code>P11</code>, <code>P12</code>,
+          <code>P01</code>, <code>P03</code>):</strong> Reconcile opposing permit/deny pairs,
+          align <code>POL-CUSTOMER-API</code> across <code>FW-01</code>/<code>FW-02</code>,
+          decommission 1 expired temporary rule(s), audit
+          125 unapproved changes, and complete overdue rule attestations.
+        </li>
+        <li>
+          <strong>Medium — Verify Review Candidates (<code>P02</code>, <code>P04</code>,
+          <code>P06</code>, <code>P07</code>, <code>P08</code>):</strong> Narrow overly
+          permissive rule scope, review differential-equivalent redundant lines, and verify
+          active dependencies for 31
+          retired-app rules (107,110
+          observed hits still present) and 4
+          zero-hit candidates.
+        </li>
+        <li>
+          <strong>Operational — Close Telemetry Gaps (<code>P06 unknown</code>):</strong> Restore
+          missing usage telemetry across
+          29 rules
+          before assessing utilization.
+        </li>
+      </ol>
+    </section>
+
+    <section id="limitations">
+      <h2>7. Remaining Limitations</h2>
+      <ul>
+        <li>
+          <strong>Fictional Synthetic Data:</strong> Nexora GmbH is synthetic; reference fixture
+          benchmarks do not prove production precision or recall, and no accuracy is claimed for
+          unlabeled enterprise rules.
+        </li>
+        <li>
+          <strong>Stateless IPv4 Model Boundaries:</strong> Stateful sessions, return traffic,
+          IPv6, NAT, object/service groups, and dynamic calendar expiry are outside the IOS ACL
+          packet model (temporary expiry is evaluated by Mangle metadata logic, not IOS ACLs).
+        </li>
+        <li>
+          <strong>Zero Hits != Safe Removal:</strong> Zero observed traffic over 365 days does not
+          exclude failover/seasonal flows or upstream shadowing; all candidates require human
+          verification under formal change control.
+        </li>
+        <li>
+          <strong>Read-Only Proof of Concept:</strong> Detailed per-finding records live in
+          <code>assessment.json</code>, <code>findings.csv</code>, and <code>assessment.md</code>;
+          no automatic firewall changes are made.
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      Firewall Policy Intelligence (FPI) &middot; Standalone Local Executive Report
+    </footer>
+  </div>
+</body>
+</html>
