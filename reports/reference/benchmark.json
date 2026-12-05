@@ -17,6 +17,8 @@
     },
     "cross_firewall_checks": [
       {
+        "agreement_proves_complete_equivalence": false,
+        "comparison_scope": "one_shared_test_packet_per_policy_rule_pair",
         "consistent": true,
         "effective_actions": {
           "FW-03": "PERMIT",
@@ -27,12 +29,15 @@
           "FW-04"
         ],
         "policy_id": "POL-CONSISTENT",
+        "rule_id_role": "policy_linked_rules",
         "rule_ids": [
           "REF-R031",
           "REF-R032"
         ]
       },
       {
+        "agreement_proves_complete_equivalence": false,
+        "comparison_scope": "one_shared_test_packet_per_policy_rule_pair",
         "consistent": false,
         "effective_actions": {
           "FW-01": "PERMIT",
@@ -43,6 +48,7 @@
           "FW-02"
         ],
         "policy_id": "POL-CUSTOMER-API",
+        "rule_id_role": "policy_linked_rules",
         "rule_ids": [
           "REF-R016",
           "REF-R017"
@@ -605,10 +611,13 @@
         "evidence": [
           {
             "approved_exception_present": false,
+            "business_requirement_complement_checked": false,
             "filter": "FW-05-IN",
+            "heuristic": "source or destination /0; or protocol ip with both prefix lengths <=16; enabled permit without a linked approved exception",
             "kind": "batfish_overly_permissive_witness",
             "line": "120 permit ip any any",
             "node": "fw-05",
+            "policy_basis": "broad_scope_heuristic_with_approved_exception_lookup",
             "questions": [
               "findMatchingFilterLines",
               "searchFilters",
@@ -626,17 +635,28 @@
         "subject_ids": [
           "REF-R012"
         ],
-        "summary": "Batfish searchFilters verified that REF-R012 on FW-05:FW-05-IN permits unrestricted/broad traffic (0.0.0.0/0 -> 0.0.0.0/0, protocol ip) without an approved exception policy. Batfish filterLineReachability also shows this rule shadows the explicit default-deny tail."
+        "summary": "Batfish found a packet reaching broad permit rule REF-R012. Python flagged its configured scope and found no linked approved exception. This is a review candidate; excess access against a complete business allowlist has not been proved."
       },
       {
         "category_id": "P09",
         "confidence": 1.0,
         "evidence": [
           {
+            "authorization_check": "Any linked approved_exception or security_requirement suppresses a finding; the policy record does not define a complete packet-level allowlist.",
             "destination_zone": "DATABASE",
+            "host_or_service_delivery_verified": false,
             "kind": "batfish_modeled_reachability",
+            "modeled_dispositions": [
+              "EXITS_NETWORK"
+            ],
             "permitting_filter": "fw-02:FW-02-IN",
             "permitting_line": "150 permit tcp 10.70.0.0 0.0.255.255 10.30.0.0 0.0.255.255 eq 5432",
+            "policy_basis": "implemented_zone_trust_baseline",
+            "policy_sources": [
+              "network_zones.csv: trust_level",
+              "firewall_rules.csv: security_policy_id of the permitting rule",
+              "security_policies.json: approved policy IDs and types"
+            ],
             "questions": [
               "reachability",
               "testFilters"
@@ -655,31 +675,55 @@
         "subject_ids": [
           "REF-R015"
         ],
-        "summary": "Batfish end-to-end reachability confirmed unauthorized traffic from low-trust zone GUEST (10.70.0.0/16) to high-trust zone DATABASE (10.30.0.0/16), permitted by REF-R015."
+        "summary": "Batfish found a successful modeled forwarding path from low-trust zone GUEST toward high-trust zone DATABASE. The permitting rule has no linked approved policy, violating the implemented trust baseline. This does not verify delivery to a destination host or application service."
       },
       {
         "category_id": "P10",
         "confidence": 1.0,
+        "effective_rule_ids": [
+          "REF-R001",
+          "REF-R017"
+        ],
         "evidence": [
           {
+            "comparison_scope": "one_shared_test_packet_per_policy_rule_pair",
             "firewall_a": {
               "action": "PERMIT",
               "filter": "FW-01-IN",
               "flow": "start=fw-01 [10.10.50.1:49152->10.20.50.1:443 TCP (SYN)]",
+              "mapping_scope": {
+                "filter": "FW-01-IN",
+                "node": "fw-01",
+                "snapshot": "reference"
+              },
+              "mapping_source": "snapshot_config_and_operational_rule_inventory",
+              "mapping_status": "matched",
               "matched_line": "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443",
+              "matched_rule_id": "REF-R001",
+              "matched_sequence_number": 10,
               "node": "fw-01",
-              "rule_id": "REF-R016"
+              "policy_rule_id": "REF-R016"
             },
             "firewall_b": {
               "action": "DENY",
               "filter": "FW-02-IN",
               "flow": "start=fw-02 [10.10.50.1:49152->10.20.50.1:443 TCP (SYN)]",
+              "mapping_scope": {
+                "filter": "FW-02-IN",
+                "node": "fw-02",
+                "snapshot": "reference"
+              },
+              "mapping_source": "snapshot_config_and_operational_rule_inventory",
+              "mapping_status": "matched",
               "matched_line": "170 deny tcp 10.10.50.0 0.0.0.255 10.20.50.0 0.0.0.255 eq 443",
+              "matched_rule_id": "REF-R017",
+              "matched_sequence_number": 170,
               "node": "fw-02",
-              "rule_id": "REF-R017"
+              "policy_rule_id": "REF-R017"
             },
             "kind": "batfish_cross_firewall_test_filters",
             "policy_id": "POL-CUSTOMER-API",
+            "policy_linkage_assumption": "Rules linked to the same approved security requirement are expected to agree on their overlapping packet scope.",
             "question": "testFilters",
             "supplementary_engine": "fpi-policy-linkage"
           }
@@ -692,7 +736,8 @@
           "REF-R016",
           "REF-R017"
         ],
-        "summary": "Batfish testFilters confirmed cross-firewall policy inconsistency for POL-CUSTOMER-API: FW-01:FW-01-IN effectively PERMITs while FW-02:FW-02-IN effectively DENYs the same test flow."
+        "subject_role": "policy_linked_rules",
+        "summary": "Batfish testFilters confirmed cross-firewall policy inconsistency for POL-CUSTOMER-API: FW-01:FW-01-IN effectively PERMITs while FW-02:FW-02-IN effectively DENYs one shared test packet. Policy-linked rules and effective matching rules are identified separately in the evidence."
       }
     ],
     "p02_differential_verification": {
@@ -843,6 +888,9 @@
       {
         "category_id": "P01",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "mangle-go"
         ],
@@ -852,26 +900,66 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P01-negative",
             "category_id": "P01",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R020",
               "REF-R021"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P01-positive",
             "category_id": "P01",
             "detected_status": "confirmed",
+            "detected_statuses": [
+              "confirmed"
+            ],
+            "detection_only_match": true,
             "engines": [
               "mangle-go"
             ],
@@ -883,15 +971,22 @@
             "rule_ids": [
               "REF-R001",
               "REF-R002"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Duplicate rules",
         "unknown_cases": []
       },
       {
         "category_id": "P02",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "pybatfish"
         ],
@@ -901,25 +996,65 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P02-negative",
             "category_id": "P02",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R022"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P02-positive",
             "category_id": "P02",
             "detected_status": "candidate",
+            "detected_statuses": [
+              "candidate"
+            ],
+            "detection_only_match": true,
             "engines": [
               "pybatfish"
             ],
@@ -930,15 +1065,22 @@
             "outcome": "exact_match",
             "rule_ids": [
               "REF-R004"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Redundant rules",
         "unknown_cases": []
       },
       {
         "category_id": "P03",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "pybatfish"
         ],
@@ -948,25 +1090,65 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P03-negative",
             "category_id": "P03",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R023"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P03-positive",
             "category_id": "P03",
             "detected_status": "confirmed",
+            "detected_statuses": [
+              "confirmed"
+            ],
+            "detection_only_match": true,
             "engines": [
               "pybatfish"
             ],
@@ -977,15 +1159,22 @@
             "outcome": "exact_match",
             "rule_ids": [
               "REF-R006"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Fully shadowed rules",
         "unknown_cases": []
       },
       {
         "category_id": "P04",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "pybatfish"
         ],
@@ -995,26 +1184,66 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P04-negative",
             "category_id": "P04",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R024",
               "REF-R025"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P04-positive",
             "category_id": "P04",
             "detected_status": "candidate",
+            "detected_statuses": [
+              "candidate"
+            ],
+            "detection_only_match": true,
             "engines": [
               "pybatfish"
             ],
@@ -1025,15 +1254,22 @@
             "outcome": "exact_match",
             "rule_ids": [
               "REF-R008"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Partially shadowed rules",
         "unknown_cases": []
       },
       {
         "category_id": "P05",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "pybatfish"
         ],
@@ -1043,26 +1279,66 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P05-negative",
             "category_id": "P05",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R026",
               "REF-R027"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P05-positive",
             "category_id": "P05",
             "detected_status": "confirmed",
+            "detected_statuses": [
+              "confirmed"
+            ],
+            "detection_only_match": true,
             "engines": [
               "pybatfish"
             ],
@@ -1074,9 +1350,13 @@
             "rule_ids": [
               "REF-R009",
               "REF-R010"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Conflicting rules",
         "unknown_cases": []
       },
@@ -1084,17 +1364,24 @@
         "category_id": "P06",
         "classification_discrepancies": [
           {
+            "case_id": "P06-positive",
             "category_id": "P06",
+            "detected_statuses": [
+              "candidate"
+            ],
             "engine_status": "candidate",
             "evidence_requirement_weakened": false,
             "ground_truth_modified": false,
             "ground_truth_status": "confirmed",
-            "rationale": "Zero observed hits across a complete 365-day telemetry window proves only that no hits were recorded in the available counter window. It does not distinguish an obsolete rule from a disaster-recovery/seasonal path, a shadowed rule (e.g. duplicate/redundant entries also record zero hits), or a telemetry blind spot. Keeping P06 as 'candidate' preserves evidence integrity and prevents unsafe removal recommendations.",
+            "rationale": "The fixture describes a confirmed zero-hit observation over the covered window, while the engine returns candidate. Observation certainty and permission to remove a rule are separate questions: human change review does not itself justify this status disagreement. Preserve both labels and count the exact-status mismatch; zero observed hits do not establish that the rule is unnecessary.",
             "rule_ids": [
               "REF-R011"
             ]
           }
         ],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "mangle-go"
         ],
@@ -1104,25 +1391,65 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 0.0,
+            "false_negative_count": 1,
+            "false_positive_count": 1,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 0.0,
+            "predicted_status_error_count": 1,
+            "recall": 0.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 0
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P06-negative",
             "category_id": "P06",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R029"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P06-positive",
             "category_id": "P06",
             "detected_status": "candidate",
+            "detected_statuses": [
+              "candidate"
+            ],
+            "detection_only_match": true,
             "engines": [
               "mangle-go"
             ],
@@ -1130,12 +1457,16 @@
               "mangle_edb_fact"
             ],
             "expected_status": "confirmed",
-            "outcome": "conservative_candidate_discrepancy",
+            "outcome": "candidate_status_disagreement",
             "rule_ids": [
               "REF-R011"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "strict_false_negative_count": 1,
+        "strict_false_positive_count": 1,
+        "strict_match_count": 0,
         "title": "Unused rules",
         "unknown_cases": [
           {
@@ -1153,6 +1484,9 @@
       {
         "category_id": "P07",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "mangle-go",
           "pybatfish+policy-context"
@@ -1175,11 +1509,43 @@
             ]
           }
         ],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P07-negative",
             "category_id": "P07",
             "detected_status": "intentional_exception",
+            "detected_statuses": [
+              "intentional_exception"
+            ],
+            "detection_only_match": false,
             "engines": [
               "mangle-go"
             ],
@@ -1187,17 +1553,25 @@
               "mangle_edb_fact"
             ],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R013"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P07-positive",
             "category_id": "P07",
             "detected_status": "candidate",
+            "detected_statuses": [
+              "candidate"
+            ],
+            "detection_only_match": true,
             "engines": [
               "pybatfish+policy-context"
             ],
@@ -1208,9 +1582,13 @@
             "outcome": "exact_match",
             "rule_ids": [
               "REF-R012"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Overly permissive rules",
         "unknown_cases": []
       },
@@ -1218,17 +1596,24 @@
         "category_id": "P08",
         "classification_discrepancies": [
           {
+            "case_id": "P08-positive",
             "category_id": "P08",
+            "detected_statuses": [
+              "candidate"
+            ],
             "engine_status": "candidate",
             "evidence_requirement_weakened": false,
             "ground_truth_modified": false,
             "ground_truth_status": "confirmed",
-            "rationale": "A CMDB application status of 'retired' indicates probable obsolescence, not verified traffic cessation. In both the reference and enterprise datasets, rules linked to retired application APP-13 still show thousands of observed hits in usage telemetry. Keeping P08 as 'candidate' enforces dependency and owner verification before rule retirement.",
+            "rationale": "The fixture labels the retired-application reference confirmed, while the engine returns candidate. A retired inventory reference can be observed without proving that access is obsolete or safe to remove. Historical rule hits require checking their dates against retirement and validating application mapping; they do not alone prove post-retirement application activity. Preserve and score the mismatch.",
             "rule_ids": [
               "REF-R014"
             ]
           }
         ],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "mangle-go"
         ],
@@ -1238,25 +1623,65 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 0.0,
+            "false_negative_count": 1,
+            "false_positive_count": 1,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 0.0,
+            "predicted_status_error_count": 1,
+            "recall": 0.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 0
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P08-negative",
             "category_id": "P08",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R030"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P08-positive",
             "category_id": "P08",
             "detected_status": "candidate",
+            "detected_statuses": [
+              "candidate"
+            ],
+            "detection_only_match": true,
             "engines": [
               "mangle-go"
             ],
@@ -1264,18 +1689,25 @@
               "mangle_edb_fact"
             ],
             "expected_status": "confirmed",
-            "outcome": "conservative_candidate_discrepancy",
+            "outcome": "candidate_status_disagreement",
             "rule_ids": [
               "REF-R014"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "strict_false_negative_count": 1,
+        "strict_false_positive_count": 1,
+        "strict_match_count": 0,
         "title": "Obsolete rules",
         "unknown_cases": []
       },
       {
         "category_id": "P09",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "pybatfish+policy-context"
         ],
@@ -1285,25 +1717,65 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P09-negative",
             "category_id": "P09",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R033"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P09-positive",
             "category_id": "P09",
             "detected_status": "confirmed",
+            "detected_statuses": [
+              "confirmed"
+            ],
+            "detection_only_match": true,
             "engines": [
               "pybatfish+policy-context"
             ],
@@ -1314,15 +1786,22 @@
             "outcome": "exact_match",
             "rule_ids": [
               "REF-R015"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Segmentation violations",
         "unknown_cases": []
       },
       {
         "category_id": "P10",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "pybatfish+policy-context"
         ],
@@ -1332,26 +1811,66 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P10-negative",
             "category_id": "P10",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R031",
               "REF-R032"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P10-positive",
             "category_id": "P10",
             "detected_status": "confirmed",
+            "detected_statuses": [
+              "confirmed"
+            ],
+            "detection_only_match": true,
             "engines": [
               "pybatfish+policy-context"
             ],
@@ -1363,15 +1882,22 @@
             "rule_ids": [
               "REF-R016",
               "REF-R017"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Cross-firewall inconsistencies",
         "unknown_cases": []
       },
       {
         "category_id": "P11",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "mangle-go"
         ],
@@ -1392,11 +1918,43 @@
             ]
           }
         ],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P11-negative",
             "category_id": "P11",
             "detected_status": "intentional_exception",
+            "detected_statuses": [
+              "intentional_exception"
+            ],
+            "detection_only_match": false,
             "engines": [
               "mangle-go"
             ],
@@ -1404,17 +1962,25 @@
               "mangle_edb_fact"
             ],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R034"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P11-positive",
             "category_id": "P11",
             "detected_status": "confirmed",
+            "detected_statuses": [
+              "confirmed"
+            ],
+            "detection_only_match": true,
             "engines": [
               "mangle-go"
             ],
@@ -1425,15 +1991,22 @@
             "outcome": "exact_match",
             "rule_ids": [
               "REF-R018"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Expired temporary rules",
         "unknown_cases": []
       },
       {
         "category_id": "P12",
         "classification_discrepancies": [],
+        "detection_false_negative_count": 0,
+        "detection_false_positive_count": 0,
+        "detection_match_count": 1,
         "engines": [
           "fpi-custom-governance-check"
         ],
@@ -1444,25 +2017,65 @@
         "false_negative_count": 0,
         "false_positive_count": 0,
         "intentional_exceptions": [],
+        "legacy_count_semantics": "detection_only_on_annotated_controls",
+        "metrics": {
+          "detection_only": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          },
+          "strict_classification": {
+            "expected_positive_count": 1,
+            "f1": 1.0,
+            "false_negative_count": 0,
+            "false_positive_count": 0,
+            "negative_control_collision_count": 0,
+            "negative_control_count": 1,
+            "precision": 1.0,
+            "predicted_status_error_count": 0,
+            "recall": 1.0,
+            "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+            "true_positive_count": 1
+          }
+        },
         "negative_cases": [
           {
             "case_id": "P12-negative",
             "category_id": "P12",
             "detected_status": "not_detected",
+            "detected_statuses": [
+              "not_detected"
+            ],
+            "detection_only_match": false,
             "engines": [],
             "evidence_kinds": [],
             "expected_status": "no_finding",
+            "negative_control_collision": false,
             "passed": true,
+            "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
             "rule_ids": [
               "REF-R035"
-            ]
+            ],
+            "strict_status_match": false
           }
         ],
+        "negative_control_collision_count": 0,
         "positive_cases": [
           {
             "case_id": "P12-positive",
             "category_id": "P12",
             "detected_status": "confirmed",
+            "detected_statuses": [
+              "confirmed"
+            ],
+            "detection_only_match": true,
             "engines": [
               "fpi-custom-governance-check"
             ],
@@ -1474,9 +2087,13 @@
             "outcome": "exact_match",
             "rule_ids": [
               "REF-R019"
-            ]
+            ],
+            "strict_status_match": true
           }
         ],
+        "strict_false_negative_count": 0,
+        "strict_false_positive_count": 0,
+        "strict_match_count": 1,
         "title": "Governance failures",
         "unknown_cases": []
       }
@@ -1485,23 +2102,31 @@
     "candidate_truth_matches": 3,
     "classification_discrepancies": [
       {
+        "case_id": "P06-positive",
         "category_id": "P06",
+        "detected_statuses": [
+          "candidate"
+        ],
         "engine_status": "candidate",
         "evidence_requirement_weakened": false,
         "ground_truth_modified": false,
         "ground_truth_status": "confirmed",
-        "rationale": "Zero observed hits across a complete 365-day telemetry window proves only that no hits were recorded in the available counter window. It does not distinguish an obsolete rule from a disaster-recovery/seasonal path, a shadowed rule (e.g. duplicate/redundant entries also record zero hits), or a telemetry blind spot. Keeping P06 as 'candidate' preserves evidence integrity and prevents unsafe removal recommendations.",
+        "rationale": "The fixture describes a confirmed zero-hit observation over the covered window, while the engine returns candidate. Observation certainty and permission to remove a rule are separate questions: human change review does not itself justify this status disagreement. Preserve both labels and count the exact-status mismatch; zero observed hits do not establish that the rule is unnecessary.",
         "rule_ids": [
           "REF-R011"
         ]
       },
       {
+        "case_id": "P08-positive",
         "category_id": "P08",
+        "detected_statuses": [
+          "candidate"
+        ],
         "engine_status": "candidate",
         "evidence_requirement_weakened": false,
         "ground_truth_modified": false,
         "ground_truth_status": "confirmed",
-        "rationale": "A CMDB application status of 'retired' indicates probable obsolescence, not verified traffic cessation. In both the reference and enterprise datasets, rules linked to retired application APP-13 still show thousands of observed hits in usage telemetry. Keeping P08 as 'candidate' enforces dependency and owner verification before rule retirement.",
+        "rationale": "The fixture labels the retired-application reference confirmed, while the engine returns candidate. A retired inventory reference can be observed without proving that access is obsolete or safe to remove. Historical rule hits require checking their dates against retirement and validating application mapping; they do not alone prove post-retirement application activity. Preserve and score the mismatch.",
         "rule_ids": [
           "REF-R014"
         ]
@@ -1522,7 +2147,26 @@
       }
     ],
     "confirmed_truth_count": 9,
+    "confusion_matrix": [
+      {
+        "count": 3,
+        "detected_status": "candidate",
+        "expected_status": "candidate"
+      },
+      {
+        "count": 2,
+        "detected_status": "candidate",
+        "expected_status": "confirmed"
+      },
+      {
+        "count": 7,
+        "detected_status": "confirmed",
+        "expected_status": "confirmed"
+      }
+    ],
+    "confusion_matrix_scope": "Positive controls only; unknown/exception controls separate.",
     "dataset_id": "reference",
+    "detection_positive_match_count": 12,
     "ground_truth_path": "../synthetic-firewall-enterprise/data/ground_truth/reference_expected_findings.json",
     "intentional_exception_detection_count": 2,
     "intentional_exception_truth_count": 2,
@@ -1548,6 +2192,44 @@
         ]
       }
     ],
+    "metric_basis": "stored_annotated_control_observations",
+    "metric_definitions": {
+      "detection_only": "A positive control matches a confirmed or candidate result for its exact category/entity set. Unknown, exception, unavailable, and missing results do not satisfy positive detection. This score ignores confirmed/candidate status disagreement.",
+      "entity_matching": "Exact category and complete unordered set of subject rule IDs. Subsets, supersets, and related/evidence-only IDs do not match. Rule IDs must be unique within the validated dataset.",
+      "legacy_fields": "Per-category false_positive_count/false_negative_count are deprecated detection-only aliases. Use strict_* and detection_* fields for reporting.",
+      "negative_control_collision": "A confirmed/candidate result on the exact category/entity set of an annotated negative control. Zero collisions is not zero FP across all emitted findings and does not establish that an unavailable detector ran.",
+      "scope": "Precision/recall/F1 describe annotated controls only. Unlabelled findings are outside the denominator; no global or enterprise accuracy is estimated.",
+      "strict_classification": "A positive control matches only if its sole observed status equals the expected status. A wrong positive status counts as one FP predicted label and one FN expected label. Conflicting emitted statuses cannot pass strictly."
+    },
+    "metric_refresh_runs_engines": false,
+    "metric_schema_version": "2.0",
+    "metrics": {
+      "detection_only": {
+        "expected_positive_count": 12,
+        "f1": 1.0,
+        "false_negative_count": 0,
+        "false_positive_count": 0,
+        "negative_control_collision_count": 0,
+        "negative_control_count": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+        "true_positive_count": 12
+      },
+      "strict_classification": {
+        "expected_positive_count": 12,
+        "f1": 0.8333333333333334,
+        "false_negative_count": 2,
+        "false_positive_count": 2,
+        "negative_control_collision_count": 0,
+        "negative_control_count": 12,
+        "precision": 0.8333333333333334,
+        "predicted_status_error_count": 2,
+        "recall": 0.8333333333333334,
+        "scope": "Annotated fixture controls only; not all emitted findings or enterprise rules.",
+        "true_positive_count": 10
+      }
+    },
     "negative_case_collisions": [],
     "negative_case_count": 12,
     "negative_controls": [
@@ -1555,81 +2237,127 @@
         "case_id": "P01-negative",
         "category_id": "P01",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R020",
           "REF-R021"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P02-negative",
         "category_id": "P02",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R022"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P03-negative",
         "category_id": "P03",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R023"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P04-negative",
         "category_id": "P04",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R024",
           "REF-R025"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P05-negative",
         "category_id": "P05",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R026",
           "REF-R027"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P06-negative",
         "category_id": "P06",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R029"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P07-negative",
         "category_id": "P07",
         "detected_status": "intentional_exception",
+        "detected_statuses": [
+          "intentional_exception"
+        ],
+        "detection_only_match": false,
         "engines": [
           "mangle-go"
         ],
@@ -1637,52 +2365,80 @@
           "mangle_edb_fact"
         ],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R013"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P08-negative",
         "category_id": "P08",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R030"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P09-negative",
         "category_id": "P09",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R033"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P10-negative",
         "category_id": "P10",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R031",
           "REF-R032"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P11-negative",
         "category_id": "P11",
         "detected_status": "intentional_exception",
+        "detected_statuses": [
+          "intentional_exception"
+        ],
+        "detection_only_match": false,
         "engines": [
           "mangle-go"
         ],
@@ -1690,30 +2446,45 @@
           "mangle_edb_fact"
         ],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R034"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P12-negative",
         "category_id": "P12",
         "detected_status": "not_detected",
+        "detected_statuses": [
+          "not_detected"
+        ],
+        "detection_only_match": false,
         "engines": [],
         "evidence_kinds": [],
         "expected_status": "no_finding",
+        "negative_control_collision": false,
         "passed": true,
+        "passed_definition": "No confirmed/candidate result for this exact control; not proof the category ran.",
         "rule_ids": [
           "REF-R035"
-        ]
+        ],
+        "strict_status_match": false
       }
     ],
-    "note": "Confirmed ground-truth cases classified only as candidates are reported separately, not promoted to confirmed detections. Reference fixture metrics are not production accuracy estimates and do not measure accuracy on unlabeled enterprise records.",
+    "note": "Report strict classification and detection-only scores together. A status disagreement remains an exact-classification error even when the issue was detected. Unknown and exception controls are separate. The 50-rule reference fixture is partial and small; these metrics are not production accuracy.",
+    "positive_control_count": 12,
     "positive_controls": [
       {
         "case_id": "P01-positive",
         "category_id": "P01",
         "detected_status": "confirmed",
+        "detected_statuses": [
+          "confirmed"
+        ],
+        "detection_only_match": true,
         "engines": [
           "mangle-go"
         ],
@@ -1725,12 +2496,17 @@
         "rule_ids": [
           "REF-R001",
           "REF-R002"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P02-positive",
         "category_id": "P02",
         "detected_status": "candidate",
+        "detected_statuses": [
+          "candidate"
+        ],
+        "detection_only_match": true,
         "engines": [
           "pybatfish"
         ],
@@ -1741,12 +2517,17 @@
         "outcome": "exact_match",
         "rule_ids": [
           "REF-R004"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P03-positive",
         "category_id": "P03",
         "detected_status": "confirmed",
+        "detected_statuses": [
+          "confirmed"
+        ],
+        "detection_only_match": true,
         "engines": [
           "pybatfish"
         ],
@@ -1757,12 +2538,17 @@
         "outcome": "exact_match",
         "rule_ids": [
           "REF-R006"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P04-positive",
         "category_id": "P04",
         "detected_status": "candidate",
+        "detected_statuses": [
+          "candidate"
+        ],
+        "detection_only_match": true,
         "engines": [
           "pybatfish"
         ],
@@ -1773,12 +2559,17 @@
         "outcome": "exact_match",
         "rule_ids": [
           "REF-R008"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P05-positive",
         "category_id": "P05",
         "detected_status": "confirmed",
+        "detected_statuses": [
+          "confirmed"
+        ],
+        "detection_only_match": true,
         "engines": [
           "pybatfish"
         ],
@@ -1790,12 +2581,17 @@
         "rule_ids": [
           "REF-R009",
           "REF-R010"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P06-positive",
         "category_id": "P06",
         "detected_status": "candidate",
+        "detected_statuses": [
+          "candidate"
+        ],
+        "detection_only_match": true,
         "engines": [
           "mangle-go"
         ],
@@ -1803,15 +2599,20 @@
           "mangle_edb_fact"
         ],
         "expected_status": "confirmed",
-        "outcome": "conservative_candidate_discrepancy",
+        "outcome": "candidate_status_disagreement",
         "rule_ids": [
           "REF-R011"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P07-positive",
         "category_id": "P07",
         "detected_status": "candidate",
+        "detected_statuses": [
+          "candidate"
+        ],
+        "detection_only_match": true,
         "engines": [
           "pybatfish+policy-context"
         ],
@@ -1822,12 +2623,17 @@
         "outcome": "exact_match",
         "rule_ids": [
           "REF-R012"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P08-positive",
         "category_id": "P08",
         "detected_status": "candidate",
+        "detected_statuses": [
+          "candidate"
+        ],
+        "detection_only_match": true,
         "engines": [
           "mangle-go"
         ],
@@ -1835,15 +2641,20 @@
           "mangle_edb_fact"
         ],
         "expected_status": "confirmed",
-        "outcome": "conservative_candidate_discrepancy",
+        "outcome": "candidate_status_disagreement",
         "rule_ids": [
           "REF-R014"
-        ]
+        ],
+        "strict_status_match": false
       },
       {
         "case_id": "P09-positive",
         "category_id": "P09",
         "detected_status": "confirmed",
+        "detected_statuses": [
+          "confirmed"
+        ],
+        "detection_only_match": true,
         "engines": [
           "pybatfish+policy-context"
         ],
@@ -1854,12 +2665,17 @@
         "outcome": "exact_match",
         "rule_ids": [
           "REF-R015"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P10-positive",
         "category_id": "P10",
         "detected_status": "confirmed",
+        "detected_statuses": [
+          "confirmed"
+        ],
+        "detection_only_match": true,
         "engines": [
           "pybatfish+policy-context"
         ],
@@ -1871,12 +2687,17 @@
         "rule_ids": [
           "REF-R016",
           "REF-R017"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P11-positive",
         "category_id": "P11",
         "detected_status": "confirmed",
+        "detected_statuses": [
+          "confirmed"
+        ],
+        "detection_only_match": true,
         "engines": [
           "mangle-go"
         ],
@@ -1887,12 +2708,17 @@
         "outcome": "exact_match",
         "rule_ids": [
           "REF-R018"
-        ]
+        ],
+        "strict_status_match": true
       },
       {
         "case_id": "P12-positive",
         "category_id": "P12",
         "detected_status": "confirmed",
+        "detected_statuses": [
+          "confirmed"
+        ],
+        "detection_only_match": true,
         "engines": [
           "fpi-custom-governance-check"
         ],
@@ -1904,11 +2730,14 @@
         "outcome": "exact_match",
         "rule_ids": [
           "REF-R019"
-        ]
+        ],
+        "strict_status_match": true
       }
     ],
     "status": "completed",
+    "status_disagreement_count": 2,
     "strict_confirmed_matches": 7,
+    "strict_positive_match_count": 10,
     "unknown_cases_detail": [
       {
         "case_id": "P06-incomplete-telemetry",
@@ -1940,7 +2769,70 @@
     "validation_seconds": 0.05839
   },
   "input_directory": "../synthetic-firewall-enterprise/data/synthetic/reference",
-  "schema_version": "1.2",
+  "report_revision": {
+    "basis": "Archived engine evidence and the matching synthetic dataset/snapshot",
+    "evidence_corrections": {
+      "corrected_p10_findings": [
+        {
+          "finding_id": "FIND-P10-REF-R016-REF-R017",
+          "mappings": [
+            {
+              "mapping_scope": {
+                "filter": "FW-01-IN",
+                "node": "fw-01",
+                "snapshot": "reference"
+              },
+              "mapping_source": "snapshot_config_and_operational_rule_inventory",
+              "mapping_status": "matched",
+              "matched_rule_id": "REF-R001",
+              "matched_sequence_number": 10,
+              "policy_rule_id": "REF-R016"
+            },
+            {
+              "mapping_scope": {
+                "filter": "FW-02-IN",
+                "node": "fw-02",
+                "snapshot": "reference"
+              },
+              "mapping_source": "snapshot_config_and_operational_rule_inventory",
+              "mapping_status": "matched",
+              "matched_rule_id": "REF-R017",
+              "matched_sequence_number": 170,
+              "policy_rule_id": "REF-R017"
+            }
+          ]
+        }
+      ],
+      "method": "offline_saved_evidence_mapping",
+      "new_batfish_queries": 0,
+      "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/reference"
+    },
+    "new_engine_execution": false,
+    "note": "Offline report correction; saved engine statuses/timings describe the original run, not current backend availability. No new packet-space or process analysis was performed. Finding statuses and independent fixture truth are unchanged. Benchmark metrics were recalculated from archived annotated control outcomes; no new detector output was inferred for unannotated cases.",
+    "operational_file_sha256": {
+      "applications.csv": "6a08949e2234ac10f76a3689d078498bd6ba0dc407f7f718eb6f1394689052da",
+      "assets.csv": "853901b39acca3a7500b99a8e28c6b0e91fd83d2c9e97223fcafd5030ef17868",
+      "change_event_log.parquet": "94c26461fbccadc24df686ffb7795fed515b6fe81c6a2f76a82d55eff0041520",
+      "dataset_manifest.json": "a642ebc64f6ce903fc5627e3a21b8ee5b9c43d3a14f301694bf9ed5bf620b3a1",
+      "firewall_rules.csv": "749268b65e6399b564fae35bb52cf49dae3164ab519230b4dfa67159dfeed46a",
+      "firewalls.csv": "2fb3b980b320482f7233ac42c2fac3bb3c9c45f1de18d524d6f78474711b0065",
+      "network_topology.json": "7e7e584d8c843e7b60cf80d8aa8c255bdc7eae6bac0c15edccabe16237e59c59",
+      "network_zones.csv": "7e77d0c8e09ff4abac8f585736c716da31f938c0d27a4bd3960e08fe49156bee",
+      "rule_usage.parquet": "e86150bb8cb56f7b3c5f6d84558a9ab1442db4c7d36af96ac9dda7e622f2a695",
+      "security_policies.json": "bd2036b862db8bd2b5f9b11c094065d87a8bf9da5e9559070605aeaba21594d0"
+    },
+    "revision_date": "2026-12-05",
+    "snapshot_config_sha256": {
+      "FW-01.cfg": "5e2c7eb98150c0dba9ed4eceb43290dbbffb4e49f50099bd20e6f7e2f54fe95a",
+      "FW-02.cfg": "1ce99d1303b4efc28e720c667ce6d2d96eb4ebadf92816419d5d9db62c2e1c02",
+      "FW-03.cfg": "6fc5833bb967f505e4778a1ce6e31dd8fc72adaf2ba62b88ff11e0ef4eb0dd92",
+      "FW-04.cfg": "8c0dbd2f5fd03f633c8dd6006da59dfe4500e3ae40670f31e8ae2b44e4cb2a88",
+      "FW-05.cfg": "760f70f3d00dcfbddea143efe9e4e56e74ab2708460306ce0087039b22a3a570"
+    },
+    "source_assessment_date": "2026-12-04",
+    "source_assessment_sha256": "8b27306c868c2560c0cc79c212a7236bb7eb62a2cc6c81654ac5b85e055eb28c"
+  },
+  "schema_version": "1.3",
   "summary": {
     "assessment_coverage": [
       {
@@ -2608,5 +3500,12 @@
       "total_records": 18250,
       "version": "2.0.1"
     }
+  },
+  "timing_interpretation": {
+    "component_seconds": 12.009741,
+    "note": "The five component timers are sequential, not nested. Wall-clock time also includes ingestion, validation, normalization, aggregation, summary, optional benchmarking and uninstrumented orchestration/serialization overhead. Report rendering is outside the assessment timer. These are saved-run timings.",
+    "other_instrumented_pipeline_seconds": 0.331952,
+    "remaining_overhead_seconds": 0.003338,
+    "wall_clock_seconds": 12.345031
   }
 }

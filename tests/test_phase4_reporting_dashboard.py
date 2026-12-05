@@ -780,7 +780,9 @@ def test_streamlit_dashboard_renders_pages_cleanly(tmp_path: Path, monkeypatch: 
     assert not at.exception
     # Primary Overview displays 4 top-level KPIs (plus secondary metrics inside expander)
     metric_labels = [m.label for m in at.metric[:4]]
-    assert metric_labels == ["Firewalls", "Rules", "Confirmed findings", "Candidate findings"]
+    assert metric_labels == [
+        "Firewalls", "Rules", "Confirmed rule/policy findings", "Rule/policy candidates"
+    ]
     assert any("Partial assessment" in md.value for md in at.markdown)
 
     for page_name in ("Findings", "Methodology"):

@@ -5,6 +5,7 @@ from __future__ import annotations
 import html
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -116,7 +117,7 @@ def _render_engine_strip(
     report: dict[str, Any],
     live_batfish: dict[str, Any] | None,
 ) -> None:
-    rows = build_engine_availability_table(report, live_batfish_status=live_batfish)
+    rows = build_engine_availability_table(report)
     short_labels = {
         "pybatfish": "Batfish",
         "mangle-go": "Mangle",
@@ -152,7 +153,7 @@ def _page_overview(
     report: dict[str, Any],
     live_batfish: dict[str, Any] | None,
 ) -> None:
-    batfish = live_batfish or report["batfish"]
+    batfish = report["batfish"]
     render_page_header(
         "Overview",
         dataset_id=str(report.get("dataset_id", "")),
@@ -166,18 +167,27 @@ def _page_overview(
     by_status = fsum["by_status"]
     telemetry = summary["usage_telemetry"]
 
-    # Primary 4 KPIs
+    technical = Counter(f["status"] for f in report["findings"] if f["category_id"] != "P12")
+    governance_count = sum(f["category_id"] == "P12" for f in report["findings"])
+
+    # Separate rule/policy records from governance observations.
     k1, k2, k3, k4 = st.columns(4)
     k1.metric("Firewalls", f"{inv['firewalls']:,}")
     k2.metric("Rules", f"{inv['firewall_rules']:,}")
-    k3.metric("Confirmed findings", f"{by_status.get('confirmed', 0):,}")
-    k4.metric("Candidate findings", f"{by_status.get('candidate', 0):,}")
+    k3.metric("Confirmed rule/policy findings", f"{technical['confirmed']:,}")
+    k4.metric("Rule/policy candidates", f"{technical['candidate']:,}")
+    st.caption(
+        f"P12 governance: {governance_count:,} separate records. Counts describe records, "
+        "not distinct defective rules. Categories can overlap on the same rule."
+    )
 
     # Two primary charts side by side
     c1, c2 = st.columns(2)
     with c1:
         st.plotly_chart(
-            findings_by_category_figure(report["findings"]),
+            findings_by_category_figure(
+                [f for f in report["findings"] if f["category_id"] != "P12"]
+            ),
             width="stretch",
             config=PLOTLY_CONFIG,
         )
@@ -196,7 +206,13 @@ def _page_overview(
         s1, s2, s3 = st.columns(3)
         s1.metric("Unknown cases", f"{by_status.get('unknown', 0):,}")
         s2.metric("Intentional exceptions", f"{by_status.get('intentional_exception', 0):,}")
-        s3.metric("Unique affected rules", f"{fsum['unique_affected_rules']:,}")
+        s3.metric("Unique subject rules (all categories)", f"{fsum['unique_affected_rules']:,}")
+        st.caption(
+            "This includes governance review metadata. It is not a count of filtering defects. "
+            "The synthetic fixture assigns most rules the same old review date."
+        )
+        if fsum.get("rule_summary"):
+            st.dataframe(pd.DataFrame(fsum["rule_summary"]), width="stretch", hide_index=True)
         s4, s5, s6 = st.columns(3)
         s4.metric("Telemetry completeness", f"{telemetry['record_completeness_pct']:.2f}%")
         s5.metric(
@@ -209,13 +225,14 @@ def _page_overview(
         if _is_batfish_available(batfish):
             diag = batfish.get("diagnostics", {})
             bf_note = (
-                f"- **Batfish status:** Verified (`Batfish "
+                f"- **Saved Batfish run:** Completed (`Batfish "
                 f"{batfish.get('component_versions', {}).get('Batfish', '')}`): "
                 f"{len(batfish.get('parse_results', []))} configs parsed, "
                 f"{diag.get('init_issues_count', 0)} init issues, "
                 f"{diag.get('parse_warnings_count', 0)} parse warnings, "
                 f"{diag.get('layer3_edge_count', 0)} Layer 3 edges, "
-                f"{diag.get('route_count', 0)} routes. All 12 categories (`P01`–`P12`) evaluated.\n"
+                f"{diag.get('route_count', 0)} routes. "
+                "Collective category coverage is shown separately.\n"
             )
         else:
             bf_note = (
@@ -265,6 +282,10 @@ def _page_overview(
             ]
         )
         st.dataframe(fw_df, width="stretch", hide_index=True)
+        st.caption(
+            "Per-firewall counts are not additive: a cross-firewall record appears under "
+            "each involved device, while the global total counts it once."
+        )
 
 
 def _page_rules(
@@ -272,7 +293,7 @@ def _page_rules(
     ops: dict[str, Any],
     live_batfish: dict[str, Any] | None,
 ) -> None:
-    batfish = live_batfish or report["batfish"]
+    batfish = report["batfish"]
     render_page_header(
         "Rules",
         dataset_id=str(report.get("dataset_id", "")),
@@ -358,12 +379,12 @@ def _page_rules(
         st.markdown(
             '<div class="fpi-detail-box">'
             '<div class="fpi-kv-label">Rule &amp; Match</div>'
-            f'<div>{html.escape(row["rule_id"])} · {html.escape(row["firewall_id"])} '
-            f'({html.escape(row["acl_id"])} / {html.escape(row["direction"])})</div>'
-            f'<div>{html.escape(row["source_cidr"])} &rarr; '
-            f'{html.escape(row["destination_cidr"])}</div>'
-            f'<div>{html.escape(row["protocol"])} / {html.escape(row["port_range"])} · '
-            f'{html.escape(row["action"])} · seq {int(row["sequence_number"])}</div>'
+            f"<div>{html.escape(row['rule_id'])} · {html.escape(row['firewall_id'])} "
+            f"({html.escape(row['acl_id'])} / {html.escape(row['direction'])})</div>"
+            f"<div>{html.escape(row['source_cidr'])} &rarr; "
+            f"{html.escape(row['destination_cidr'])}</div>"
+            f"<div>{html.escape(row['protocol'])} / {html.escape(row['port_range'])} · "
+            f"{html.escape(row['action'])} · seq {int(row['sequence_number'])}</div>"
             "</div>",
             unsafe_allow_html=True,
         )
@@ -371,11 +392,11 @@ def _page_rules(
         st.markdown(
             '<div class="fpi-detail-box">'
             '<div class="fpi-kv-label">Usage Telemetry</div>'
-            f'<div>State: {html.escape(row["telemetry_state"])} '
-            f'({float(row["telemetry_completeness_pct"]):.1f}%)</div>'
-            f'<div>Observed: {int(row["observed_days"])} / {int(row["expected_days"])} days</div>'
-            f'<div>Hits: {int(row["total_hits"]):,} '
-            f'({float(row["mean_daily_hits"]):.1f} / day)</div>'
+            f"<div>State: {html.escape(row['telemetry_state'])} "
+            f"({float(row['telemetry_completeness_pct']):.1f}%)</div>"
+            f"<div>Observed: {int(row['observed_days'])} / {int(row['expected_days'])} days</div>"
+            f"<div>Hits: {int(row['total_hits']):,} "
+            f"({float(row['mean_daily_hits']):.1f} / day)</div>"
             "</div>",
             unsafe_allow_html=True,
         )
@@ -383,13 +404,13 @@ def _page_rules(
         st.markdown(
             '<div class="fpi-detail-box">'
             '<div class="fpi-kv-label">Business Context</div>'
-            f'<div>App: {html.escape(row["application_id"])} '
-            f'({html.escape(row["application_name"])}, '
-            f'{html.escape(row["application_status"])})</div>'
-            f'<div>Owner: {html.escape(row["owner"] or "missing")} · '
-            f'Reviewed: {html.escape(row["last_review_date"] or "none")}</div>'
-            f'<div>Temp: {bool(row["temporary"])}'
-            + (f' (exp {html.escape(row["expiration_date"])})' if row["expiration_date"] else "")
+            f"<div>App: {html.escape(row['application_id'])} "
+            f"({html.escape(row['application_name'])}, "
+            f"{html.escape(row['application_status'])})</div>"
+            f"<div>Owner: {html.escape(row['owner'] or 'missing')} · "
+            f"Reviewed: {html.escape(row['last_review_date'] or 'none')}</div>"
+            f"<div>Temp: {bool(row['temporary'])}"
+            + (f" (exp {html.escape(row['expiration_date'])})" if row["expiration_date"] else "")
             + "</div>"
             "</div>",
             unsafe_allow_html=True,
@@ -425,7 +446,7 @@ def _page_findings(
     rule_actions: dict[str, str] | None,
     live_batfish: dict[str, Any] | None,
 ) -> None:
-    batfish = live_batfish or report["batfish"]
+    batfish = report["batfish"]
     render_page_header(
         "Findings",
         dataset_id=str(report.get("dataset_id", "")),
@@ -482,14 +503,14 @@ def _page_findings(
     cat_title = html.escape(str(selected.get("category_title", "")))
     st.markdown(
         '<div class="fpi-detail-box">'
-        f'<div><strong>{html.escape(selected["finding_id"])}</strong> · '
-        f'{html.escape(selected["category_id"])} ({cat_title}) · '
+        f"<div><strong>{html.escape(selected['finding_id'])}</strong> · "
+        f"{html.escape(selected['category_id'])} ({cat_title}) · "
         f'<span class="{st_cls}">{html.escape(selected["status"])}</span></div>'
-        f'<div>Rules: {html.escape(", ".join(selected.get("subject_ids", [])))} · '
-        f'FW: {html.escape(", ".join(selected.get("firewall_ids", [])) or "N/A")} · '
-        f'Engine: {html.escape(selected["source_engine"])} · '
-        f'Severity: {html.escape(selected["severity"])} · '
-        f'Confidence: {float(selected["confidence"]):.2f}</div>'
+        f"<div>Rules: {html.escape(', '.join(selected.get('subject_ids', [])))} · "
+        f"FW: {html.escape(', '.join(selected.get('firewall_ids', [])) or 'N/A')} · "
+        f"Engine: {html.escape(selected['source_engine'])} · "
+        f"Severity: {html.escape(selected['severity'])} · "
+        f"Confidence: {float(selected['confidence']):.2f}</div>"
         f'<div style="margin-top:0.45rem;">{html.escape(selected["summary"])}</div>'
         "</div>",
         unsafe_allow_html=True,
@@ -512,7 +533,7 @@ def _page_network(
     ops: dict[str, Any],
     live_batfish: dict[str, Any] | None,
 ) -> None:
-    batfish = live_batfish or report["batfish"]
+    batfish = report["batfish"]
     render_page_header(
         "Network",
         dataset_id=str(report.get("dataset_id", "")),
@@ -536,9 +557,7 @@ def _page_network(
         )
 
     st.plotly_chart(
-        declared_topology_figure(
-            ops["topology"], ops["zones"], ops["firewalls"], ops["assets"]
-        ),
+        declared_topology_figure(ops["topology"], ops["zones"], ops["firewalls"], ops["assets"]),
         width="stretch",
         config=PLOTLY_CONFIG,
     )
@@ -579,8 +598,10 @@ def _page_network(
                 .size()
                 .rename("decommissioned")
             )
-            zones_view = ops["zones"].merge(zone_counts, on="zone_id", how="left").merge(
-                decom_counts, on="zone_id", how="left"
+            zones_view = (
+                ops["zones"]
+                .merge(zone_counts, on="zone_id", how="left")
+                .merge(decom_counts, on="zone_id", how="left")
             )
             zones_view["assets"] = zones_view["assets"].fillna(0).astype(int)
             zones_view["decommissioned"] = zones_view["decommissioned"].fillna(0).astype(int)
@@ -644,7 +665,7 @@ def _page_processes(
     ops: dict[str, Any],
     live_batfish: dict[str, Any] | None,
 ) -> None:
-    batfish = live_batfish or report["batfish"]
+    batfish = report["batfish"]
     render_page_header(
         "Processes",
         dataset_id=str(report.get("dataset_id", "")),
@@ -775,7 +796,7 @@ def _page_methodology(
     ref_benchmark_doc: dict[str, Any] | None,
     live_batfish: dict[str, Any] | None,
 ) -> None:
-    batfish = live_batfish or report["batfish"]
+    batfish = report["batfish"]
     render_page_header(
         "Methodology",
         dataset_id=str(report.get("dataset_id", "")),
@@ -791,14 +812,27 @@ def _page_methodology(
 
     if ref_benchmark_doc and "benchmark" in ref_benchmark_doc:
         bench = ref_benchmark_doc["benchmark"]
+        positives = bench.get("positive_controls", [])
+        strict = sum(
+            c.get("strict_status_match", c["expected_status"] == c["detected_status"])
+            for c in positives
+        )
+        detection = sum(
+            c.get("detection_only_match", c["detected_status"] in {"confirmed", "candidate"})
+            for c in positives
+        )
         b1, b2, b3, b4 = st.columns(4)
-        b1.metric("Confirmed truth", bench["confirmed_truth_count"])
-        b2.metric("Strict confirmed", bench["strict_confirmed_matches"])
+        b1.metric("Exact classification", f"{strict}/{len(positives)}")
+        b2.metric("Detection only", f"{detection}/{len(positives)}")
         b3.metric(
-            "Candidate-only",
-            len(bench["confirmed_cases_only_matched_as_candidate"]),
+            "Status disagreements", bench.get("status_disagreement_count", detection - strict)
         )
         b4.metric("Negative collisions", len(bench["negative_case_collisions"]))
+        st.caption(
+            "Both metrics require the same category and rule set. Exact classification also "
+            "requires the expected status; detection accepts confirmed or candidate. Scores "
+            "cover annotated controls only and do not estimate all-rule precision or recall."
+        )
 
         with st.expander("P06 & P08 classification discrepancies", expanded=True):
             for disc in bench.get("classification_discrepancies", []):
@@ -830,8 +864,21 @@ def _page_methodology(
                             "Title": item["title"],
                             "Positive": pos_str,
                             "Negative": neg_str,
-                            "FP": item["false_positive_count"],
-                            "FN": item["false_negative_count"],
+                            "Negative-control collisions": item["false_positive_count"],
+                            "Strict misses": sum(
+                                not c.get(
+                                    "strict_status_match",
+                                    c["expected_status"] == c["detected_status"],
+                                )
+                                for c in item["positive_cases"]
+                            ),
+                            "Detection misses": sum(
+                                not c.get(
+                                    "detection_only_match",
+                                    c["detected_status"] in {"confirmed", "candidate"},
+                                )
+                                for c in item["positive_cases"]
+                            ),
                             "Engines": ", ".join(item["engines"]) or "—",
                         }
                     )
@@ -884,7 +931,7 @@ def _page_methodology(
         st.dataframe(pd.DataFrame(cov_rows), width="stretch", hide_index=True)
 
     with st.expander("Engine status & execution timings", expanded=False):
-        eng_rows = build_engine_availability_table(report, live_batfish_status=live_batfish)
+        eng_rows = build_engine_availability_table(report)
         st.dataframe(
             pd.DataFrame(
                 [
@@ -910,15 +957,19 @@ def _page_methodology(
 
     with st.expander("Known limitations & model boundaries", expanded=False):
         st.markdown(
-            f"- **Synthetic dataset:** Nexora GmbH is a fictional enterprise maintained in the "
+            "- **Synthetic dataset:** Nexora GmbH is a fictional enterprise maintained in the "
             "independent `synthetic-firewall-enterprise` repository.\n"
             "- **Unlabeled enterprise records:** No accuracy claim is made for unlabeled "
             "enterprise rules.\n"
-            f"- **Unavailable analyses:** `{BATFISH_UNAVAILABLE_MESSAGE}` Packet-space shadowing, "
-            "redundancy, conflict, broad-access scope, cross-firewall equivalence, and routed "
-            "segmentation reachability remain unassessed and are never approximated in Python.\n"
-            "- **Unsupported semantics:** Stateful inspection, IPv6, NAT, dynamic routing, "
-            "interface ACL bindings, object/service groups, time-based ACL activation, and "
+            "- **Saved-run status:** Component execution is reported from the assessment file; "
+            "a live connectivity check does not rerun or invalidate stored evidence.\n"
+            "- **Policy context:** P07 uses a broad-access heuristic, P09 a trust-level "
+            "baseline, and P10 shared-policy witness comparisons. Authoritative business "
+            "intent and exhaustive policy equivalence require additional validation.\n"
+            "- **Boundary reachability:** P09's saved witness exits the modeled network toward "
+            "Database; it does not prove host or service delivery.\n"
+            "- **Unsupported semantics:** Stateful inspection, IPv6, NAT, "
+            "object/service groups, time-based ACL activation, and "
             "automatic firewall modifications are out of scope."
         )
 
@@ -936,8 +987,13 @@ def _resolve_dataset_dir(report: dict[str, Any]) -> str:
     dataset_id = str(report.get("dataset_id", "")).strip()
     if dataset_id:
         candidates.append(
-            (REPO_ROOT.parent / "synthetic-firewall-enterprise" / "data" / "synthetic" / dataset_id)
-            .resolve()
+            (
+                REPO_ROOT.parent
+                / "synthetic-firewall-enterprise"
+                / "data"
+                / "synthetic"
+                / dataset_id
+            ).resolve()
         )
     for candidate in candidates:
         if candidate.is_dir() and (candidate / "firewall_rules.csv").is_file():
@@ -992,10 +1048,15 @@ def main() -> None:
                 ),
             }
 
+    if live_batfish is not None:
+        st.caption(
+            "Live Batfish connectivity: "
+            + str(live_batfish["display_status"])
+            + ". Saved assessment results remain separate from this connectivity check."
+        )
+
     bench_path = Path(benchmark_path_str)
-    ref_benchmark_doc = (
-        _cached_report(str(bench_path.resolve())) if bench_path.is_file() else None
-    )
+    ref_benchmark_doc = _cached_report(str(bench_path.resolve())) if bench_path.is_file() else None
 
     dataset_dir = _resolve_dataset_dir(report)
     dataset_path = Path(dataset_dir) if dataset_dir else None

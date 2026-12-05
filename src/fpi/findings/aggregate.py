@@ -1,4 +1,4 @@
-"""Combine independent engine outputs without changing their evidence or status."""
+"""Combine engine outputs and expose their distinct counting units."""
 
 from __future__ import annotations
 
@@ -115,32 +115,35 @@ CATEGORY_GUIDANCE: dict[tuple[str, str], dict[str, str]] = {
     },
     ("P08", "candidate"): {
         "recommended_review": (
-            "Confirm with the application and asset owners whether traffic matching this "
-            "rule has migrated or if lingering dependencies still rely on the retired service."
+            "Validate the rule-to-application mapping and retirement record with the owners. "
+            "Recorded traffic can belong to other dependencies or predate retirement."
         ),
         "verification_requirements": (
-            "Cross-check active hit counters, CMDB application/asset decommissioning status, "
-            "and downstream host dependencies before deprecating the rule."
+            "Compare dated usage with the retirement effective date and establish current "
+            "dependencies before any change. Historical hits do not prove current application "
+            "activity, and a retired inventory label does not establish safe removal."
         ),
     },
     ("P09", "confirmed"): {
         "recommended_review": (
-            "Immediately review the unauthorized cross-zone path with Network Security and "
-            "the application owner to block or isolate the segmentation violation."
+            "Review the modeled low-to-high trust path against the authoritative segmentation "
+            "policy with Network Security and the application owner."
         ),
         "verification_requirements": (
-            "Verify active sessions on the witness flow, confirm no emergency waiver exists, "
-            "and validate isolation via Batfish reachability after change implementation."
+            "Confirm policy intent and exceptions before changing access. An EXITS_NETWORK "
+            "trace establishes forwarding beyond the modeled boundary, not host or service "
+            "delivery. Validate the complete path and test any proposed change."
         ),
     },
     ("P10", "confirmed"): {
         "recommended_review": (
-            "Reconcile the disagreeing firewall rules linked to the shared security policy "
-            "with the policy owner and firewall operations."
+            "Review the effective matched rules together with the policy-linked rules. "
+            "An earlier rule may determine the action before the intended rule can match."
         ),
         "verification_requirements": (
-            "Confirm the authoritative policy action (permit vs. deny) and re-run Batfish "
-            "cross-firewall testFilters verification across all affected enforcement points."
+            "Confirm the required action and enforcement scopes with the policy owner. "
+            "Validate changes against the actual matched lines and policy-linked rules; a "
+            "differing witness proves a discrepancy, not complete cross-firewall equivalence."
         ),
     },
     ("P11", "confirmed"): {
@@ -203,7 +206,7 @@ def aggregate_findings(
     rules: pd.DataFrame | None = None,
     batfish: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Combine independent engine outputs without altering status, evidence, or proof."""
+    """Combine collaborating engine outputs without altering status, evidence, or proof."""
     fw_map = _rule_firewall_map(rules)
     findings: list[dict[str, Any]] = []
 
@@ -277,7 +280,17 @@ def summarize_findings(
     rules: pd.DataFrame,
     firewalls: pd.DataFrame,
 ) -> dict[str, Any]:
-    """Compute structured finding counts by status, category, engine, firewall, and unique rules."""
+    """Count records, associations and referenced rules without treating them as one unit.
+
+    Legacy ``unique_affected_rules`` counts subject IDs in the inventory. New consumers
+    should use the explicitly named subject/reference metrics and domain partitions.
+    Rule roles and categories overlap; only the one-row-per-rule table is deduplicated.
+    """
+    finding_ids = [str(finding["finding_id"]) for finding in findings]
+    if len(set(finding_ids)) != len(finding_ids):
+        raise ValueError("Finding IDs must be unique before aggregation.")
+    if rules["rule_id"].astype(str).duplicated().any():
+        raise ValueError("Rule IDs must be unique in the inventory.")
     fw_map = _rule_firewall_map(rules)
     status_order = ["confirmed", "candidate", "unknown", "intentional_exception"]
     by_status = {status: 0 for status in status_order}
@@ -317,12 +330,80 @@ def summarize_findings(
     }
 
     cat_status_counts: Counter[tuple[str, str]] = Counter()
+    domain_counts: dict[str, dict[str, Any]] = {
+        domain: {
+            "total_records": 0,
+            "by_status": {status: 0 for status in status_order},
+            "subject_rules": set(),
+            "referenced_rules": set(),
+            "rules_by_status": {status: set() for status in status_order},
+            "severity_by_rule": {},
+        }
+        for domain in ("rule_policy", "governance")
+    }
+    severity_rank = {"informational": 0, "low": 1, "medium": 2, "high": 3, "critical": 4}
+    rule_rows: dict[str, dict[str, Any]] = {}
+    firewall_associations = 0
+    multi_firewall_records: list[str] = []
+    records_without_firewall: list[str] = []
+    unresolved_subjects: set[str] = set()
 
     for finding in findings:
         cat_id = str(finding["category_id"])
         status = str(finding["status"])
         engine = str(finding["source_engine"])
-        subjects = [str(s) for s in finding.get("subject_ids", [])]
+        raw_subjects = {str(s) for s in finding.get("subject_ids", [])}
+        unresolved_subjects.update(raw_subjects - fw_map.keys())
+        subjects = sorted(raw_subjects & fw_map.keys())
+        effective = {str(s) for s in finding.get("effective_rule_ids", [])} & fw_map.keys()
+        referenced = set(subjects) | effective
+        finding_id = str(finding["finding_id"])
+        domain = "governance" if cat_id == "P12" else "rule_policy"
+        domain_bucket = domain_counts[domain]
+        domain_bucket["total_records"] += 1
+        domain_bucket["by_status"][status] = domain_bucket["by_status"].get(status, 0) + 1
+        domain_bucket["subject_rules"].update(subjects)
+        domain_bucket["referenced_rules"].update(referenced)
+        domain_bucket["rules_by_status"].setdefault(status, set()).update(referenced)
+        severity = str(finding.get("severity", "informational"))
+        for rid in referenced:
+            row = rule_rows.setdefault(
+                rid,
+                {
+                    "rule_id": rid,
+                    "firewall_id": fw_map[rid],
+                    "categories": set(),
+                    "rule_policy_categories": set(),
+                    "governance_categories": set(),
+                    "finding_ids": set(),
+                    "by_status": {s: 0 for s in status_order},
+                    "roles": set(),
+                    "roles_by_finding": {},
+                    "rule_policy_record_count": 0,
+                    "governance_record_count": 0,
+                    "highest_rule_policy_severity": None,
+                    "highest_governance_severity": None,
+                },
+            )
+            roles = []
+            if rid in subjects:
+                roles.append("policy_subject" if cat_id == "P10" else "subject")
+            if rid in effective:
+                roles.append("effective_match")
+            row["roles"].update(roles)
+            row["roles_by_finding"][finding_id] = roles
+            row["categories"].add(cat_id)
+            row[f"{domain}_categories"].add(cat_id)
+            row["finding_ids"].add(finding_id)
+            row["by_status"][status] = row["by_status"].get(status, 0) + 1
+            row[f"{domain}_record_count"] += 1
+            if status in {"confirmed", "candidate"}:
+                previous = row[f"highest_{domain}_severity"]
+                if previous is None or severity_rank.get(severity, -1) > severity_rank.get(
+                    previous, -1
+                ):
+                    row[f"highest_{domain}_severity"] = severity
+                    domain_bucket["severity_by_rule"][rid] = severity
 
         by_status[status] = by_status.get(status, 0) + 1
         by_engine[engine] += 1
@@ -346,7 +427,12 @@ def summarize_findings(
         if status in {"confirmed", "candidate"}:
             unique_actionable.update(subjects)
 
-        finding_fws = {fw_map[rid] for rid in subjects if rid in fw_map}
+        finding_fws = {fw_map[rid] for rid in referenced}
+        firewall_associations += len(finding_fws)
+        if len(finding_fws) > 1:
+            multi_firewall_records.append(finding_id)
+        if not finding_fws:
+            records_without_firewall.append(finding_id)
         for fw_id in finding_fws:
             if fw_id not in fw_meta:
                 continue
@@ -385,6 +471,25 @@ def summarize_findings(
         for (cat_id, status), count in sorted(cat_status_counts.items())
     ]
 
+    for bucket in domain_counts.values():
+        bucket["unique_subject_rules"] = len(bucket.pop("subject_rules"))
+        bucket["unique_referenced_rules"] = len(bucket.pop("referenced_rules"))
+        bucket["unique_rules_by_status"] = {
+            status: len(ids) for status, ids in bucket.pop("rules_by_status").items()
+        }
+        bucket["unique_rules_by_highest_severity"] = dict(
+            sorted(Counter(bucket.pop("severity_by_rule").values()).items())
+        )
+    rule_summary = []
+    for rid in sorted(rule_rows):
+        row = rule_rows[rid]
+        for key in (
+            "categories", "rule_policy_categories", "governance_categories", "finding_ids", "roles"
+        ):
+            row[key] = sorted(row[key])
+        row["finding_count"] = len(row["finding_ids"])
+        rule_summary.append(row)
+
     return {
         "total_findings": len(findings),
         "by_status": by_status,
@@ -397,4 +502,27 @@ def summarize_findings(
             status: len(rule_ids) for status, rule_ids in unique_by_status.items()
         },
         "unique_rules_confirmed_or_candidate": len(unique_actionable),
+        "unique_subject_rules": len(unique_all),
+        "unique_referenced_rules": len(rule_summary),
+        "domain_counts": domain_counts,
+        "rule_summary": rule_summary,
+        "aggregation": {
+            "distinct_records": len(findings),
+            "firewall_associations": firewall_associations,
+            "multi_firewall_records": len(multi_firewall_records),
+            "multi_firewall_finding_ids": sorted(multi_firewall_records),
+            "records_without_firewall": sorted(records_without_firewall),
+            "unresolved_subject_ids": sorted(unresolved_subjects),
+            "note": (
+                "A record is counted once globally and once for each involved firewall. "
+                "Firewall counts and category/status rule counts are not additive. "
+                "Referenced rules include policy subjects and explicitly resolved effective "
+                "matches; a reference is not proof of a defective rule. Unknowns and approved "
+                "exceptions are assessment records, not confirmed defects."
+            ),
+            "severity_note": (
+                "Each referenced rule is assigned its highest confirmed/candidate severity "
+                "within each domain. Rule/policy and governance domains can overlap."
+            ),
+        },
     }

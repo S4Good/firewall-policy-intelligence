@@ -320,17 +320,17 @@ def render_page_header(
     status_pill = (
         '<span class="fpi-pill fpi-pill-ok">'
         '<span class="fpi-dot fpi-dot-ok"></span>'
-        "Full assessment &middot; Batfish verified"
+        "Saved run &middot; Batfish completed"
         "</span>"
         if batfish_available
         else '<span class="fpi-pill fpi-pill-warn">'
         '<span class="fpi-dot fpi-dot-warn"></span>'
-        "Partial assessment &middot; Batfish unavailable"
+        "Partial assessment &middot; Batfish unavailable in saved run"
         "</span>"
     )
     synthetic_pill = (
         '<span class="fpi-pill">'
-        f"Synthetic &middot; Nexora GmbH (fictional) &middot; "
+        f"Synthetic demonstration &middot; Nexora GmbH (fictional) &middot; "
         f"{dataset_id} &middot; {assessment_date}"
         "</span>"
     )
@@ -341,3 +341,4 @@ def render_page_header(
         "</div>",
         unsafe_allow_html=True,
     )
+    st.caption("Priorities describe synthetic scenarios, not findings about a real organization.")

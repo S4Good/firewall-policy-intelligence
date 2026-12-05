@@ -210,24 +210,89 @@ FPI_TEST_DATASET_DIR=../synthetic-firewall-enterprise/data/synthetic/reference .
 
 ---
 
-## v0.1.0 Assessment Results & Benchmark Summary
+## Assessment results and reporting correction (2026-12-05)
+
+**Synthetic demonstration:** Nexora GmbH is fictional. Priorities describe modeled
+scenarios, not security findings about a real organization. The assessment date remains
+**2026-12-04**. This reporting correction uses the archived engine evidence; it does not
+claim a new Batfish, Mangle or OPI run.
 
 ### Enterprise Assessment (`data/synthetic/enterprise` — Nexora GmbH, fictional)
 
 - **Coverage:** `12 / 12` problem categories evaluated across `5` Cisco IOS firewalls, `800` rules, `8` zones, `25` applications, `150` assets, `292,000` daily usage records, and `500` change requests (`2,037` events).
 - **Batfish validation:** `5/5` configs `PASSED`, `0` init issues, `0` parse warnings, `0` conversion warnings, `28` interfaces, `10` Layer 3 edges, `141` OSPF/connected routes.
-- **Findings (`1,060` records across `799` unique rules):** `986` confirmed, `43` candidate, `29` unknown telemetry, `2` intentional exceptions.
-  - Batfish (`17`): `P02` (`5` candidates, differential `compareFilters` verified `0` differing flows), `P03` (`5` confirmed), `P04` (`2` candidates), `P05` (`2` confirmed), `P07` (`1` candidate shadowing explicit default deny), `P09` (`1` confirmed: `GUEST → DATABASE` TCP/5432), `P10` (`1` confirmed: `POL-CUSTOMER-API` `FW-01 PERMIT` vs `FW-02 DENY`).
-  - Mangle (`68`): `P01` (`1` confirmed), `P06` (`4` candidates + `29` unknowns), `P07` (`1` approved exception), `P08` (`31` retired-app candidates — still recording `107,110` observed hits), `P11` (`1` expired confirmed + `1` approved in-date exception).
-  - DuckDB telemetry: `99.68%` record completeness (`291,075 / 292,000`), `771 / 800` full-window rules.
-  - OPI process mining: `3` variants (`64.2%` standard, `25.0%` unapproved bypass, `10.8%` rework), mean throughput `13.88 d`, median `4.00 d`, P90 `33.60 d`.
-  - Custom governance checks (`975` `P12` confirmed): `799` stale reviews (>180 d), `125` unapproved implementations, `50` overdue review SLAs (>30 d), `1` missing owner/justification.
+- **Rule/policy assessment (P01–P11):** `85` records referencing `75` distinct subject rules:
+  `11` confirmed, `43` candidate, `29` unknown telemetry and `2` approved exceptions.
+- **Governance assessment (P12):** `975` confirmed records referencing `799` distinct rules.
+  These records describe reviews, approvals and metadata; they are not 975 packet-filter defects.
+- **All records:** `1,060` distinct records. The legacy `986` confirmed count combines
+  `11` rule/policy findings with `975` governance findings. A rule can appear in several
+  categories. The [unique-rule register](reports/enterprise/rule_summary.csv) lists each
+  referenced rule once, with its categories, statuses and evidence roles.
+- **Firewall associations:** `1,061` because the single P10 finding involves both FW-01
+  and FW-02. Per-firewall counts are non-additive; this does not add a finding.
+- **Why 799 rules?** The generator assigns `2026-06-01` as the last review date for `798`
+  rules (186 days before assessment, beyond the 180-day threshold), plus one older
+  review. The high governance count is a property of the constructed data.
 
-### Independent Reference Benchmark (`data/synthetic/reference`, 50 rules)
+Saved component outputs:
+
+- Batfish (`17`): `P02` (`5` candidates, differential `compareFilters` verified `0` differing flows), `P03` (`5` confirmed), `P04` (`2` candidates), `P05` (`2` confirmed), `P07` (`1` candidate shadowing explicit default deny), `P09` (`1` confirmed: `GUEST → DATABASE` TCP/5432), `P10` (`1` confirmed: `POL-CUSTOMER-API` `FW-01 PERMIT` vs `FW-02 DENY`).
+- Mangle (`68`): `P01` (`1` confirmed), `P06` (`4` candidates + `29` unknowns), `P07` (`1` approved exception), `P08` (`31` retired-app candidates with `107,110` historical observed hits), `P11` (`1` expired confirmed + `1` approved in-date exception).
+- DuckDB telemetry: `99.68%` record completeness (`291,075 / 292,000`), `771 / 800` full-window rules.
+- OPI process mining: `3` variants (`64.2%` standard, `25.0%` unapproved bypass, `10.8%` rework), mean throughput `13.88 d`, median `4.00 d`, P90 `33.60 d`.
+- Custom governance checks (`975` `P12` confirmed): `799` stale reviews (>180 d), `125` unapproved implementations, `50` overdue review SLAs (>30 d), `1` missing owner/justification.
+
+P10 now distinguishes the policy-linked rule **ENT-R016** from the effective match
+**ENT-R001** at FW-01-IN sequence 10. FW-02 matches **ENT-R017** at sequence 170.
+Remediation must consider both intended policy and effective rule ordering.
+
+Batfish contributes to seven categories; all twelve are evaluated collectively by
+Batfish, Mangle, DuckDB and the Python orchestration/policy checks. OPI supplies process
+analytics; P12 findings come from separately labeled deterministic governance checks.
+See [supplementary policy checks](docs/policy-context-checks.md) for precise guarantees:
+P07 is a broad-scope heuristic, P09 is a modeled trust-baseline result ending in
+`EXITS_NETWORK`, and P10 tests selected shared-policy packet witnesses.
+
+Historical P08 hits do not establish post-retirement use: the available application
+inventory has no retirement effective date. Verify mapping and current dependencies
+before considering a rule change; finding severity and change risk are separate.
+
+### Reference benchmark (`data/synthetic/reference`, 50 rules; annotated controls only)
 
 - **Strict confirmed matches:** `7 / 9` (`P01`, `P03`, `P05`, `P09`, `P10`, `P11`, `P12`)
-- **Conservative candidate discrepancies:** `2 / 9` (`P06` `REF-R011` and `P08` `REF-R014`, intentionally retained as `candidate` because zero hits or retired CMDB status alone do not establish safe removal)
-- **Candidate truth matches:** `3 / 3` (`P02`, `P04`, `P07`) | **Unknown cases matched:** `1 / 1` (`REF-R028`) | **Intentional exceptions:** `2 / 2` | **Negative control collisions (FP):** `0 / 12` | **False negatives:** `0 / 12`.
+- **Status disagreements:** `2 / 9` expected confirmed cases (`P06` `REF-R011`, `P08`
+  `REF-R014`) are emitted as candidates. These are strict classification misses.
+  Observation confidence is separate from permission to remove a rule; statuses were
+  preserved and ground truth was not changed to improve the score.
+- **Candidate exact matches:** `3 / 3` (`P02`, `P04`, `P07`).
+- **Exact positive classification:** `10 / 12` (same category, full subject-rule set and status).
+- **Detection only:** `12 / 12` (same category and rule set, confirmed/candidate interchangeable).
+- **Negative-control collisions:** `0 / 12` annotated negative controls. This is not a
+  global false-positive estimate. Unlabelled findings are not assumed correct or incorrect.
+- **Separate controls:** unknown `1 / 1`; approved exceptions `2 / 2`.
+
+Definitions and strict/detection-only category metrics are in
+[benchmarking](docs/benchmarking.md). The small selected fixture does not establish
+production accuracy or accuracy across every one of its 50 rules.
+
+### Rebuild the corrected presentation from saved evidence
+
+From the FPI directory in PowerShell, with the sibling dataset present:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\refresh_saved_reports.py `
+  --dataset-dir ..\synthetic-firewall-enterprise\data\synthetic\enterprise `
+  --snapshot-dir ..\synthetic-firewall-enterprise\snapshots\synthetic\enterprise `
+  --revision-date 2026-12-05
+Start-Process .\reports\executive\nexora-firewall-assessment.html
+```
+
+This command rechecks line attribution, recomputes aggregation and benchmark metrics,
+and renders saved results. Its provenance records file hashes and `new_engine_execution=false`.
+Use `scripts/assess.py` for a fresh assessment with the real engines. Add
+`--rule-summary-output reports/enterprise/rule_summary.csv` to export the per-rule register.
+The [critique resolution](docs/review-resolution.md) records each correction and its basis.
 
 ---
 

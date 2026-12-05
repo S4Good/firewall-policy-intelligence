@@ -1,388 +1,6757 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FPI Executive Assessment — Nexora GmbH (enterprise)</title>
-  <style>
-    :root {
-      --bg: #101113;
-      --surface: #18191C;
-      --border: #292B30;
-      --text: #F4F4F5;
-      --muted: #A1A1AA;
-      --accent: #4DB49A;
-      --warn: #D4A574;
-      --confirmed: #E16B6B;
-      --font: "SF Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 28px 20px 44px 20px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 13px;
-      line-height: 1.6;
-    }
-    .wrap { max-width: 1080px; margin: 0 auto; }
-    header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 16px;
-      margin-bottom: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
-    h2 {
-      margin: 0 0 10px 0;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-    section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 18px 20px;
-      margin-bottom: 16px;
-    }
-    p { margin: 0 0 10px 0; }
-    p:last-child { margin-bottom: 0; }
-    ul, ol { margin: 6px 0 0 0; padding-left: 18px; }
-    li { margin-bottom: 6px; }
-    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-    }
-    .pill-ok { border-color: rgba(77, 180, 154, 0.4); color: var(--accent); }
-    .pill-warn { border-color: rgba(212, 165, 116, 0.4); color: var(--warn); }
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin: 12px 0 14px 0;
-    }
-    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .kpi {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 12px 14px;
-    }
-    .kpi-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
-    .kpi-val { font-size: 20px; font-weight: 600; margin-top: 4px; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .c-confirmed { color: var(--confirmed); }
-    .c-warn { color: var(--warn); }
-    .c-accent { color: var(--accent); }
-    .charts {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-      gap: 12px;
-      margin: 14px 0;
-    }
-    .chart-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 12px;
-    }
-    .chart-svg { width: 100%; height: auto; display: block; }
-    .svg-title { fill: #F4F4F5; font-size: 11px; font-weight: 600; }
-    .svg-label { fill: #A1A1AA; font-size: 10px; }
-    .svg-val { fill: #F4F4F5; font-size: 10px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
-    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; font-size: 11px; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    code {
-      background: #202226;
-      padding: 1px 4px;
-      border-radius: 4px;
-      font-size: 11px;
-      color: #F4F4F5;
-    }
-    details {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      margin-top: 10px;
-      padding: 8px 12px;
-    }
-    summary { cursor: pointer; font-size: 12px; color: var(--muted); font-weight: 600; }
-    summary:hover { color: var(--text); }
-    .details-body { margin-top: 10px; }
-    .ev-item {
-      border-top: 1px solid var(--border);
-      padding: 10px 0;
-    }
-    .ev-item:first-child { border-top: none; padding-top: 0; }
-    .code-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      overflow-x: auto;
-      font-size: 11px;
-      color: var(--accent);
-      margin: 6px 0;
-    }
-    .muted { color: var(--muted); }
-    .small { font-size: 11px; }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 11px;
-      margin-top: 20px;
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nexora — Synthetic Firewall Assessment</title>
+<style>
+:root { --bg:#101113; --surface:#18191c; --border:#292b30; --text:#f4f4f5;
+  --muted:#a1a1aa; --accent:#4db49a; --warn:#d4a574;
+  --font:"SF Mono","SFMono-Regular","Menlo","Consolas",monospace; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:13px/1.65 var(--font); }
+.wrap { max-width:1100px; margin:auto; padding:24px 22px 48px; }
+.banner { border:1px solid #536e65; background:#14241e; padding:11px 16px;
+  border-radius:7px; color:#b9e2d5; margin-bottom:22px; }
+header { border-bottom:1px solid var(--border); padding:0 0 20px; margin-bottom:20px; }
+h1 { font-size:25px; letter-spacing:-.04em; font-weight:600; margin:0 0 8px; }
+h2 { font-size:14px; margin:0 0 14px; font-weight:600; }
+p { margin:0 0 12px; } p:last-child { margin-bottom:0; }
+section { padding:23px; border:1px solid var(--border); background:var(--surface);
+  border-radius:8px; margin:0 0 16px; }
+.pills { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.pill { border:1px solid var(--border); border-radius:5px; padding:4px 8px;
+  color:var(--accent); font-size:11px; }
+.muted { color:var(--muted); } .small { font-size:11px; }
+.kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:15px 0; }
+.kpi { border:1px solid var(--border); border-radius:6px; background:var(--bg); padding:14px; }
+.kpi strong { display:block; font-size:27px; font-weight:500; line-height:1.3; margin:6px 0; }
+.kpi span { color:var(--muted); font-size:11px; }
+.score-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px; margin:10px 0 16px; }
+.score-grid strong { display:block; font-size:23px; color:var(--accent); }
+.score-grid span { display:block; font-size:11px; color:var(--muted); }
+a { color:var(--accent); text-underline-offset:3px; }
+details { border-top:1px solid var(--border); padding:13px 0 0; margin-top:13px; }
+summary { cursor:pointer; font-size:12px; color:var(--muted); }
+summary:hover { color:var(--text); } .details-body { margin-top:12px; }
+.table-scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:11px; margin:10px 0; }
+caption { text-align:left; color:var(--muted); padding:0 0 10px; }
+th,td { text-align:left; vertical-align:top; border-bottom:1px solid var(--border);
+  padding:9px 11px; font-variant-numeric:tabular-nums; min-width:65px; }
+th { color:var(--muted); font-weight:500; }
+pre { overflow-x:auto; background:var(--bg); padding:13px; border:1px solid var(--border);
+  font:11px/1.55 var(--font); border-radius:6px; }
+code { font-family:var(--font); }
+ol { padding-left:20px; margin:0; } li { padding-left:3px; margin-bottom:13px; }
+footer { color:var(--muted); text-align:center; font-size:11px; padding:9px; }
+@media(max-width:750px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  section { padding:17px; } .wrap { padding:16px 12px; } h1 { font-size:21px; } }
+@media print { body { background:white; color:#161616; }
+  .banner,section,.kpi { background:white; }
+  .muted,summary,th,caption { color:#444; } .wrap { max-width:none; padding:0; }
+  details:not([open]) .details-body { display:none; } section { break-inside:avoid; } }
+</style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Firewall Policy Intelligence — Executive Assessment</h1>
-        <div class="muted small">
-          Nexora GmbH (fictional) &middot; dataset <code>enterprise</code> &middot;
-          assessed <code>2026-12-04</code> &middot; runtime 15.343 s
-        </div>
-      </div>
-      <div class="pills">
-        <span class="pill pill-ok">Batfish verified &middot; 12/12 categories</span>
-        <span class="pill">Synthetic &middot; Read-only</span>
-      </div>
-    </header>
-
-    <section id="company-profile">
-      <h2>1. Nexora Company Profile</h2>
-      <p>
-        <strong>Nexora GmbH</strong> is a <strong>fictional enterprise</strong> (mid-sized
-        European organization, 5,000 employees across Dresden, Munich, and Frankfurt) modeled in
-        the independent <code>synthetic-firewall-enterprise</code> repository. Its simulated
-        network comprises <strong>5 Cisco IOS firewalls</strong> separating
-        <strong>8 zones</strong> (Employee, Server, Database, DMZ,
-        Management, Backup, Guest, Branch), supporting <strong>25 business
-        applications</strong> and <strong>150 assets</strong>.
-      </p>
-    </section>
-
-    <section id="scope">
-      <h2>2. Assessment Scope and Synthetic Data</h2>
-      <p>
-        This strictly read-only assessment evaluated <strong>800 firewall
-        rules</strong> (800 enabled, 2 temporary),
-        complete Cisco IOS device snapshots (28 modeled interfaces,
-        10 Layer 3 edges, 141 OSPF
-        and connected routes), <strong>292,000 daily usage telemetry
-        records</strong> (365 days), and
-        <strong>500 change-management cases</strong>
-        (2,037 events). All data are synthetic; no production networks were
-        touched and <strong>no accuracy claim is made for unlabeled enterprise records</strong>.
-      </p>
-    </section>
-
-    <section id="business-problems">
-      <h2>3. Business Problems</h2>
-      <p>
-        Enterprise firewall estates accumulate operational debt across twelve problem categories
-        (<code>P01</code>–<code>P12</code>): redundant, duplicated, shadowed, and conflicting rules
-        increase audit complexity and outage risk; overly permissive and segmentation-violating
-        rules expose high-trust assets; expired temporary rules, retired application references,
-        telemetry blind spots, and unapproved changes weaken security governance.
-      </p>
-    </section>
-
-    <section id="methodology">
-      <h2>4. Analysis Methodology and Technologies</h2>
-      <p>
-        FPI combines five independent, read-only engines strictly isolated from ground truth:
-        <strong>Batfish / Pybatfish</strong> (Cisco IOS parsing, packet-space shadowing,
-        differential redundancy verification, conflict witness search, and modeled OSPF
-        reachability for <code>P02</code>–<code>P05</code>, <code>P07</code>, <code>P09</code>,
-        <code>P10</code>), <strong>Go + Google Mangle v0.7.0</strong> (declarative reasoning with
-        derivation proofs for <code>P01</code>, <code>P06</code>, <code>P08</code>,
-        <code>P11</code>, and approved exceptions), <strong>Python + DuckDB</strong> (schema
-        validation and SQL telemetry completeness analytics), <strong>Open Process Intelligence
-        v0.1.0</strong> (change-process discovery, variants, throughput, and bottlenecks), and
-        separate <strong>FPI custom governance checks</strong> (<code>P12</code>).
-      </p>
-      <details>
-        <summary>Engine versions, execution status, and runtimes</summary>
-        <div class="details-body">
-          <table>
-            <thead>
-              <tr><th>Engine</th><th>Version</th><th>Status</th><th class="num">Runtime</th></tr>
-            </thead>
-            <tbody><tr><td>Batfish / Pybatfish</td><td><code>2026.08.27.3685</code></td><td>Batfish snapshot parsed and verified.</td><td class="num">11.059 s</td></tr><tr><td>Google Mangle via codeberg.org/TauCeti/mangle-go</td><td><code>0.7.0</code></td><td>available</td><td class="num">2.093 s</td></tr><tr><td>DuckDB Telemetry Analytics</td><td><code>2.0.1</code></td><td>available</td><td class="num">0.101 s</td></tr><tr><td>Open Process Intelligence</td><td><code>0.1.0</code></td><td>available</td><td class="num">0.067 s</td></tr><tr><td>FPI Custom Governance Checks</td><td><code>1.0</code></td><td>available</td><td class="num">0.926 s</td></tr></tbody>
-          </table>
-        </div>
-      </details>
-    </section>
-
-    <section id="results">
-      <h2>5. Actual Results (12/12 Categories Evaluated)</h2>
-      <div class="kpis">
-        <div class="kpi">
-          <div class="kpi-label">Firewalls / Rules</div>
-          <div class="kpi-val">5 / 800</div>
-          <div class="kpi-sub">799 unique rules affected</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Confirmed Findings</div>
-          <div class="kpi-val c-confirmed">986</div>
-          <div class="kpi-sub">P01, P03, P05, P09, P10, P11, P12</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Candidate Findings</div>
-          <div class="kpi-val c-warn">43</div>
-          <div class="kpi-sub">P02, P04, P06, P07, P08 (verify first)</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">Unknown / Exceptions</div>
-          <div class="kpi-val c-accent">29 / 2</div>
-          <div class="kpi-sub">Telemetry 99.68% complete</div>
-        </div>
-      </div>
-
-      <p>
-        Batfish verified all 5 Cisco IOS configs with <strong>0 parse/conversion warnings</strong>
-        and confirmed <strong>1 critical segmentation violation</strong> (Guest to Database
-        TCP/5432), <strong>2 opposing-action rule conflicts</strong>,
-        <strong>1 cross-firewall policy inconsistency</strong>,
-        <strong>5 fully shadowed rules</strong>, and
-        <strong>1 overly permissive catch-all candidate</strong>. OPI analyzed
-        500 change requests (mean throughput 13.88 d, median 4.00 d,
-        P90 33.60 d; 25.0% unapproved bypass variant). Separate governance checks flagged
-        975 violations (125 unapproved implementations).
-      </p>
-
-      <div class="charts">
-        <div class="chart-card"><svg viewBox="0 0 560 428" class="chart-svg" role="img" aria-label="Findings by category &amp; status (linear scale)">
-<text x="0" y="16" class="svg-title">Findings by category &amp; status (linear scale)</text>
-<text x="172" y="42" text-anchor="end" class="svg-label">P01 · confirmed</text>
-<rect x="180" y="31" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="31" width="2.0" height="14" rx="3" fill="#E16B6B" />
-<text x="488" y="42" class="svg-val">1</text>
-<text x="172" y="68" text-anchor="end" class="svg-label">P02 · candidate</text>
-<rect x="180" y="57" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="57" width="2.0" height="14" rx="3" fill="#D4A574" />
-<text x="488" y="68" class="svg-val">5</text>
-<text x="172" y="94" text-anchor="end" class="svg-label">P03 · confirmed</text>
-<rect x="180" y="83" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="83" width="2.0" height="14" rx="3" fill="#E16B6B" />
-<text x="488" y="94" class="svg-val">5</text>
-<text x="172" y="120" text-anchor="end" class="svg-label">P04 · candidate</text>
-<rect x="180" y="109" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="109" width="2.0" height="14" rx="3" fill="#D4A574" />
-<text x="488" y="120" class="svg-val">2</text>
-<text x="172" y="146" text-anchor="end" class="svg-label">P05 · confirmed</text>
-<rect x="180" y="135" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="135" width="2.0" height="14" rx="3" fill="#E16B6B" />
-<text x="488" y="146" class="svg-val">2</text>
-<text x="172" y="172" text-anchor="end" class="svg-label">P06 · candidate</text>
-<rect x="180" y="161" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="161" width="2.0" height="14" rx="3" fill="#D4A574" />
-<text x="488" y="172" class="svg-val">4</text>
-<text x="172" y="198" text-anchor="end" class="svg-label">P06 · unknown</text>
-<rect x="180" y="187" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="187" width="8.9" height="14" rx="3" fill="#71717A" />
-<text x="488" y="198" class="svg-val">29</text>
-<text x="172" y="224" text-anchor="end" class="svg-label">P07 · candidate</text>
-<rect x="180" y="213" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="213" width="2.0" height="14" rx="3" fill="#D4A574" />
-<text x="488" y="224" class="svg-val">1</text>
-<text x="172" y="250" text-anchor="end" class="svg-label">P07 · intentional_exception</text>
-<rect x="180" y="239" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="239" width="2.0" height="14" rx="3" fill="#4DB49A" />
-<text x="488" y="250" class="svg-val">1</text>
-<text x="172" y="276" text-anchor="end" class="svg-label">P08 · candidate</text>
-<rect x="180" y="265" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="265" width="9.5" height="14" rx="3" fill="#D4A574" />
-<text x="488" y="276" class="svg-val">31</text>
-<text x="172" y="302" text-anchor="end" class="svg-label">P09 · confirmed</text>
-<rect x="180" y="291" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="291" width="2.0" height="14" rx="3" fill="#E16B6B" />
-<text x="488" y="302" class="svg-val">1</text>
-<text x="172" y="328" text-anchor="end" class="svg-label">P10 · confirmed</text>
-<rect x="180" y="317" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="317" width="2.0" height="14" rx="3" fill="#E16B6B" />
-<text x="488" y="328" class="svg-val">1</text>
-<text x="172" y="354" text-anchor="end" class="svg-label">P11 · confirmed</text>
-<rect x="180" y="343" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="343" width="2.0" height="14" rx="3" fill="#E16B6B" />
-<text x="488" y="354" class="svg-val">1</text>
-<text x="172" y="380" text-anchor="end" class="svg-label">P11 · intentional_exception</text>
-<rect x="180" y="369" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="369" width="2.0" height="14" rx="3" fill="#4DB49A" />
-<text x="488" y="380" class="svg-val">1</text>
-<text x="172" y="406" text-anchor="end" class="svg-label">P12 · confirmed</text>
-<rect x="180" y="395" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="395" width="300.0" height="14" rx="3" fill="#E16B6B" />
-<text x="488" y="406" class="svg-val">975</text>
-</svg></div>
-        <div class="chart-card"><svg viewBox="0 0 560 168" class="chart-svg" role="img" aria-label="Findings by firewall (linear scale)">
-<text x="0" y="16" class="svg-title">Findings by firewall (linear scale)</text>
-<text x="172" y="42" text-anchor="end" class="svg-label">FW-01 (Dresden)</text>
-<rect x="180" y="31" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="31" width="300.0" height="14" rx="3" fill="#4DB49A" />
-<text x="488" y="42" class="svg-val">260</text>
-<text x="172" y="68" text-anchor="end" class="svg-label">FW-02 (Dresden)</text>
-<rect x="180" y="57" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="57" width="230.8" height="14" rx="3" fill="#4DB49A" />
-<text x="488" y="68" class="svg-val">200</text>
-<text x="172" y="94" text-anchor="end" class="svg-label">FW-03 (Munich)</text>
-<rect x="180" y="83" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="83" width="255.0" height="14" rx="3" fill="#4DB49A" />
-<text x="488" y="94" class="svg-val">221</text>
-<text x="172" y="120" text-anchor="end" class="svg-label">FW-04 (Frankfurt)</text>
-<rect x="180" y="109" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="109" width="219.2" height="14" rx="3" fill="#4DB49A" />
-<text x="488" y="120" class="svg-val">190</text>
-<text x="172" y="146" text-anchor="end" class="svg-label">FW-05 (Frankfurt)</text>
-<rect x="180" y="135" width="300" height="14" rx="3" fill="#202226" />
-<rect x="180" y="135" width="219.2" height="14" rx="3" fill="#4DB49A" />
-<text x="488" y="146" class="svg-val">190</text>
-</svg></div>
-      </div>
-
-      <details>
-        <summary>Category results &amp; engine attribution (P01–P12)</summary>
-        <div class="details-body">
-          <table>
-            <thead>
-              <tr>
-                <th>Cat</th><th>Title</th><th>Engine</th>
-                <th class="num">Conf</th><th class="num">Cand</th>
-                <th class="num">Unk</th><th class="num">Exc</th>
-              </tr>
-            </thead>
-            <tbody><tr><td><code>P01</code></td><td>Duplicate rules</td><td class="muted">mangle-go</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P02</code></td><td>Redundant rules</td><td class="muted">pybatfish</td><td class="num">0</td><td class="num">5</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P03</code></td><td>Fully shadowed rules</td><td class="muted">pybatfish</td><td class="num">5</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P04</code></td><td>Partially shadowed rules</td><td class="muted">pybatfish</td><td class="num">0</td><td class="num">2</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P05</code></td><td>Conflicting rules</td><td class="muted">pybatfish</td><td class="num">2</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P06</code></td><td>Unused rules</td><td class="muted">mangle-go; duckdb</td><td class="num">0</td><td class="num">4</td><td class="num">29</td><td class="num">0</td></tr><tr><td><code>P07</code></td><td>Overly permissive rules</td><td class="muted">pybatfish+policy-context; mangle-go</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr><tr><td><code>P08</code></td><td>Obsolete rules</td><td class="muted">mangle-go</td><td class="num">0</td><td class="num">31</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P09</code></td><td>Segmentation violations</td><td class="muted">pybatfish+policy-context</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P10</code></td><td>Cross-firewall inconsistencies</td><td class="muted">pybatfish+policy-context</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr><tr><td><code>P11</code></td><td>Expired temporary rules</td><td class="muted">mangle-go</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr><tr><td><code>P12</code></td><td>Governance failures</td><td class="muted">fpi-custom-governance-check</td><td class="num">975</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody>
-          </table>
-        </div>
-      </details>
-
-      <details>
-        <summary>Representative Batfish witness evidence &amp; Mangle proof trees</summary>
-        <div class="details-body"><div class="ev-item"><div><strong><code>EXCEPTION-ENT-R013</code></strong> · P07 (intentional_exception) · <span class="muted">mangle-go</span></div><div class="muted small">Rule has an explicit approved exception; approval does not establish packet reachability.</div><pre class="code-box">proof 1 of 1:
+<body><main class="wrap">
+<div class="banner"><strong>Synthetic demonstration.</strong> Nexora GmbH is fictional.
+Priorities describe simulated scenarios; this report makes no claims about a real
+organization.</div>
+<header>
+<h1>Nexora · Firewall policy assessment</h1>
+<p class="muted">Evidence date: 2026-12-04 ·
+Dataset: enterprise · Read-only analysis</p>
+<div class="pills"><span class="pill">12/12 categories evaluated</span>
+<span class="pill">Saved Batfish run: completed</span></div>
+<p class="muted small">Reporting correction: 2026-12-05. Recomputed from saved evidence; this is not a new Batfish scan.</p>
+</header>
+<section id="company-profile">
+<h2>01 · The company and its data</h2>
+<p>Nexora is a fictional enterprise with 5,000 employees in Dresden, Munich and Frankfurt.
+Its dataset contains <strong>5 firewalls, 800 rules,
+8 zones, 25 applications and 150
+assets</strong>.</p>
+<p class="muted">The independent synthetic-data project supplies 292,000
+usage records over 365 days and 500 change cases
+(2,037 events). Expected outcomes are used only for the separate benchmark.</p>
+</section>
+<section id="results">
+<h2>02 · Results, with counting units separated</h2>
+<div class="kpis">
+<div class="kpi">
+<span>Rule/policy · confirmed</span>
+<strong>11</strong>
+<span>P01–P11 finding records</span>
+</div>
+<div class="kpi">
+<span>Rule/policy · candidate</span>
+<strong>43</strong>
+<span>Review required</span>
+</div>
+<div class="kpi">
+<span>Governance · confirmed</span>
+<strong>975</strong>
+<span>P12 process/review records</span>
+</div>
+<div class="kpi">
+<span>Unknown / exception</span>
+<strong>29 / 2</strong>
+<span>Separate from confirmed defects</span>
+</div>
+</div>
+<p><strong>85 rule/policy records</strong> and
+<strong>975 governance records</strong> make
+<strong>1,060 distinct assessment records</strong>. One rule can appear in several
+categories. These counts are records, not distinct defective rules.</p>
+<p class="muted">75 subject rules are referenced by P01–P11 and
+799 by P12; these groups overlap. The combined
+799-rule count includes governance review metadata.
+It does not mean that 799 rules have packet-filtering defects.</p>
+<details><summary>Why governance dominates the result</summary><div class="details-body">
+<p>The governance checks found 975 records, including
+125 unapproved implementations out of 500 cases
+(25.0%). The synthetic fixture gives most rules the same old review date, so many
+cross the 180-day threshold together.
+This is a property of the constructed dataset, not an estimate of real-company risk.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Governance observation </th>
+<th scope="col">Records </th></tr></thead><tbody><tr>
+<td>Change log explicitly records implementation without approval. </td>
+<td>125 </td>
+</tr>
+<tr>
+<td>Required ownership or business justification is missing. </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>Review occurred after the configured review SLA. </td>
+<td>50 </td>
+</tr>
+<tr>
+<td>Rule review date exceeds the configured review interval. </td>
+<td>799 </td>
+</tr></tbody></table></div>
+</div></details>
+<details><summary>All twelve categories and contributing components</summary>
+<div class="details-body"><div class="table-scroll"><table><caption>Assessment records by category and status</caption><thead><tr><th scope="col">Category </th>
+<th scope="col">Problem </th>
+<th scope="col">Contributing components </th>
+<th scope="col">Confirmed </th>
+<th scope="col">Candidate </th>
+<th scope="col">Unknown </th>
+<th scope="col">Exception </th></tr></thead><tbody><tr>
+<td>P01 </td>
+<td>Duplicate rules </td>
+<td>mangle-go </td>
+<td>1 </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P02 </td>
+<td>Redundant rules </td>
+<td>pybatfish </td>
+<td>0 </td>
+<td>5 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P03 </td>
+<td>Fully shadowed rules </td>
+<td>pybatfish </td>
+<td>5 </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P04 </td>
+<td>Partially shadowed rules </td>
+<td>pybatfish </td>
+<td>0 </td>
+<td>2 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P05 </td>
+<td>Conflicting rules </td>
+<td>pybatfish </td>
+<td>2 </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P06 </td>
+<td>Unused rules </td>
+<td>mangle-go; duckdb </td>
+<td>0 </td>
+<td>4 </td>
+<td>29 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P07 </td>
+<td>Overly permissive rules </td>
+<td>pybatfish+policy-context; mangle-go </td>
+<td>0 </td>
+<td>1 </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>P08 </td>
+<td>Obsolete rules </td>
+<td>mangle-go </td>
+<td>0 </td>
+<td>31 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P09 </td>
+<td>Segmentation violations </td>
+<td>pybatfish+policy-context </td>
+<td>1 </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P10 </td>
+<td>Cross-firewall inconsistencies </td>
+<td>pybatfish+policy-context </td>
+<td>1 </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P11 </td>
+<td>Expired temporary rules </td>
+<td>mangle-go </td>
+<td>1 </td>
+<td>0 </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>P12 </td>
+<td>Governance failures </td>
+<td>fpi-custom-governance-check </td>
+<td>975 </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr></tbody></table></div></div></details>
+<details><summary>Per-firewall counts and reconciliation</summary><div class="details-body">
+<div class="table-scroll"><table><caption>Device associations — cross-firewall records count once per involved firewall</caption><thead><tr><th scope="col">Firewall </th>
+<th scope="col">Location </th>
+<th scope="col">Rules </th>
+<th scope="col">Associated records </th></tr></thead><tbody><tr>
+<td>FW-01 </td>
+<td>Dresden </td>
+<td>187 </td>
+<td>260 </td>
+</tr>
+<tr>
+<td>FW-02 </td>
+<td>Dresden </td>
+<td>156 </td>
+<td>200 </td>
+</tr>
+<tr>
+<td>FW-03 </td>
+<td>Munich </td>
+<td>153 </td>
+<td>221 </td>
+</tr>
+<tr>
+<td>FW-04 </td>
+<td>Frankfurt </td>
+<td>153 </td>
+<td>190 </td>
+</tr>
+<tr>
+<td>FW-05 </td>
+<td>Frankfurt </td>
+<td>151 </td>
+<td>190 </td>
+</tr></tbody></table></div><p>1,061 firewall associations represent 1,060 distinct records.
+1 record(s) involve more than one firewall and appear under each device.
+Device totals are therefore <strong>not additive</strong>.</p></div></details>
+<details><summary>Unique-rule register · one row per referenced rule</summary>
+<div class="details-body">
+<p>Each referenced rule is listed once, with its categories, record counts and evidence roles.
+A policy subject and the rule effectively matching its witness can differ; supporting evidence
+does not automatically make a rule defective.</p>
+<p><a href="../enterprise/rule_summary.csv">Download the unique-rule CSV</a></p>
+<div class="table-scroll"><table><caption>Each referenced rule is listed once; categories may overlap</caption><thead><tr><th scope="col">Rule </th>
+<th scope="col">Firewall </th>
+<th scope="col">Categories </th>
+<th scope="col">Evidence roles </th>
+<th scope="col">Rule/policy records </th>
+<th scope="col">Governance records </th></tr></thead><tbody><tr>
+<td>ENT-R001 </td>
+<td>FW-01 </td>
+<td>P01, P06, P10, P12 </td>
+<td>effective_match, subject </td>
+<td>3 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R002 </td>
+<td>FW-01 </td>
+<td>P01, P02, P03, P06, P12 </td>
+<td>subject </td>
+<td>4 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R003 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R004 </td>
+<td>FW-01 </td>
+<td>P02, P03, P06, P12 </td>
+<td>subject </td>
+<td>3 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R005 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0051 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0052 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0053 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0054 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0055 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0056 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0057 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0058 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0059 </td>
+<td>FW-04 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R006 </td>
+<td>FW-01 </td>
+<td>P02, P03, P06, P12 </td>
+<td>subject </td>
+<td>3 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0060 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0061 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0062 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0063 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0064 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0065 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0066 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0067 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0068 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0069 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R007 </td>
+<td>FW-01 </td>
+<td>P05, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0070 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0071 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0072 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0073 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0074 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0075 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0076 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0077 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0078 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0079 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R008 </td>
+<td>FW-01 </td>
+<td>P04, P05, P12 </td>
+<td>subject </td>
+<td>2 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0080 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0081 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0082 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0083 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0084 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0085 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0086 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0087 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0088 </td>
+<td>FW-03 </td>
+<td>P06, P08, P12 </td>
+<td>subject </td>
+<td>2 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0089 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R009 </td>
+<td>FW-01 </td>
+<td>P05, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0090 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0091 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0092 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0093 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0094 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0095 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0096 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0097 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0098 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0099 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R010 </td>
+<td>FW-01 </td>
+<td>P04, P05, P12 </td>
+<td>subject </td>
+<td>2 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0100 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0101 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0102 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0103 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0104 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0105 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0106 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0107 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0108 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0109 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R011 </td>
+<td>FW-01 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0110 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0111 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0112 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0113 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0114 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0115 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0116 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0117 </td>
+<td>FW-02 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0118 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0119 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R012 </td>
+<td>FW-05 </td>
+<td>P07, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0120 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0121 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0122 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0123 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0124 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0125 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0126 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0127 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0128 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0129 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R013 </td>
+<td>FW-02 </td>
+<td>P07, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0130 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0131 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0132 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0133 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0134 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0135 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0136 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0137 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0138 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0139 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R014 </td>
+<td>FW-01 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0140 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0141 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0142 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0143 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0144 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0145 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0146 </td>
+<td>FW-01 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0147 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0148 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0149 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R015 </td>
+<td>FW-02 </td>
+<td>P09, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0150 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0151 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0152 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0153 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0154 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0155 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0156 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0157 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0158 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0159 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R016 </td>
+<td>FW-01 </td>
+<td>P02, P03, P10, P12 </td>
+<td>policy_subject, subject </td>
+<td>3 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0160 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0161 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0162 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0163 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0164 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0165 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0166 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0167 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0168 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0169 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R017 </td>
+<td>FW-02 </td>
+<td>P10, P12 </td>
+<td>effective_match, policy_subject, subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0170 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0171 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0172 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0173 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0174 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0175 </td>
+<td>FW-05 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0176 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0177 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0178 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0179 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R018 </td>
+<td>FW-01 </td>
+<td>P11, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0180 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0181 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0182 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0183 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0184 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0185 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0186 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0187 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0188 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0189 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R019 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0190 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0191 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0192 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0193 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0194 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0195 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0196 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0197 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0198 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0199 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R020 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0200 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0201 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0202 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0203 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0204 </td>
+<td>FW-04 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0205 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0206 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0207 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0208 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0209 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R021 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0210 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0211 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0212 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0213 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0214 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0215 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0216 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0217 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0218 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0219 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R022 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0220 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0221 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0222 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0223 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0224 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0225 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0226 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0227 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0228 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0229 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R023 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0230 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0231 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0232 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0233 </td>
+<td>FW-03 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0234 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0235 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0236 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0237 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0238 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0239 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R024 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0240 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0241 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0242 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0243 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0244 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0245 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0246 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0247 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0248 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0249 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R025 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0250 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0251 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0252 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0253 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0254 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0255 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0256 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0257 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0258 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0259 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R026 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0260 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0261 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0262 </td>
+<td>FW-02 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0263 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0264 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0265 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0266 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0267 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0268 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0269 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R027 </td>
+<td>FW-01 </td>
+<td>P02, P03, P12 </td>
+<td>subject </td>
+<td>2 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0270 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0271 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0272 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0273 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0274 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0275 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0276 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0277 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0278 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0279 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R028 </td>
+<td>FW-01 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0280 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0281 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0282 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0283 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0284 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0285 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0286 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0287 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0288 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0289 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R029 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0290 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0291 </td>
+<td>FW-01 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0292 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0293 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0294 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0295 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0296 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0297 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0298 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0299 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R030 </td>
+<td>FW-01 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0300 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0301 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0302 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0303 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0304 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0305 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0306 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0307 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0308 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0309 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R031 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0310 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0311 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0312 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0313 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0314 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0315 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0316 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0317 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0318 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0319 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R032 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0320 </td>
+<td>FW-05 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0321 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0322 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0323 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0324 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0325 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0326 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0327 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0328 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0329 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R033 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0330 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0331 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0332 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0333 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0334 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0335 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0336 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0337 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0338 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0339 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R034 </td>
+<td>FW-01 </td>
+<td>P11, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0340 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0341 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0342 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0343 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0344 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0345 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0346 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0347 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0348 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0349 </td>
+<td>FW-04 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0350 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0351 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0352 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0353 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0354 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0355 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0356 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0357 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0358 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0359 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R036 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0360 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0361 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0362 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0363 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0364 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0365 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0366 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0367 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0368 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0369 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R037 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0370 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0371 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0372 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0373 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0374 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0375 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0376 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0377 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0378 </td>
+<td>FW-03 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0379 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R038 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0380 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0381 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0382 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0383 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0384 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0385 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0386 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0387 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0388 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0389 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R039 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0390 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0391 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0392 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0393 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0394 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0395 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0396 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0397 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0398 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0399 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R040 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0400 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0401 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0402 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0403 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0404 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0405 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0406 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0407 </td>
+<td>FW-02 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0408 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0409 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R041 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0410 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0411 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0412 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0413 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0414 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0415 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0416 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0417 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0418 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0419 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R042 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0420 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0421 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0422 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0423 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0424 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0425 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0426 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0427 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0428 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0429 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R043 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0430 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0431 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0432 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0433 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0434 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0435 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0436 </td>
+<td>FW-01 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0437 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0438 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0439 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R044 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0440 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0441 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0442 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0443 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0444 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0445 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0446 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0447 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0448 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0449 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R045 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0450 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0451 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0452 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0453 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0454 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0455 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0456 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0457 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0458 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0459 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R046 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0460 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0461 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0462 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0463 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0464 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0465 </td>
+<td>FW-05 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0466 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0467 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0468 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0469 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R047 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0470 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0471 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>3 </td>
+</tr>
+<tr>
+<td>ENT-R0472 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0473 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0474 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0475 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0476 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0477 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0478 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0479 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R048 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0480 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0481 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0482 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0483 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0484 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0485 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0486 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0487 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0488 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0489 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R049 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0490 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0491 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0492 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0493 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0494 </td>
+<td>FW-04 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0495 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0496 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0497 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0498 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0499 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R050 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0500 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>2 </td>
+</tr>
+<tr>
+<td>ENT-R0501 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0502 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0503 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0504 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0505 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0506 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0507 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0508 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0509 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0510 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0511 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0512 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0513 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0514 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0515 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0516 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0517 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0518 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0519 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0520 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0521 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0522 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0523 </td>
+<td>FW-03 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0524 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0525 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0526 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0527 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0528 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0529 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0530 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0531 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0532 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0533 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0534 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0535 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0536 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0537 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0538 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0539 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0540 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0541 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0542 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0543 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0544 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0545 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0546 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0547 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0548 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0549 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0550 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0551 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0552 </td>
+<td>FW-02 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0553 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0554 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0555 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0556 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0557 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0558 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0559 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0560 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0561 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0562 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0563 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0564 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0565 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0566 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0567 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0568 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0569 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0570 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0571 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0572 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0573 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0574 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0575 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0576 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0577 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0578 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0579 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0580 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0581 </td>
+<td>FW-01 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0582 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0583 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0584 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0585 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0586 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0587 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0588 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0589 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0590 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0591 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0592 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0593 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0594 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0595 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0596 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0597 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0598 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0599 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0600 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0601 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0602 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0603 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0604 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0605 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0606 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0607 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0608 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0609 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0610 </td>
+<td>FW-05 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0611 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0612 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0613 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0614 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0615 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0616 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0617 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0618 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0619 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0620 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0621 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0622 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0623 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0624 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0625 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0626 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0627 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0628 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0629 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0630 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0631 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0632 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0633 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0634 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0635 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0636 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0637 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0638 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0639 </td>
+<td>FW-04 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0640 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0641 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0642 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0643 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0644 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0645 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0646 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0647 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0648 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0649 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0650 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0651 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0652 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0653 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0654 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0655 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0656 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0657 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0658 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0659 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0660 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0661 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0662 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0663 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0664 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0665 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0666 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0667 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0668 </td>
+<td>FW-03 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0669 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0670 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0671 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0672 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0673 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0674 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0675 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0676 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0677 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0678 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0679 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0680 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0681 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0682 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0683 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0684 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0685 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0686 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0687 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0688 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0689 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0690 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0691 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0692 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0693 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0694 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0695 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0696 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0697 </td>
+<td>FW-02 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0698 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0699 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0700 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0701 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0702 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0703 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0704 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0705 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0706 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0707 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0708 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0709 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0710 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0711 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0712 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0713 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0714 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0715 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0716 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0717 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0718 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0719 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0720 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0721 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0722 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0723 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0724 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0725 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0726 </td>
+<td>FW-01 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0727 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0728 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0729 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0730 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0731 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0732 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0733 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0734 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0735 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0736 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0737 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0738 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0739 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0740 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0741 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0742 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0743 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0744 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0745 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0746 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0747 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0748 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0749 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0750 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0751 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0752 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0753 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0754 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0755 </td>
+<td>FW-05 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0756 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0757 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0758 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0759 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0760 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0761 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0762 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0763 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0764 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0765 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0766 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0767 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0768 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0769 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0770 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0771 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0772 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0773 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0774 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0775 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0776 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0777 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0778 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0779 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0780 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0781 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0782 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0783 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0784 </td>
+<td>FW-04 </td>
+<td>P06, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0785 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0786 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0787 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0788 </td>
+<td>FW-03 </td>
+<td>P08, P12 </td>
+<td>subject </td>
+<td>1 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0789 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0790 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0791 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0792 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0793 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0794 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0795 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0796 </td>
+<td>FW-01 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0797 </td>
+<td>FW-02 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0798 </td>
+<td>FW-03 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0799 </td>
+<td>FW-04 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr>
+<tr>
+<td>ENT-R0800 </td>
+<td>FW-05 </td>
+<td>P12 </td>
+<td>subject </td>
+<td>0 </td>
+<td>1 </td>
+</tr></tbody></table></div></div></details>
+</section>
+<section id="methodology">
+<h2>03 · How the assessment works</h2>
+<p><strong>Batfish</strong> models ACL behavior and selected network paths.
+<strong>Mangle, running in Go,</strong> derives metadata findings and proof trees.
+<strong>Python and DuckDB</strong> validate inputs, aggregate telemetry and connect evidence to
+policy. <strong>OPI</strong> analyzes change-process variants and timing; separate Python checks
+produce P12 governance findings.</p>
+<p class="muted">The components collaborate. They are isolated from benchmark ground truth,
+not independent of one another. Batfish contributes to P02, P03, P04, P05, P07, P09, P10;
+collective coverage is 12/12 categories.</p>
+<details><summary>Saved execution, policy checks and evidence</summary><div class="details-body">
+<p>The saved run parsed 5 configurations; 0 parse warnings and 0 initialization issues were recorded. This describes the saved assessment; it does not check whether the
+backend is running now.</p><div class="table-scroll"><table><thead><tr><th scope="col">Component </th>
+<th scope="col">Version </th>
+<th scope="col">Saved-run status </th>
+<th scope="col">Runtime </th></tr></thead><tbody><tr>
+<td>Batfish / Pybatfish </td>
+<td>2026.08.27.3685 </td>
+<td>Batfish snapshot parsed and verified. </td>
+<td>11.059 s </td>
+</tr>
+<tr>
+<td>Google Mangle via codeberg.org/TauCeti/mangle-go </td>
+<td>0.7.0 </td>
+<td>available </td>
+<td>2.093 s </td>
+</tr>
+<tr>
+<td>DuckDB Telemetry Analytics </td>
+<td>2.0.1 </td>
+<td>available </td>
+<td>0.101 s </td>
+</tr>
+<tr>
+<td>Open Process Intelligence </td>
+<td>0.1.0 </td>
+<td>available </td>
+<td>0.067 s </td>
+</tr>
+<tr>
+<td>FPI Custom Governance Checks </td>
+<td>1.0 </td>
+<td>available </td>
+<td>0.926 s </td>
+</tr></tbody></table></div><p class="muted">Listed components: 14.246 s; pipeline wall-clock: 15.343 s. The remaining 1.096 s covers pipeline work outside these component timers, including ingestion, normalization and aggregation.</p>
+<p>Python supplies the business context: P07 flags broad-access review candidates;
+P09 applies a low-to-high-trust zone baseline to modeled forwarding; P10 compares witness actions
+in
+firewalls associated with the same declared policy. A differing witness establishes a
+specific inconsistency. Agreeing sampled flows do not prove whole-policy equivalence.</p>
+<p>The saved P09 trace exits the modeled network toward the Database zone. It proves
+forwarding at that boundary, not delivery to a database host or service. The trust baseline
+and P07 broad-access heuristic require validation against authoritative business requirements.</p>
+<p><a href="../../docs/policy-context-checks.md">Supplementary policy-check definitions</a></p>
+<p>P10 evidence distinguishes the <strong>policy-linked rule</strong> from the
+<strong>rule actually matched</strong>. An earlier rule may determine the effective action.</p>
+<details class="evidence"><summary>EXCEPTION-ENT-R013 · intentional_exception</summary><div class="details-body"><p>Rule has an explicit approved exception; approval does not establish packet reachability.</p><p class="muted">Source: mangle-go</p><pre>proof 1 of 1:
   approved_exception(&quot;ENT-R013&quot;,&quot;POL-EXCEPTION&quot;,&quot;Approved broad management-plane exception in the synthetic fixture.&quot;)  (/proof/d2a511b134fd20899c7d56a6df8d3009)
-    [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;approved_exception(&quot;ENT-R013&quot;,&quot;POL-EXCEPTION&quot;,&quot;Approved broad management-plane exception in the synthetic fixture.&quot;)&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>EXCEPTION-P11-ENT-R034</code></strong> · P11 (intentional_exception) · <span class="muted">mangle-go</span></div><div class="muted small">Temporary rule is in date and has an approval record.</div><pre class="code-box">proof 1 of 1:
+    [EDB]
+</pre><pre>[
+  {
+    &quot;fact&quot;: &quot;approved_exception(\&quot;ENT-R013\&quot;,\&quot;POL-EXCEPTION\&quot;,\&quot;Approved broad management-plane exception in the synthetic fixture.\&quot;)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  }
+]</pre><p>Confirm during periodic security review that the approved exception remains necessary and appropriately scoped.</p></div></details><details class="evidence"><summary>EXCEPTION-P11-ENT-R034 · intentional_exception</summary><div class="details-body"><p>Temporary rule is in date and has an approval record.</p><p class="muted">Source: mangle-go</p><pre>proof 1 of 1:
   valid_temporary_exception(&quot;ENT-R034&quot;,740012)  (/proof/7522cf914bc73750752a6db4bf94f70f) [partial]
     by rule /rule/66607ade8293d602392c02ba5f0d3cd7:  valid_temporary_exception(R,ExpirationDay) :- temporary_rule_expiry(R,ExpirationDay), assessment_day(AssessmentDay), :ge(ExpirationDay,AssessmentDay), approval_record(CaseID,R,&quot;approved&quot;,Timestamp).
     with AssessmentDay=739954, CaseID=&quot;CHG-00323&quot;, ExpirationDay=740012, R=&quot;ENT-R034&quot;, Timestamp=&quot;2026-03-18T00:00:00+00:00&quot;
@@ -392,7 +6761,21 @@
       assessment_day(739954)  (/proof/d6961932c200000ff23202a78b47b61c)
         [EDB]
       approval_record(&quot;CHG-00323&quot;,&quot;ENT-R034&quot;,&quot;approved&quot;,&quot;2026-03-18T00:00:00+00:00&quot;)  (/proof/e069df371cabaed4dd5510e86182bf34)
-        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;approval_record(&quot;CHG-00323&quot;,&quot;ENT-R034&quot;,&quot;approved&quot;,&quot;2026-03-18T00:00:00+00:00&quot;)&#x27;}, {&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;assessment_day(739954)&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P01-ENT-R001-ENT-R002</code></strong> · P01 (confirmed) · <span class="muted">mangle-go</span></div><div class="muted small">Enabled rules have identical match fields and action on the same ACL.</div><pre class="code-box">proof 1 of 1:
+        [EDB]
+</pre><pre>[
+  {
+    &quot;fact&quot;: &quot;approval_record(\&quot;CHG-00323\&quot;,\&quot;ENT-R034\&quot;,\&quot;approved\&quot;,\&quot;2026-03-18T00:00:00+00:00\&quot;)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  },
+  {
+    &quot;fact&quot;: &quot;assessment_day(739954)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  },
+  {
+    &quot;fact&quot;: &quot;temporary_rule_expiry(\&quot;ENT-R034\&quot;,740012)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  }
+]</pre><p>Track expiration date and initiate renewal or retirement prior to expiry.</p></div></details><details class="evidence"><summary>FIND-P01-ENT-R001-ENT-R002 · confirmed</summary><div class="details-body"><p>Enabled rules have identical match fields and action on the same ACL.</p><p class="muted">Source: mangle-go</p><pre>proof 1 of 1:
   duplicate_rule(&quot;ENT-R001&quot;,&quot;ENT-R002&quot;)  (/proof/3ec610eb862265004fa1158fcc99507f)
     by rule /rule/9505000cd0e6a41063007a2b5de287e9:  duplicate_rule(R1,R2) :- enabled_rule_match(R1,FW,ACL,Direction,Source,Destination,Protocol,PortStart,PortEnd,Action), enabled_rule_match(R2,FW,ACL,Direction,Source,Destination,Protocol,PortStart,PortEnd,Action), R1 != R2.
     with ACL=&quot;FW-01-IN&quot;, Action=&quot;permit&quot;, Destination=&quot;10.20.0.0/16&quot;, Direction=&quot;inbound&quot;, FW=&quot;FW-01&quot;, PortEnd=&quot;443&quot;, PortStart=&quot;443&quot;, Protocol=&quot;tcp&quot;, R1=&quot;ENT-R001&quot;, R2=&quot;ENT-R002&quot;, Source=&quot;10.10.0.0/16&quot;
@@ -412,19 +6795,141 @@
           firewall_rule(&quot;ENT-R002&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;20&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;true&quot;,&quot;APP-02&quot;,&quot;Network-Operations&quot;,&quot;2024-01-15&quot;,&quot;2026-06-01&quot;,&quot;false&quot;,&quot;&quot;,&quot;Approved broad HTTPS access for employee applications.&quot;,&quot;&quot;)  (/proof/38f50413e5bd7acbeba2c74a53050384)
             [EDB]
           rule_action(&quot;ENT-R002&quot;,&quot;permit&quot;)  (/proof/43abeecd5e9c9b31ae40354ad5e01e3a)
-            [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;firewall_rule(&quot;ENT-R001&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;10&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;true&quot;,&quot;APP-02&quot;,&quot;Network-Operations&quot;,&quot;2024-01-15&quot;,&quot;2026-06-01&quot;,&quot;false&quot;,&quot;&quot;,&quot;Approved broad HTTPS access for employee applications.&quot;,&quot;&quot;)&#x27;}, {&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;firewall_rule(&quot;ENT-R002&quot;,&quot;FW-01&quot;,&quot;FW-01-IN&quot;,&quot;inbound&quot;,&quot;20&quot;,&quot;10.10.0.0/16&quot;,&quot;10.20.0.0/16&quot;,&quot;tcp&quot;,&quot;443&quot;,&quot;443&quot;,&quot;true&quot;,&quot;APP-02&quot;,&quot;Network-Operations&quot;,&quot;2024-01-15&quot;,&quot;2026-06-01&quot;,&quot;false&quot;,&quot;&quot;,&quot;Approved broad HTTPS access for employee applications.&quot;,&quot;&quot;)&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P02-ENT-R002</code></strong> · P02 (candidate) · <span class="muted">pybatfish</span></div><div class="muted small">Batfish filterLineReachability and differential compareFilters verified that removing same-action rule ENT-R002 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review.</div><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;batfish_differential_compare_filters&#x27;, &#x27;questions&#x27;: [&#x27;filterLineReachability&#x27;, &#x27;compareFilters&#x27;], &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;redundant_line&#x27;: &#x27;20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;, &#x27;blocking_lines&#x27;: [&#x27;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;], &#x27;blocking_rule_ids&#x27;: [&#x27;ENT-R001&#x27;], &#x27;differential_differences_count&#x27;: 0}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P03-ENT-R002</code></strong> · P03 (confirmed) · <span class="muted">pybatfish</span></div><div class="muted small">Batfish filterLineReachability confirmed rule ENT-R002 is completely unreachable on FW-01:FW-01-IN, shadowed by ENT-R001.</div><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;batfish_filter_line_reachability&#x27;, &#x27;question&#x27;: &#x27;filterLineReachability&#x27;, &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;unreachable_line&#x27;: &#x27;20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;, &#x27;unreachable_action&#x27;: &#x27;PERMIT&#x27;, &#x27;blocking_lines&#x27;: [&#x27;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;], &#x27;blocking_rule_ids&#x27;: [&#x27;ENT-R001&#x27;], &#x27;different_action&#x27;: False, &#x27;reason&#x27;: &#x27;BLOCKING_LINES&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P04-ENT-R008</code></strong> · P04 (candidate) · <span class="muted">pybatfish</span></div><div class="muted small">Batfish searchFilters proved partial shadowing on ENT-R008 (FW-01:FW-01-IN): earlier opposing-action rule(s) ENT-R007 intercept part of its match space while remaining packets still reach this rule.</div><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;batfish_partial_shadowing&#x27;, &#x27;questions&#x27;: [&#x27;findMatchingFilterLines&#x27;, &#x27;searchFilters&#x27;], &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;rule_id&#x27;: &#x27;ENT-R008&#x27;, &#x27;rule_line&#x27;: &#x27;80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443&#x27;, &#x27;remaining_reachable_witness_flow&#x27;: &#x27;start=fw-01 [10.10.31.128:49152-&gt;10.20.31.0:9443 TCP (SYN)]&#x27;, &#x27;intercepting_rules&#x27;: [{&#x27;earlier_rule_id&#x27;: &#x27;ENT-R007&#x27;, &#x27;earlier_line&#x27;: &#x27;70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443&#x27;, &#x27;earlier_action&#x27;: &#x27;DENY&#x27;, &#x27;intercepted_witness_flow&#x27;: &#x27;start=fw-01 [10.10.31.0:49152-&gt;10.20.31.0:9443 TCP (SYN)]&#x27;}]}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P05-ENT-R007-ENT-R008</code></strong> · P05 (confirmed) · <span class="muted">pybatfish</span></div><div class="muted small">Batfish searchFilters confirmed opposing-action conflict between ENT-R007 (deny, seq 70) and ENT-R008 (permit, seq 80) on FW-01:FW-01-IN.</div><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;batfish_search_filters_conflict&#x27;, &#x27;questions&#x27;: [&#x27;findMatchingFilterLines&#x27;, &#x27;searchFilters&#x27;], &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;earlier_rule_id&#x27;: &#x27;ENT-R007&#x27;, &#x27;earlier_line&#x27;: &#x27;70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443&#x27;, &#x27;earlier_action&#x27;: &#x27;DENY&#x27;, &#x27;later_rule_id&#x27;: &#x27;ENT-R008&#x27;, &#x27;later_line&#x27;: &#x27;80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443&#x27;, &#x27;later_action&#x27;: &#x27;PERMIT&#x27;, &#x27;conflict_witness_flow&#x27;: &#x27;start=fw-01 [10.10.31.0:49152-&gt;10.20.31.0:9443 TCP (SYN)]&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P06-ENT-R001</code></strong> · P06 (unknown) · <span class="muted">mangle-go</span></div><div class="muted small">Usage observations are incomplete; zero usage cannot be established.</div><pre class="code-box">proof 1 of 1:
+            [EDB]
+</pre><pre>[
+  {
+    &quot;fact&quot;: &quot;firewall_rule(\&quot;ENT-R001\&quot;,\&quot;FW-01\&quot;,\&quot;FW-01-IN\&quot;,\&quot;inbound\&quot;,\&quot;10\&quot;,\&quot;10.10.0.0/16\&quot;,\&quot;10.20.0.0/16\&quot;,\&quot;tcp\&quot;,\&quot;443\&quot;,\&quot;443\&quot;,\&quot;true\&quot;,\&quot;APP-02\&quot;,\&quot;Network-Operations\&quot;,\&quot;2024-01-15\&quot;,\&quot;2026-06-01\&quot;,\&quot;false\&quot;,\&quot;\&quot;,\&quot;Approved broad HTTPS access for employee applications.\&quot;,\&quot;\&quot;)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  },
+  {
+    &quot;fact&quot;: &quot;firewall_rule(\&quot;ENT-R002\&quot;,\&quot;FW-01\&quot;,\&quot;FW-01-IN\&quot;,\&quot;inbound\&quot;,\&quot;20\&quot;,\&quot;10.10.0.0/16\&quot;,\&quot;10.20.0.0/16\&quot;,\&quot;tcp\&quot;,\&quot;443\&quot;,\&quot;443\&quot;,\&quot;true\&quot;,\&quot;APP-02\&quot;,\&quot;Network-Operations\&quot;,\&quot;2024-01-15\&quot;,\&quot;2026-06-01\&quot;,\&quot;false\&quot;,\&quot;\&quot;,\&quot;Approved broad HTTPS access for employee applications.\&quot;,\&quot;\&quot;)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  },
+  {
+    &quot;fact&quot;: &quot;rule_action(\&quot;ENT-R001\&quot;,\&quot;permit\&quot;)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  },
+  {
+    &quot;fact&quot;: &quot;rule_action(\&quot;ENT-R002\&quot;,\&quot;permit\&quot;)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  }
+]</pre><p>Review both matching rules with the ACL owner to confirm whether the later duplicate entry can be consolidated under change control.</p></div></details><details class="evidence"><summary>FIND-P02-ENT-R002 · candidate</summary><div class="details-body"><p>Batfish filterLineReachability and differential compareFilters verified that removing same-action rule ENT-R002 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review.</p><p class="muted">Source: pybatfish</p><pre>[
+  {
+    &quot;blocking_lines&quot;: [
+      &quot;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&quot;
+    ],
+    &quot;blocking_rule_ids&quot;: [
+      &quot;ENT-R001&quot;
+    ],
+    &quot;differential_differences_count&quot;: 0,
+    &quot;filter&quot;: &quot;FW-01-IN&quot;,
+    &quot;kind&quot;: &quot;batfish_differential_compare_filters&quot;,
+    &quot;node&quot;: &quot;fw-01&quot;,
+    &quot;questions&quot;: [
+      &quot;filterLineReachability&quot;,
+      &quot;compareFilters&quot;
+    ],
+    &quot;redundant_line&quot;: &quot;20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&quot;
+  }
+]</pre><p>Review the Batfish differential equivalence proof with the ACL owner before scheduling removal of the redundant rule.</p></div></details><details class="evidence"><summary>FIND-P03-ENT-R002 · confirmed</summary><div class="details-body"><p>Batfish filterLineReachability confirmed rule ENT-R002 is completely unreachable on FW-01:FW-01-IN, shadowed by ENT-R001.</p><p class="muted">Source: pybatfish</p><pre>[
+  {
+    &quot;blocking_lines&quot;: [
+      &quot;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&quot;
+    ],
+    &quot;blocking_rule_ids&quot;: [
+      &quot;ENT-R001&quot;
+    ],
+    &quot;different_action&quot;: false,
+    &quot;filter&quot;: &quot;FW-01-IN&quot;,
+    &quot;kind&quot;: &quot;batfish_filter_line_reachability&quot;,
+    &quot;node&quot;: &quot;fw-01&quot;,
+    &quot;question&quot;: &quot;filterLineReachability&quot;,
+    &quot;reason&quot;: &quot;BLOCKING_LINES&quot;,
+    &quot;unreachable_action&quot;: &quot;PERMIT&quot;,
+    &quot;unreachable_line&quot;: &quot;20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&quot;
+  }
+]</pre><p>Inspect the blocking preceding rule(s) with the firewall engineer to determine whether the shadowed rule should be reordered or retired.</p></div></details><details class="evidence"><summary>FIND-P04-ENT-R008 · candidate</summary><div class="details-body"><p>Batfish searchFilters proved partial shadowing on ENT-R008 (FW-01:FW-01-IN): earlier opposing-action rule(s) ENT-R007 intercept part of its match space while remaining packets still reach this rule.</p><p class="muted">Source: pybatfish</p><pre>[
+  {
+    &quot;filter&quot;: &quot;FW-01-IN&quot;,
+    &quot;intercepting_rules&quot;: [
+      {
+        &quot;earlier_action&quot;: &quot;DENY&quot;,
+        &quot;earlier_line&quot;: &quot;70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443&quot;,
+        &quot;earlier_rule_id&quot;: &quot;ENT-R007&quot;,
+        &quot;intercepted_witness_flow&quot;: &quot;start=fw-01 [10.10.31.0:49152-&gt;10.20.31.0:9443 TCP (SYN)]&quot;
+      }
+    ],
+    &quot;kind&quot;: &quot;batfish_partial_shadowing&quot;,
+    &quot;node&quot;: &quot;fw-01&quot;,
+    &quot;questions&quot;: [
+      &quot;findMatchingFilterLines&quot;,
+      &quot;searchFilters&quot;
+    ],
+    &quot;remaining_reachable_witness_flow&quot;: &quot;start=fw-01 [10.10.31.128:49152-&gt;10.20.31.0:9443 TCP (SYN)]&quot;,
+    &quot;rule_id&quot;: &quot;ENT-R008&quot;,
+    &quot;rule_line&quot;: &quot;80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443&quot;
+  }
+]</pre><p>Review both the intercepted packet subset and remaining reachable subset with the service owner to confirm whether the preceding opposing rule is intentional.</p></div></details><details class="evidence"><summary>FIND-P05-ENT-R007-ENT-R008 · confirmed</summary><div class="details-body"><p>Batfish searchFilters confirmed opposing-action conflict between ENT-R007 (deny, seq 70) and ENT-R008 (permit, seq 80) on FW-01:FW-01-IN.</p><p class="muted">Source: pybatfish</p><pre>[
+  {
+    &quot;conflict_witness_flow&quot;: &quot;start=fw-01 [10.10.31.0:49152-&gt;10.20.31.0:9443 TCP (SYN)]&quot;,
+    &quot;earlier_action&quot;: &quot;DENY&quot;,
+    &quot;earlier_line&quot;: &quot;70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443&quot;,
+    &quot;earlier_rule_id&quot;: &quot;ENT-R007&quot;,
+    &quot;filter&quot;: &quot;FW-01-IN&quot;,
+    &quot;kind&quot;: &quot;batfish_search_filters_conflict&quot;,
+    &quot;later_action&quot;: &quot;PERMIT&quot;,
+    &quot;later_line&quot;: &quot;80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443&quot;,
+    &quot;later_rule_id&quot;: &quot;ENT-R008&quot;,
+    &quot;node&quot;: &quot;fw-01&quot;,
+    &quot;questions&quot;: [
+      &quot;findMatchingFilterLines&quot;,
+      &quot;searchFilters&quot;
+    ]
+  }
+]</pre><p>Escalate overlapping permit/deny rules to Security Architecture to resolve policy intent and document any intentional override as an approved exception.</p></div></details><details class="evidence"><summary>FIND-P06-ENT-R001 · unknown</summary><div class="details-body"><p>Usage observations are incomplete; zero usage cannot be established.</p><p class="muted">Source: mangle-go</p><pre>proof 1 of 1:
   unknown_usage(&quot;ENT-R001&quot;,345,365)  (/proof/1ec070b9479f99ed065d666afc7e5ac5) [partial]
     by rule /rule/fc105ba5ccfb5633d0035a9a7db1867a:  unknown_usage(R,ObservedDays,ExpectedDays) :- usage_observation(R,ObservedDays,ExpectedDays,TotalHits), :lt(ObservedDays,ExpectedDays).
     with ExpectedDays=365, ObservedDays=345, R=&quot;ENT-R001&quot;, TotalHits=3249
     premises:
       usage_observation(&quot;ENT-R001&quot;,345,365,3249)  (/proof/e46b430954a56b2ac17d196911ad70e6)
-        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;usage_observation(&quot;ENT-R001&quot;,345,365,3249)&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P06-ENT-R002</code></strong> · P06 (candidate) · <span class="muted">mangle-go</span></div><div class="muted small">Complete usage window contains zero observed hits; this is a review candidate, not evidence that removal is safe.</div><pre class="code-box">proof 1 of 1:
+        [EDB]
+</pre><pre>[
+  {
+    &quot;fact&quot;: &quot;usage_observation(\&quot;ENT-R001\&quot;,345,365,3249)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  }
+]</pre><p>Investigate telemetry collection gaps for this rule before assessing usage.</p></div></details><details class="evidence"><summary>FIND-P06-ENT-R002 · candidate</summary><div class="details-body"><p>Complete usage window contains zero observed hits; this is a review candidate, not evidence that removal is safe.</p><p class="muted">Source: mangle-go</p><pre>proof 1 of 1:
   unused_rule_candidate(&quot;ENT-R002&quot;,365,0)  (/proof/72438c441ef949b98896591f778b8c87)
     by rule /rule/442dc183b6ca49ba4757d680618e8bf0:  unused_rule_candidate(R,ObservedDays,TotalHits) :- usage_observation(R,ObservedDays,ObservedDays,TotalHits), TotalHits = 0.
     with ObservedDays=365, R=&quot;ENT-R002&quot;, TotalHits=0
     premises:
       usage_observation(&quot;ENT-R002&quot;,365,365,0)  (/proof/12e2f94a96f1eb8b9301d1fbe370def2)
-        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;usage_observation(&quot;ENT-R002&quot;,365,365,0)&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P07-ENT-R012</code></strong> · P07 (candidate) · <span class="muted">pybatfish+policy-context</span></div><div class="muted small">Batfish searchFilters verified that ENT-R012 on FW-05:FW-05-IN permits unrestricted/broad traffic (0.0.0.0/0 -&gt; 0.0.0.0/0, protocol ip) without an approved exception policy. Batfish filterLineReachability also shows this rule shadows the explicit default-deny tail.</div><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;batfish_overly_permissive_witness&#x27;, &#x27;questions&#x27;: [&#x27;findMatchingFilterLines&#x27;, &#x27;searchFilters&#x27;, &#x27;filterLineReachability&#x27;], &#x27;node&#x27;: &#x27;fw-05&#x27;, &#x27;filter&#x27;: &#x27;FW-05-IN&#x27;, &#x27;line&#x27;: &#x27;120 permit ip any any&#x27;, &#x27;witness_flow&#x27;: &#x27;start=fw-05 [10.0.0.0:49152-&gt;8.8.8.8:80 TCP (SYN)]&#x27;, &#x27;shadows_explicit_default_deny&#x27;: True, &#x27;approved_exception_present&#x27;: False, &#x27;supplementary_engine&#x27;: &#x27;fpi-policy-context&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P08-ENT-R0063</code></strong> · P08 (candidate) · <span class="muted">mangle-go</span></div><div class="muted small">Rule references an application marked retired; verify dependencies and ownership before action.</div><pre class="code-box">proof 1 of 1:
+        [EDB]
+</pre><pre>[
+  {
+    &quot;fact&quot;: &quot;usage_observation(\&quot;ENT-R002\&quot;,365,365,0)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  }
+]</pre><p>Review with the application owner to determine whether zero observed hits reflect an inactive rule, a disaster-recovery/seasonal flow, or earlier shadowing.</p></div></details><details class="evidence"><summary>FIND-P07-ENT-R012 · candidate</summary><div class="details-body"><p>Batfish found a packet reaching broad permit rule ENT-R012. Python flagged its configured scope and found no linked approved exception. This is a review candidate; excess access against a complete business allowlist has not been proved.</p><p class="muted">Source: pybatfish+policy-context</p><pre>[
+  {
+    &quot;approved_exception_present&quot;: false,
+    &quot;business_requirement_complement_checked&quot;: false,
+    &quot;filter&quot;: &quot;FW-05-IN&quot;,
+    &quot;heuristic&quot;: &quot;source or destination /0; or protocol ip with both prefix lengths &lt;=16; enabled permit without a linked approved exception&quot;,
+    &quot;kind&quot;: &quot;batfish_overly_permissive_witness&quot;,
+    &quot;line&quot;: &quot;120 permit ip any any&quot;,
+    &quot;node&quot;: &quot;fw-05&quot;,
+    &quot;policy_basis&quot;: &quot;broad_scope_heuristic_with_approved_exception_lookup&quot;,
+    &quot;questions&quot;: [
+      &quot;findMatchingFilterLines&quot;,
+      &quot;searchFilters&quot;,
+      &quot;filterLineReachability&quot;
+    ],
+    &quot;shadows_explicit_default_deny&quot;: true,
+    &quot;supplementary_engine&quot;: &quot;fpi-policy-context&quot;,
+    &quot;witness_flow&quot;: &quot;start=fw-05 [10.0.0.0:49152-&gt;8.8.8.8:80 TCP (SYN)]&quot;
+  }
+]</pre><p>Review the broad permitted scope with the application owner and Security Architecture to narrow source/destination CIDRs and service ports or document a formal approved exception.</p></div></details><details class="evidence"><summary>FIND-P08-ENT-R0063 · candidate</summary><div class="details-body"><p>Rule references an application marked retired; verify dependencies and ownership before action.</p><p class="muted">Source: mangle-go</p><pre>proof 1 of 1:
   obsolete_rule_candidate(&quot;ENT-R0063&quot;,&quot;APP-13&quot;)  (/proof/b46e4396bb8daf8ab2867a308fffe5b8)
     by rule /rule/2ea522f045ccb73a4cf317a86c1cc65a:  obsolete_rule_candidate(R,App) :- rule_application(R,App), application_status(App,&quot;retired&quot;).
     with App=&quot;APP-13&quot;, R=&quot;ENT-R0063&quot;
@@ -432,7 +6937,87 @@
       rule_application(&quot;ENT-R0063&quot;,&quot;APP-13&quot;)  (/proof/f94d7ca543bea9b5c64cb4002cd13136)
         [EDB]
       application_status(&quot;APP-13&quot;,&quot;retired&quot;)  (/proof/2285c4bbaf239f5cd5c54a5e49a648d5)
-        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;application_status(&quot;APP-13&quot;,&quot;retired&quot;)&#x27;}, {&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;rule_application(&quot;ENT-R0063&quot;,&quot;APP-13&quot;)&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P09-ENT-R015</code></strong> · P09 (confirmed) · <span class="muted">pybatfish+policy-context</span></div><div class="muted small">Batfish end-to-end reachability confirmed unauthorized traffic from low-trust zone GUEST (10.70.0.0/16) to high-trust zone DATABASE (10.30.0.0/16), permitted by ENT-R015.</div><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;batfish_modeled_reachability&#x27;, &#x27;questions&#x27;: [&#x27;reachability&#x27;, &#x27;testFilters&#x27;], &#x27;source_zone&#x27;: &#x27;GUEST&#x27;, &#x27;destination_zone&#x27;: &#x27;DATABASE&#x27;, &#x27;start_location&#x27;: &#x27;@enter(fw-02[GigabitEthernet0/0])&#x27;, &#x27;witness_flow&#x27;: &#x27;start=fw-02 interface=GigabitEthernet0/0 [10.70.0.0:49152-&gt;10.30.0.0:5432 TCP (SYN)]&#x27;, &#x27;permitting_filter&#x27;: &#x27;fw-02:FW-02-IN&#x27;, &#x27;permitting_line&#x27;: &#x27;150 permit tcp 10.70.0.0 0.0.255.255 10.30.0.0 0.0.255.255 eq 5432&#x27;, &#x27;trace_summary&#x27;: &quot;[&#x27;EXITS_NETWORK\\n1. node: fw-02\\n  RECEIVED(GigabitEthernet0/0)\\n  PERMITTED(FW-02-IN (INGRESS_FILTER))\\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1, Routes: [connected (Network: 10.30.0.0/16, Next Hop: interface GigabitEthernet0/1)])\\n  TRANSMITTED(GigabitEthernet0/1)\\n  EXITS_NETWORK(Output Interface: GigabitEthernet0/1, Resolved Next Hop IP: 10.30.0.0)&#x27;]&quot;, &#x27;supplementary_engine&#x27;: &#x27;fpi-zone-trust-policy&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P10-ENT-R016-ENT-R017</code></strong> · P10 (confirmed) · <span class="muted">pybatfish+policy-context</span></div><div class="muted small">Batfish testFilters confirmed cross-firewall policy inconsistency for POL-CUSTOMER-API: FW-01:FW-01-IN effectively PERMITs while FW-02:FW-02-IN effectively DENYs the same test flow.</div><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;batfish_cross_firewall_test_filters&#x27;, &#x27;question&#x27;: &#x27;testFilters&#x27;, &#x27;policy_id&#x27;: &#x27;POL-CUSTOMER-API&#x27;, &#x27;firewall_a&#x27;: {&#x27;rule_id&#x27;: &#x27;ENT-R016&#x27;, &#x27;node&#x27;: &#x27;fw-01&#x27;, &#x27;filter&#x27;: &#x27;FW-01-IN&#x27;, &#x27;action&#x27;: &#x27;PERMIT&#x27;, &#x27;matched_line&#x27;: &#x27;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&#x27;, &#x27;flow&#x27;: &#x27;start=fw-01 [10.10.50.1:49152-&gt;10.20.50.1:443 TCP (SYN)]&#x27;}, &#x27;firewall_b&#x27;: {&#x27;rule_id&#x27;: &#x27;ENT-R017&#x27;, &#x27;node&#x27;: &#x27;fw-02&#x27;, &#x27;filter&#x27;: &#x27;FW-02-IN&#x27;, &#x27;action&#x27;: &#x27;DENY&#x27;, &#x27;matched_line&#x27;: &#x27;170 deny tcp 10.10.50.0 0.0.0.255 10.20.50.0 0.0.0.255 eq 443&#x27;, &#x27;flow&#x27;: &#x27;start=fw-02 [10.10.50.1:49152-&gt;10.20.50.1:443 TCP (SYN)]&#x27;}, &#x27;supplementary_engine&#x27;: &#x27;fpi-policy-linkage&#x27;}]</code></div></div><div class="ev-item"><div><strong><code>FIND-P11-ENT-R018</code></strong> · P11 (confirmed) · <span class="muted">mangle-go</span></div><div class="muted small">Temporary rule expiry date precedes the assessment date.</div><pre class="code-box">proof 1 of 1:
+        [EDB]
+</pre><pre>[
+  {
+    &quot;fact&quot;: &quot;application_status(\&quot;APP-13\&quot;,\&quot;retired\&quot;)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  },
+  {
+    &quot;fact&quot;: &quot;rule_application(\&quot;ENT-R0063\&quot;,\&quot;APP-13\&quot;)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  }
+]</pre><p>Validate the rule-to-application mapping and retirement record with the owners. Recorded traffic can belong to other dependencies or predate retirement.</p></div></details><details class="evidence"><summary>FIND-P09-ENT-R015 · confirmed</summary><div class="details-body"><p>Batfish found a successful modeled forwarding path from low-trust zone GUEST toward high-trust zone DATABASE. The permitting rule has no linked approved policy, violating the implemented trust baseline. This does not verify delivery to a destination host or application service.</p><p class="muted">Source: pybatfish+policy-context</p><pre>[
+  {
+    &quot;authorization_check&quot;: &quot;Any linked approved_exception or security_requirement suppresses a finding; the policy record does not define a complete packet-level allowlist.&quot;,
+    &quot;destination_zone&quot;: &quot;DATABASE&quot;,
+    &quot;host_or_service_delivery_verified&quot;: false,
+    &quot;kind&quot;: &quot;batfish_modeled_reachability&quot;,
+    &quot;modeled_dispositions&quot;: [
+      &quot;EXITS_NETWORK&quot;
+    ],
+    &quot;permitting_filter&quot;: &quot;fw-02:FW-02-IN&quot;,
+    &quot;permitting_line&quot;: &quot;150 permit tcp 10.70.0.0 0.0.255.255 10.30.0.0 0.0.255.255 eq 5432&quot;,
+    &quot;policy_basis&quot;: &quot;implemented_zone_trust_baseline&quot;,
+    &quot;policy_sources&quot;: [
+      &quot;network_zones.csv: trust_level&quot;,
+      &quot;firewall_rules.csv: security_policy_id of the permitting rule&quot;,
+      &quot;security_policies.json: approved policy IDs and types&quot;
+    ],
+    &quot;questions&quot;: [
+      &quot;reachability&quot;,
+      &quot;testFilters&quot;
+    ],
+    &quot;source_zone&quot;: &quot;GUEST&quot;,
+    &quot;start_location&quot;: &quot;@enter(fw-02[GigabitEthernet0/0])&quot;,
+    &quot;supplementary_engine&quot;: &quot;fpi-zone-trust-policy&quot;,
+    &quot;trace_summary&quot;: &quot;[&#x27;EXITS_NETWORK\\n1. node: fw-02\\n  RECEIVED(GigabitEthernet0/0)\\n  PERMITTED(FW-02-IN (INGRESS_FILTER))\\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1, Routes: [connected (Network: 10.30.0.0/16, Next Hop: interface GigabitEthernet0/1)])\\n  TRANSMITTED(GigabitEthernet0/1)\\n  EXITS_NETWORK(Output Interface: GigabitEthernet0/1, Resolved Next Hop IP: 10.30.0.0)&#x27;]&quot;,
+    &quot;witness_flow&quot;: &quot;start=fw-02 interface=GigabitEthernet0/0 [10.70.0.0:49152-&gt;10.30.0.0:5432 TCP (SYN)]&quot;
+  }
+]</pre><p>Review the modeled low-to-high trust path against the authoritative segmentation policy with Network Security and the application owner.</p></div></details><details class="evidence"><summary>FIND-P10-ENT-R016-ENT-R017 · confirmed</summary><div class="details-body"><p>Batfish testFilters confirmed cross-firewall policy inconsistency for POL-CUSTOMER-API: FW-01:FW-01-IN effectively PERMITs while FW-02:FW-02-IN effectively DENYs one shared test packet. Policy-linked rules and effective matching rules are identified separately in the evidence.</p><p class="muted">Source: pybatfish+policy-context</p><pre>[
+  {
+    &quot;comparison_scope&quot;: &quot;one_shared_test_packet_per_policy_rule_pair&quot;,
+    &quot;firewall_a&quot;: {
+      &quot;action&quot;: &quot;PERMIT&quot;,
+      &quot;filter&quot;: &quot;FW-01-IN&quot;,
+      &quot;flow&quot;: &quot;start=fw-01 [10.10.50.1:49152-&gt;10.20.50.1:443 TCP (SYN)]&quot;,
+      &quot;mapping_scope&quot;: {
+        &quot;filter&quot;: &quot;FW-01-IN&quot;,
+        &quot;node&quot;: &quot;fw-01&quot;,
+        &quot;snapshot&quot;: &quot;enterprise&quot;
+      },
+      &quot;mapping_source&quot;: &quot;snapshot_config_and_operational_rule_inventory&quot;,
+      &quot;mapping_status&quot;: &quot;matched&quot;,
+      &quot;matched_line&quot;: &quot;10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443&quot;,
+      &quot;matched_rule_id&quot;: &quot;ENT-R001&quot;,
+      &quot;matched_sequence_number&quot;: 10,
+      &quot;node&quot;: &quot;fw-01&quot;,
+      &quot;policy_rule_id&quot;: &quot;ENT-R016&quot;
+    },
+    &quot;firewall_b&quot;: {
+      &quot;action&quot;: &quot;DENY&quot;,
+      &quot;filter&quot;: &quot;FW-02-IN&quot;,
+      &quot;flow&quot;: &quot;start=fw-02 [10.10.50.1:49152-&gt;10.20.50.1:443 TCP (SYN)]&quot;,
+      &quot;mapping_scope&quot;: {
+        &quot;filter&quot;: &quot;FW-02-IN&quot;,
+        &quot;node&quot;: &quot;fw-02&quot;,
+        &quot;snapshot&quot;: &quot;enterprise&quot;
+      },
+      &quot;mapping_source&quot;: &quot;snapshot_config_and_operational_rule_inventory&quot;,
+      &quot;mapping_status&quot;: &quot;matched&quot;,
+      &quot;matched_line&quot;: &quot;170 deny tcp 10.10.50.0 0.0.0.255 10.20.50.0 0.0.0.255 eq 443&quot;,
+      &quot;matched_rule_id&quot;: &quot;ENT-R017&quot;,
+      &quot;matched_sequence_number&quot;: 170,
+      &quot;node&quot;: &quot;fw-02&quot;,
+      &quot;policy_rule_id&quot;: &quot;ENT-R017&quot;
+    },
+    &quot;kind&quot;: &quot;batfish_cross_firewall_test_filters&quot;,
+    &quot;policy_id&quot;: &quot;POL-CUSTOMER-API&quot;,
+    &quot;policy_linkage_assumption&quot;: &quot;Rules linked to the same approved security requirement are expected to agree on their overlapping packet scope.&quot;,
+    &quot;question&quot;: &quot;testFilters&quot;,
+    &quot;supplementary_engine&quot;: &quot;fpi-policy-linkage&quot;
+  }
+]</pre><p>Review the effective matched rules together with the policy-linked rules. An earlier rule may determine the action before the intended rule can match.</p></div></details><details class="evidence"><summary>FIND-P11-ENT-R018 · confirmed</summary><div class="details-body"><p>Temporary rule expiry date precedes the assessment date.</p><p class="muted">Source: mangle-go</p><pre>proof 1 of 1:
   expired_temporary_rule(&quot;ENT-R018&quot;,739950)  (/proof/296fbd80876edc7d5be9f0a4e1e9be7b) [partial]
     by rule /rule/a6bd0dadd7eb33b9979402d7e6b3b542:  expired_temporary_rule(R,ExpirationDay) :- temporary_rule_expiry(R,ExpirationDay), assessment_day(AssessmentDay), :lt(ExpirationDay,AssessmentDay).
     with AssessmentDay=739954, ExpirationDay=739950, R=&quot;ENT-R018&quot;
@@ -440,75 +7025,170 @@
       temporary_rule_expiry(&quot;ENT-R018&quot;,739950)  (/proof/6c006e6768fc4e38d69dc02214ff03bb)
         [EDB]
       assessment_day(739954)  (/proof/d6961932c200000ff23202a78b47b61c)
-        [EDB]</pre><div class="muted small">Evidence: <code>[{&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;assessment_day(739954)&#x27;}, {&#x27;kind&#x27;: &#x27;mangle_edb_fact&#x27;, &#x27;fact&#x27;: &#x27;temporary_rule_expiry(&quot;ENT-R018&quot;,739950)&#x27;}]</code></div></div></div>
-      </details>
+        [EDB]
+</pre><pre>[
+  {
+    &quot;fact&quot;: &quot;assessment_day(739954)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  },
+  {
+    &quot;fact&quot;: &quot;temporary_rule_expiry(\&quot;ENT-R018\&quot;,739950)&quot;,
+    &quot;kind&quot;: &quot;mangle_edb_fact&quot;
+  }
+]</pre><p>Escalate to the rule owner to either renew the temporary exception with formal approval or schedule controlled decommissioning.</p></div></details>
+</div></details>
+</section>
+<section id="benchmark">
+<h2>04 · Validation and its limits</h2>
 
-      <details><summary>Reference benchmark validation (50-rule fixture · 7/9 strict confirmed, 3/3 candidate, 0 FP)</summary><div class="details-body"><table><thead><tr><th>Cat</th><th>Title</th><th class="num">FP</th><th class="num">FN</th><th>Engines</th></tr></thead><tbody><tr><td><code>P01</code></td><td>Duplicate rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go</td></tr><tr><td><code>P02</code></td><td>Redundant rules</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish</td></tr><tr><td><code>P03</code></td><td>Fully shadowed rules</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish</td></tr><tr><td><code>P04</code></td><td>Partially shadowed rules</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish</td></tr><tr><td><code>P05</code></td><td>Conflicting rules</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish</td></tr><tr><td><code>P06</code></td><td>Unused rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go</td></tr><tr><td><code>P07</code></td><td>Overly permissive rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go, pybatfish+policy-context</td></tr><tr><td><code>P08</code></td><td>Obsolete rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go</td></tr><tr><td><code>P09</code></td><td>Segmentation violations</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish+policy-context</td></tr><tr><td><code>P10</code></td><td>Cross-firewall inconsistencies</td><td class="num">0</td><td class="num">0</td><td class="muted">pybatfish+policy-context</td></tr><tr><td><code>P11</code></td><td>Expired temporary rules</td><td class="num">0</td><td class="num">0</td><td class="muted">mangle-go</td></tr><tr><td><code>P12</code></td><td>Governance failures</td><td class="num">0</td><td class="num">0</td><td class="muted">fpi-custom-governance-check</td></tr></tbody></table><ul><li><code>P06</code> (REF-R011): truth <code>confirmed</code> vs engine <code>candidate</code> — Zero observed hits across a complete 365-day telemetry window proves only that no hits were recorded in the available counter window. It does not distinguish an obsolete rule from a disaster-recovery/seasonal path, a shadowed rule (e.g. duplicate/redundant entries also record zero hits), or a telemetry blind spot. Keeping P06 as &#x27;candidate&#x27; preserves evidence integrity and prevents unsafe removal recommendations.</li><li><code>P08</code> (REF-R014): truth <code>confirmed</code> vs engine <code>candidate</code> — A CMDB application status of &#x27;retired&#x27; indicates probable obsolescence, not verified traffic cessation. In both the reference and enterprise datasets, rules linked to retired application APP-13 still show thousands of observed hits in usage telemetry. Keeping P08 as &#x27;candidate&#x27; enforces dependency and owner verification before rule retirement.</li></ul></div></details>
-    </section>
-
-    <section id="recommendations">
-      <h2>6. Prioritized Recommendations (Human Review Required)</h2>
-      <ol>
-        <li>
-          <strong>Critical — Remediate Segmentation Violation (<code>P09</code>):</strong>
-          Remove or isolate unauthorized Guest-to-Database TCP/5432 access on <code>FW-02</code>
-          and re-verify isolation in Batfish.
-        </li>
-        <li>
-          <strong>High — Resolve Conflicts, Drift, Expiry &amp; Governance
-          (<code>P05</code>, <code>P10</code>, <code>P11</code>, <code>P12</code>,
-          <code>P01</code>, <code>P03</code>):</strong> Reconcile opposing permit/deny pairs,
-          align <code>POL-CUSTOMER-API</code> across <code>FW-01</code>/<code>FW-02</code>,
-          decommission 1 expired temporary rule(s), audit
-          125 unapproved changes, and complete overdue rule attestations.
-        </li>
-        <li>
-          <strong>Medium — Verify Review Candidates (<code>P02</code>, <code>P04</code>,
-          <code>P06</code>, <code>P07</code>, <code>P08</code>):</strong> Narrow overly
-          permissive rule scope, review differential-equivalent redundant lines, and verify
-          active dependencies for 31
-          retired-app rules (107,110
-          observed hits still present) and 4
-          zero-hit candidates.
-        </li>
-        <li>
-          <strong>Operational — Close Telemetry Gaps (<code>P06 unknown</code>):</strong> Restore
-          missing usage telemetry across
-          29 rules
-          before assessing utilization.
-        </li>
-      </ol>
-    </section>
-
-    <section id="limitations">
-      <h2>7. Remaining Limitations</h2>
-      <ul>
-        <li>
-          <strong>Fictional Synthetic Data:</strong> Nexora GmbH is synthetic; reference fixture
-          benchmarks do not prove production precision or recall, and no accuracy is claimed for
-          unlabeled enterprise rules.
-        </li>
-        <li>
-          <strong>Stateless IPv4 Model Boundaries:</strong> Stateful sessions, return traffic,
-          IPv6, NAT, object/service groups, and dynamic calendar expiry are outside the IOS ACL
-          packet model (temporary expiry is evaluated by Mangle metadata logic, not IOS ACLs).
-        </li>
-        <li>
-          <strong>Zero Hits != Safe Removal:</strong> Zero observed traffic over 365 days does not
-          exclude failover/seasonal flows or upstream shadowing; all candidates require human
-          verification under formal change control.
-        </li>
-        <li>
-          <strong>Read-Only Proof of Concept:</strong> Detailed per-finding records live in
-          <code>assessment.json</code>, <code>findings.csv</code>, and <code>assessment.md</code>;
-          no automatic firewall changes are made.
-        </li>
-      </ul>
-    </section>
-
-    <footer>
-      Firewall Policy Intelligence (FPI) &middot; Standalone Local Executive Report
-    </footer>
-  </div>
-</body>
-</html>
+        <div class="score-grid">
+          <div><strong>10/12</strong><span>Exact classification</span></div>
+          <div><strong>12/12</strong><span>Detection only</span></div>
+          <div>
+<strong>0/12</strong>
+<span>Negative-control collisions</span>
+</div>
+        </div>
+        <p>Exact classification requires the same category, rule set and status. Detection-only
+        matching accepts either confirmed or candidate for the same positive control.
+        7/9
+        expected confirmed cases remain confirmed;
+        3/3
+        expected candidate cases are detected. There are <strong>2
+        classification disagreements</strong>; these are visible strict misses, not hidden
+passes.</p>
+        <p class="muted">These small, selected controls do not establish precision or recall
+        for all 50 fixture rules, the 800-rule dataset, or production networks.</p>
+        <details><summary>Matching definitions and category outcomes</summary>
+          <div class="details-body"><div class="table-scroll"><table><caption>Scores cover annotated controls in the 50-rule reference fixture only</caption><thead><tr><th scope="col">Category </th>
+<th scope="col">Expected → observed status </th>
+<th scope="col">Strict misses </th>
+<th scope="col">Detection misses </th>
+<th scope="col">Negative-control collisions </th></tr></thead><tbody><tr>
+<td>P01 </td>
+<td>confirmed → confirmed </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P02 </td>
+<td>candidate → candidate </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P03 </td>
+<td>confirmed → confirmed </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P04 </td>
+<td>candidate → candidate </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P05 </td>
+<td>confirmed → confirmed </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P06 </td>
+<td>confirmed → candidate </td>
+<td>1 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P07 </td>
+<td>candidate → candidate </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P08 </td>
+<td>confirmed → candidate </td>
+<td>1 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P09 </td>
+<td>confirmed → confirmed </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P10 </td>
+<td>confirmed → confirmed </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P11 </td>
+<td>confirmed → confirmed </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr>
+<tr>
+<td>P12 </td>
+<td>confirmed → confirmed </td>
+<td>0 </td>
+<td>0 </td>
+<td>0 </td>
+</tr></tbody></table></div><p><strong>P06:</strong> The fixture describes a confirmed zero-hit observation over the covered window, while the engine returns candidate. Observation certainty and permission to remove a rule are separate questions: human change review does not itself justify this status disagreement. Preserve both labels and count the exact-status mismatch; zero observed hits do not establish that the rule is unnecessary.</p><p><strong>P08:</strong> The fixture labels the retired-application reference confirmed, while the engine returns candidate. A retired inventory reference can be observed without proving that access is obsolete or safe to remove. Historical rule hits require checking their dates against retirement and validating application mapping; they do not alone prove post-retirement application activity. Preserve and score the mismatch.</p>
+          <p>Unknown controls:
+1/1
+          matched. Approved exceptions:
+2/2
+          matched. These are separate from positive detection scores.</p></div>
+        </details>
+</section>
+<section id="recommendations">
+<h2>05 · Recommended review order for this simulation</h2>
+<ol>
+<li>
+<strong>Validate unintended access first.</strong> Review the modeled Guest-to-Database forwarding
+path,
+opposing-action overlaps, cross-firewall policy disagreement and expired temporary access.
+Use the effective matched rule, declared policy and witness together before proposing
+changes.</li>
+<li><strong>Address governance separately.</strong> Audit unapproved implementations and
+schedule overdue reviews. OPI reports mean case throughput
+13.88 d; process measurements are distinct
+from rule-behavior findings.</li>
+<li><strong>Verify dependencies before retiring rules.</strong>
+31 rules reference retired applications,
+with 107,110 historical hits in the
+observation window. This calls for inventory and dependency review; it does not establish
+post-retirement use or safe removal. Change risk must be assessed separately from finding
+severity.</li>
+<li><strong>Close telemetry gaps and review candidates.</strong> Zero recorded hits alone do
+not justify deletion. Check failover, seasonal paths, shadowing and the observation period
+before any change.</li>
+</ol>
+<details><summary>Model boundaries and supporting files</summary><div class="details-body">
+<p>The model covers ordered stateless IPv4 ACLs. Stateful sessions, return traffic, NAT,
+IPv6, object/service groups and automatic calendar expiry are outside this model.
+No configuration changes were made. Human review and change control remain necessary.</p>
+<p><a href="../enterprise/assessment.json">Machine-readable assessment</a> ·
+<a href="../enterprise/findings.csv">All assessment records</a> ·
+<a href="../enterprise/rule_summary.csv">Unique-rule register</a> ·
+<a href="../enterprise/assessment.md">Technical report</a> ·
+<a href="../reference/benchmark.json">Benchmark evidence</a></p>
+</div></details>
+</section>
+<footer>Firewall Policy Intelligence · Synthetic proof of concept · Detailed evidence on
+demand</footer>
+</main></body></html>

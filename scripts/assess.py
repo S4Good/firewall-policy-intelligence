@@ -17,6 +17,7 @@ from fpi.reporting import (  # noqa: E402
     write_html_report,
     write_json,
     write_markdown_report,
+    write_rule_summary_csv,
 )
 
 
@@ -39,6 +40,9 @@ def main() -> None:
     parser.add_argument("--rule-review-interval-days", type=int, default=180)
     parser.add_argument("--output", type=Path, help="Write JSON report to this path.")
     parser.add_argument("--csv-output", type=Path, help="Write flat findings CSV to this path.")
+    parser.add_argument(
+        "--rule-summary-output", type=Path, help="Write one row per referenced rule to CSV."
+    )
     parser.add_argument("--md-output", type=Path, help="Write Markdown report to this path.")
     parser.add_argument("--html-output", type=Path, help="Write standalone HTML report to path.")
     parser.add_argument(
@@ -78,6 +82,11 @@ def main() -> None:
         wrote_any = True
     if args.csv_output:
         write_findings_csv(report["findings"], args.csv_output)
+        wrote_any = True
+    if args.rule_summary_output:
+        write_rule_summary_csv(
+            report["summary"]["findings"]["rule_summary"], args.rule_summary_output
+        )
         wrote_any = True
     if args.md_output:
         write_markdown_report(report, args.md_output, reference_benchmark=reference_benchmark)

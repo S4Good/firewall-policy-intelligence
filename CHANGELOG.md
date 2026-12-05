@@ -2,6 +2,26 @@
 
 All notable changes to **Firewall Policy Intelligence (FPI)** are documented in this file.
 
+## [Unreleased] - 2026-12-05
+
+Reporting and evidence corrections to the archived 2026-12-04 assessment:
+
+- Resolve P10 matched rule IDs against scoped snapshot lines and operational inventory;
+  retain separate policy-linked subjects and effective matches.
+- Separate rule/policy findings from governance records; explain non-additive firewall
+  associations and the synthetic overdue-review population.
+- Add one-row-per-rule CSV/HTML register with categories, statuses and evidence roles.
+- Publish strict status classification alongside detection-only benchmark metrics and
+  annotated negative-control results; preserve status disagreements and fixture truth.
+- Replace ambiguous Batfish coverage badges; show collective category coverage and
+  saved-run status separately. Clarify P07/P09/P10 supplementary policy assumptions.
+- Clarify historical P08 usage, modeled-boundary P09 forwarding, runtime overhead and
+  fictional-scenario priorities. Refresh stale architecture/limitations documentation.
+- Regenerate HTML, Markdown, JSON and CSV from archived evidence with explicit offline
+  revision provenance. No new Batfish/Mangle/OPI execution is claimed by this correction.
+- Add regression tests for scoped rule attribution, aggregation units, strict benchmark
+  semantics, archived outcomes and reporting consistency.
+
 ## [0.1.0] - 2026-12-04
 
 Initial v0.1.0 proof-of-concept freeze covering all 12 firewall problem categories (`P01`–`P12`)

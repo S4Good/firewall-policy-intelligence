@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -67,12 +69,14 @@ def render_markdown_report(
     timings = report["execution_timings_seconds"]
     opi = report["engines"]["opi"]
     batfish = report["batfish"]
-    by_status = fsum["by_status"]
+    technical = Counter(f["status"] for f in report["findings"] if f["category_id"] != "P12")
+    governance = Counter(f["status"] for f in report["findings"] if f["category_id"] == "P12")
     bf_ok = batfish.get("status") == "available" and batfish.get("analysis_status") == "parsed"
 
     executed_count = sum(1 for row in coverage if row["execution_state"] == "executed")
     batfish_summary_line = (
-        f"Verified (`Batfish {batfish.get('component_versions', {}).get('Batfish', '')}`): "
+        "Completed in saved run "
+        f"(`Batfish {batfish.get('component_versions', {}).get('Batfish', '')}`): "
         f"{len(batfish.get('parse_results', []))} device configs parsed (`PASSED`), "
         f"{batfish.get('diagnostics', {}).get('init_issues_count', 0)} init issues, "
         f"{batfish.get('diagnostics', {}).get('parse_warnings_count', 0)} parse warnings, "
@@ -91,6 +95,7 @@ def render_markdown_report(
         "`synthetic-firewall-enterprise` repository. All firewalls, network configurations, "
         "telemetry, and change-management logs are synthetic. This is a read-only assessment; "
         "no firewall configurations were modified and no production systems were accessed. "
+        "**Priorities describe simulated scenarios, not findings about a real organization.** "
         "**No accuracy claim is made for unlabeled enterprise records.**",
         "",
         "## 1. Executive Summary",
@@ -105,19 +110,17 @@ def render_markdown_report(
         f"**{inv['applications']} applications**, **{inv['assets']} assets**, "
         f"**{inv['usage_records']:,} daily usage records**, and "
         f"**{inv['change_requests']} change requests** ({inv['change_events']:,} events).",
-        f"- **Total Finding Records:** **{fsum['total_findings']:,}** across "
-        f"**{fsum['unique_affected_rules']} unique rules** "
-        f"({fsum['unique_rules_confirmed_or_candidate']} unique rules with confirmed or candidate "
-        "findings).",
-        f"  - Confirmed findings: **{by_status.get('confirmed', 0):,}** "
-        f"({fsum['unique_rules_by_status'].get('confirmed', 0)} unique rules)",
-        f"  - Candidate findings (require human verification): "
-        f"**{by_status.get('candidate', 0):,}** "
-        f"({fsum['unique_rules_by_status'].get('candidate', 0)} unique rules)",
-        f"  - Unknown cases (incomplete telemetry): **{by_status.get('unknown', 0):,}** "
-        f"({fsum['unique_rules_by_status'].get('unknown', 0)} unique rules)",
-        f"  - Intentional exceptions (explicitly approved): "
-        f"**{by_status.get('intentional_exception', 0):,}**",
+        f"- **Rule/policy assessment (P01–P11):** {sum(technical.values()):,} records: "
+        f"**{technical['confirmed']:,} confirmed**, **{technical['candidate']:,} candidate**, "
+        f"{technical['unknown']:,} unknown and {technical['intentional_exception']:,} exceptions.",
+        f"- **Governance assessment (P12):** **{sum(governance.values()):,} records**, "
+        f"including {governance['confirmed']:,} confirmed process/review observations.",
+        f"- **Combined assessment records:** {fsum['total_findings']:,}, referencing "
+        f"{fsum['unique_affected_rules']:,} unique subject rules. Governance records dominate "
+        "this count; it is not the number of packet-filtering defects. A rule can be referenced "
+        "in several categories. Unknowns and approved exceptions are separate from defects.",
+        "- **Unique-rule register:** [rule_summary.csv](rule_summary.csv) lists each referenced "
+        "rule once with its categories, record counts and evidence roles.",
         f"- **Usage Telemetry Completeness (DuckDB):** "
         f"**{telemetry['record_completeness_pct']:.2f}%** complete "
         f"({telemetry['complete_records']:,} / {telemetry['total_records']:,}); "
@@ -134,7 +137,8 @@ def render_markdown_report(
         "2. **Batfish / Pybatfish (`127.0.0.1:9996`):** Cisco IOS device parsing, OSPF routing "
         "and Layer 3 topology modeling, `filterLineReachability` (P03), differential "
         "`compareFilters` (P02), `findMatchingFilterLines` + `searchFilters` (P04, P05, P07), "
-        "end-to-end `reachability` + `testFilters` (P09), and cross-firewall `testFilters` (P10).",
+        "modeled boundary `reachability` + `testFilters` (P09), and cross-firewall "
+        "`testFilters` (P10).",
         "3. **Go + Google Mangle (`codeberg.org/TauCeti/mangle-go` v0.7.0):** Declarative policy "
         "reasoning with extensional provenance proofs for P01, P06, P08, P11, and approved "
         "exceptions.",
@@ -144,7 +148,12 @@ def render_markdown_report(
         f"deterministic checks for P12 (unapproved implementations, review SLA > "
         f"{gov.get('review_sla_days')} d, review interval > "
         f"{gov.get('rule_review_interval_days')} d, missing owner/justification).",
-        "6. **Ground-Truth Isolation:** Detection engines never read `*_expected_findings.json`; "
+        "6. **Supplementary policy logic:** Python selects broad-access candidates for P07, "
+        "applies a low-to-high-trust baseline for P09, and links shared policy subjects for P10. "
+        "These components collaborate; they are not independent validators. See "
+        "[policy-context-checks.md](../../docs/policy-context-checks.md). P09's saved trace "
+        "exits the modeled network toward Database; it does not establish host/service delivery.",
+        "7. **Ground-Truth Isolation:** Detection engines never read `*_expected_findings.json`; "
         "ground truth is loaded solely by `fpi.benchmarking.compare` when `--benchmark` is passed.",
         "",
         "## 3. Engine Availability, Execution Time, and Coverage Matrix",
@@ -154,6 +163,15 @@ def render_markdown_report(
         "| Engine | Version | Status | Analysis Status | Runtime | Scope |",
         "|---|---|---|---|---:|---|",
     ]
+    if report.get("report_revision"):
+        revision = report["report_revision"]
+        marker = lines.index("## 1. Executive Summary")
+        lines[marker:marker] = [
+            f"Reporting correction: **{revision.get('revision_date', '')}**. Recomputed from "
+            "saved evidence; engine statuses and timings describe the original assessment. "
+            "No new Batfish scan was performed.",
+            "",
+        ]
     for eng in engines_avail:
         status_label = eng.get("display_status") or eng.get("status", "unknown")
         lines.append(
@@ -162,8 +180,17 @@ def render_markdown_report(
             f"{_fmt_seconds(eng.get('execution_time_seconds'))} | {eng['scope']} |"
         )
 
+    component_seconds = sum(float(e.get("execution_time_seconds") or 0) for e in engines_avail)
+    total_seconds = float(timings.get("total_seconds") or 0)
     lines.extend(
         [
+            "",
+            f"Listed components total {_fmt_seconds(component_seconds)}; "
+            f"pipeline wall-clock is {_fmt_seconds(total_seconds)}. "
+            f"The remaining {_fmt_seconds(max(0.0, total_seconds - component_seconds))} "
+            "covers work outside component timers, including ingestion, normalization, "
+            "aggregation and orchestration. Saved timings describe the original run; "
+            "report correction does not imply a new scan.",
             "",
             "### Assessment Coverage Matrix (P01–P12)",
             "",
@@ -237,7 +264,7 @@ def render_markdown_report(
                     "",
                     "#### Batfish Cross-Firewall Policy Consistency Checks (`testFilters`)",
                     "",
-                    "| Policy ID | Rules | Effective Actions | Consistent |",
+                    "| Policy ID | Policy-linked Rules | Witness Actions | Consistent for Probe |",
                     "|---|---|---|---|",
                 ]
             )
@@ -270,7 +297,10 @@ def render_markdown_report(
     lines.extend(
         [
             "",
-            "### Findings by Firewall",
+            "### Assessment Records by Firewall",
+            "",
+            "Device counts are not additive: a cross-firewall record appears under every "
+            "involved device, while the global total counts its finding ID once.",
             "",
             "| Firewall | Name | Location | Rules | Affected | Total | Confirmed | "
             "Candidate | Unknown | Exceptions |",
@@ -301,11 +331,13 @@ def render_markdown_report(
             f"application (`APP-13`), {obsolete['decommissioned_assets_count']} decommissioned "
             f"assets, {obsolete['rules_referencing_retired_applications_count']} rules "
             f"referencing retired apps "
-            f"({obsolete['retired_application_rules_with_observed_hits_count']} still show "
+            f"({obsolete['retired_application_rules_with_observed_hits_count']} have historical "
             f"{obsolete['retired_application_rules_total_observed_hits']:,} observed hits); "
             f"{obsolete['rules_exact_cidr_match_decommissioned_asset_count']} direct /32 CIDR "
             f"matches; {obsolete['rules_broad_cidr_covering_decommissioned_asset_count']} broad "
-            "CIDR overlaps.",
+            "CIDR overlaps. Historical window totals do not establish post-retirement use. "
+            "Validate inventory, retirement timing and dependencies before changes; finding "
+            "severity does not quantify the disruption risk of removing the rule.",
             f"- **Temporary Rules:** {temp['total_temporary_rules']} total "
             f"({temp['expired_count']} expired `P11 confirmed`, "
             f"{temp['approved_in_date_exception_count']} approved in-date exception). Enabled "
@@ -378,6 +410,12 @@ def render_markdown_report(
                 f"- **Summary:** {bf_sample['summary']}",
                 f"- **Review:** {bf_sample.get('recommended_review', '')}",
                 "",
+                "```json",
+                json.dumps(
+                    bf_sample.get("evidence", []), indent=2, ensure_ascii=False, sort_keys=True
+                ),
+                "```",
+                "",
             ]
         )
 
@@ -398,14 +436,30 @@ def render_markdown_report(
         )
 
     if reference_benchmark:
+        positive_controls = reference_benchmark.get("positive_controls", [])
+        strict_matches = sum(
+            c.get("strict_status_match", c["expected_status"] == c["detected_status"])
+            for c in positive_controls
+        )
+        detection_matches = sum(
+            c.get("detection_only_match", c["detected_status"] in {"confirmed", "candidate"})
+            for c in positive_controls
+        )
         lines.extend(
             [
-                "## 7. Independent Reference Benchmark (P01–P12)",
+                "## 7. Reference Benchmark on Annotated Controls (P01–P12)",
                 "",
                 "Evaluated against `reference_expected_findings.json` (50 rules). Reference "
                 "controls validate engine behavior and **do not measure accuracy on unlabeled "
                 "enterprise rules**.",
                 "",
+                f"- **Exact classification:** {strict_matches}/{len(positive_controls)}; "
+                f"**detection only:** {detection_matches}/{len(positive_controls)}. Exact "
+                "classification requires the same category, rule set and status; detection "
+                "accepts confirmed or candidate for the same positive control.",
+                "- Negative-control collisions concern annotated negatives only. They are "
+                "not global false-positive estimates. Unlabeled fixture and enterprise "
+                "records are not scored as positives or negatives.",
                 f"- Confirmed truth cases: **{reference_benchmark['confirmed_truth_count']}** | "
                 f"Strict confirmed matches: "
                 f"**{reference_benchmark['strict_confirmed_matches']}** | "
@@ -420,7 +474,7 @@ def render_markdown_report(
                 f"- Intentional exceptions: "
                 f"**{reference_benchmark['intentional_exception_detection_count']} / "
                 f"{reference_benchmark['intentional_exception_truth_count']}** | "
-                f"Negative control collisions (FP): "
+                f"Negative-control collisions: "
                 f"**{len(reference_benchmark['negative_case_collisions'])}**",
                 "",
             ]
@@ -429,8 +483,9 @@ def render_markdown_report(
             lines.extend(
                 [
                     "| Cat | Title | Positive (Expected -> Observed) | "
-                    "Negative (Expected -> Observed) | FP | FN | Engines |",
-                    "|---|---|---|---|---:|---:|---|",
+                    "Negative (Expected -> Observed) | Negative collisions | "
+                    "Strict misses | Detection misses | Engines |",
+                    "|---|---|---|---|---:|---:|---:|---|",
                 ]
             )
             for row in reference_benchmark["by_category"]:
@@ -443,9 +498,20 @@ def render_markdown_report(
                     for c in row["negative_cases"]
                 )
                 eng_s = ", ".join(row["engines"]) or "—"
+                strict_misses = sum(
+                    not c.get("strict_status_match", c["expected_status"] == c["detected_status"])
+                    for c in row["positive_cases"]
+                )
+                detection_misses = sum(
+                    not c.get(
+                        "detection_only_match", c["detected_status"] in {"confirmed", "candidate"}
+                    )
+                    for c in row["positive_cases"]
+                )
                 lines.append(
                     f"| `{row['category_id']}` | {row['title']} | `{pos_s}` | `{neg_s}` | "
-                    f"{row['false_positive_count']} | {row['false_negative_count']} | `{eng_s}` |"
+                    f"{row['false_positive_count']} | {strict_misses} | "
+                    f"{detection_misses} | `{eng_s}` |"
                 )
             lines.append("")
         for disc in reference_benchmark.get("classification_discrepancies", []):
@@ -458,15 +524,16 @@ def render_markdown_report(
 
     lines.extend(
         [
-            "## 8. Prioritized Human-Review Recommendations",
+            "## 8. Prioritized Human Review for the Synthetic Scenario",
             "",
-            "1. **Critical — Isolate Segmentation Violations (`P09`):** Immediately review and "
-            "block unauthorized low-trust (`GUEST`) to high-trust (`DATABASE`) TCP/5432 access.",
+            "1. **Access review — Validate the Trust-Baseline Finding (`P09`):** Review and "
+            "validate low-trust (`GUEST`) to high-trust (`DATABASE`) TCP/5432 forwarding against "
+            "authoritative policy; the saved trace reaches a modeled boundary, not a live service.",
             "2. **High — Resolve Conflicts, Cross-Firewall Drift, Expiry & Governance "
             "(`P05`, `P10`, `P11`, `P12`, `P01`, `P03`):** Reconcile opposing permit/deny pairs, "
             "align `POL-CUSTOMER-API` across `FW-01` and `FW-02`, remediate expired temporary "
             "rules, audit unapproved changes, and complete overdue rule attestations.",
-            "3. **Medium — Triage Verified Candidates (`P02`, `P04`, `P06`, `P07`, `P08`):** "
+            "3. **Review — Assess Candidates (`P02`, `P04`, `P06`, `P07`, `P08`):** "
             "Narrow broad wildcard access (`P07`), review differential-equivalent redundant lines "
             "(`P02`) and partial shadowing (`P04`), and verify owners/traffic before acting on "
             "zero-hit (`P06`) or retired-application (`P08`) candidates.",
