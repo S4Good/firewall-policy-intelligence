@@ -2,9 +2,9 @@
 
 All notable changes to **Firewall Policy Intelligence (FPI)** are documented in this file.
 
-## [Unreleased] - 2026-12-05
+## [0.1.1] - 2026-12-05
 
-Execution-provenance reporting fix and fresh local multi-engine re-execution (v0.1.1 preparation):
+Execution-provenance reporting fix and fresh local multi-engine re-execution (v0.1.1):
 
 - Add explicit `execution_provenance` metadata (`fresh_engine_execution`,
   `offline_report_refresh`, and conservative `unspecified` fallback) shared across JSON,

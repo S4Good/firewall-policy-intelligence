@@ -1,4 +1,4 @@
-# Firewall Policy Intelligence (`v0.1.0`)
+# Firewall Policy Intelligence (`v0.1.1`)
 
 **Firewall Policy Intelligence (FPI)** is a read-only, evidence-based firewall policy assessment
 and governance proof of concept. It evaluates all **12 firewall problem categories (`P01`–`P12`)**

@@ -244,4 +244,3 @@ def test_offline_revision_flag_overrides_stale_fresh_provenance() -> None:
     html_text = render_html_report(report)
     assert "Batfish execution: completed" not in html_text
     assert "Recomputed from saved evidence; this is not a new Batfish scan." in html_text
-
