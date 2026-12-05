@@ -19,3 +19,6 @@ data/raw/
 ._*
 Thumbs.db
 Desktop.ini
+
+# Local assessment validation artifacts
+/reports/validation/

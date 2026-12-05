@@ -12,6 +12,7 @@ import pandas as pd
 import plotly.graph_objects as go
 
 from fpi.adapters.batfish import BATFISH_UNAVAILABLE_MESSAGE
+from fpi.findings import PROBLEM_CATALOGUE
 from fpi.ingestion import DatasetBundle, load_dataset
 from fpi.normalization import normalize_dataset
 
@@ -20,6 +21,7 @@ FONT_STACK = '"SF Mono", "SFMono-Regular", "Menlo", "Consolas", monospace'
 BG_COLOR = "#101113"
 SURFACE_COLOR = "#18191C"
 BORDER_COLOR = "#292B30"
+EDGE_COLOR = "#525866"
 TEXT_PRIMARY = "#F4F4F5"
 TEXT_SECONDARY = "#A1A1AA"
 ACCENT_COLOR = "#4DB49A"
@@ -43,49 +45,189 @@ STATUS_PRIORITY: dict[str, int] = {
     "no_finding": 0,
 }
 
+CATEGORY_BUSINESS_IMPACT: dict[str, str] = {
+    "P01": (
+        "Duplicate rules inflate ACL complexity and risk partial updates where one copy is "
+        "modified while an identical copy remains active."
+    ),
+    "P02": (
+        "Redundant rules add maintenance overhead without changing effective packet filtering; "
+        "verify failover or logging intent before removal."
+    ),
+    "P03": (
+        "Fully shadowed rules can never match traffic because earlier lines intercept their "
+        "entire packet space, masking intended controls or dead policy."
+    ),
+    "P04": (
+        "Partially shadowed rules only enforce a subset of their declared scope because earlier "
+        "lines intercept part of the traffic."
+    ),
+    "P05": (
+        "Opposing permit/deny rules overlap on the same packet space, creating order-dependent "
+        "enforcement that can diverge from operator intent."
+    ),
+    "P06": (
+        "Unused-rule candidates may represent stale attack surface, or dormant failover/seasonal "
+        "access. Incomplete telemetry is tracked separately as unknown."
+    ),
+    "P07": (
+        "Broad or wildcard permits expand lateral-movement and exposure scope if not backed by "
+        "an approved exception or tight upstream segmentation."
+    ),
+    "P08": (
+        "Rules tied to retired applications may retain legacy network access; observed hits "
+        "require dependency and inventory verification before decommissioning."
+    ),
+    "P09": (
+        "Modeled low-trust to high-trust forwarding indicates a potential segmentation gap "
+        "at the network boundary and requires policy validation."
+    ),
+    "P10": (
+        "Inconsistent enforcement across firewalls linked to the same security policy can "
+        "cause asymmetric access, outages, or unintended bypasses."
+    ),
+    "P11": (
+        "Expired temporary rules leave time-bounded exceptions open beyond their approved "
+        "window, widening exposure."
+    ),
+    "P12": (
+        "Governance and review gaps weaken change accountability and auditability; these are "
+        "process observations separate from packet-filtering defects."
+    ),
+}
 
-def _base_layout(title: str = "", *, height: int = 300) -> dict[str, Any]:
+_EVIDENCE_KIND_LABELS: dict[str, str] = {
+    "mangle_edb_fact": "Mangle proof",
+    "batfish_differential_compare_filters": "Batfish differential",
+    "batfish_filter_line_reachability": "Batfish line reachability",
+    "batfish_partial_shadowing": "Batfish shadowing witness",
+    "batfish_search_filters_conflict": "Batfish conflict witness",
+    "batfish_overly_permissive_witness": "Batfish permit witness",
+    "batfish_modeled_reachability": "Batfish boundary trace",
+    "batfish_cross_firewall_test_filters": "Batfish cross-FW test",
+    "change_event": "Change-log event",
+    "rule_metadata": "Rule review metadata",
+}
+
+_ACTIVITY_LABELS: dict[str, str] = {
+    "request_submitted": "Request submitted",
+    "approved": "Approved",
+    "rework_requested": "Rework requested",
+    "resubmitted": "Resubmitted",
+    "change_implemented": "Change implemented",
+    "change_implemented_without_approval": "Implemented without approval",
+    "review_completed": "Review completed",
+}
+
+
+def category_display_name(category_id: str) -> str:
+    """Return human-readable 'PXX · Title' label for a problem category."""
+    cid = str(category_id)
+    title = PROBLEM_CATALOGUE.get(cid, "")
+    return f"{cid} · {title}" if title else cid
+
+
+def classify_evidence_label(finding: dict[str, Any]) -> str:
+    """Return an evidence-type-specific label rather than a misleading yes/no proof flag."""
+    if finding.get("proof"):
+        return "Mangle proof"
+    evidence = finding.get("evidence") or []
+    kinds = [str(item.get("kind", "")) for item in evidence if isinstance(item, dict)]
+    for kind in kinds:
+        if kind in _EVIDENCE_KIND_LABELS:
+            return _EVIDENCE_KIND_LABELS[kind]
+    engine = str(finding.get("source_engine", "")).lower()
+    if "batfish" in engine:
+        return "Batfish witness"
+    if "governance" in engine:
+        return "Governance record"
+    if evidence:
+        return "Structured evidence"
+    return "No evidence recorded"
+
+
+def describe_classification_basis(finding: dict[str, Any]) -> str:
+    """Describe classification status without presenting uncalibrated decimals as probabilities."""
+    status = str(finding.get("status", ""))
+    engine = str(finding.get("source_engine", ""))
+    if status == "confirmed":
+        return f"Confirmed by {engine} evidence"
+    if status == "candidate":
+        return f"Review candidate ({engine}) — human verification required"
+    if status == "unknown":
+        return "Indeterminate — incomplete telemetry prevents classification"
+    if status == "intentional_exception":
+        return "Approved intentional exception — tracked separately from defects"
+    return f"Recorded by {engine}"
+
+
+def format_activity_name(activity: str) -> str:
+    """Convert raw snake_case process activity identifiers into readable labels."""
+    return _ACTIVITY_LABELS.get(activity, activity.replace("_", " ").capitalize())
+
+
+def describe_process_variant(activities: list[str]) -> tuple[str, str]:
+    """Return (short business title, readable event path) for an OPI process variant."""
+    path_str = " → ".join(format_activity_name(a) for a in activities)
+    if "change_implemented_without_approval" in activities:
+        return "Unapproved implementation (bypass)", path_str
+    if "rework_requested" in activities:
+        return "Approved change with rework", path_str
+    if activities == [
+        "request_submitted",
+        "approved",
+        "change_implemented",
+        "review_completed",
+    ]:
+        return "Standard approved change", path_str
+    return "Observed change workflow", path_str
+
+
+def _base_layout(title: str = "", *, height: int = 320, has_legend: bool = False) -> dict[str, Any]:
+    top_margin = 72 if has_legend else 46
     return {
         "paper_bgcolor": "rgba(0,0,0,0)",
         "plot_bgcolor": SURFACE_COLOR,
-        "font": {"color": TEXT_PRIMARY, "family": FONT_STACK, "size": 11},
+        "font": {"color": TEXT_PRIMARY, "family": FONT_STACK, "size": 12},
         "title": {
             "text": title,
-            "font": {"size": 12, "color": TEXT_PRIMARY, "family": FONT_STACK},
+            "font": {"size": 13.5, "color": TEXT_PRIMARY, "family": FONT_STACK},
             "x": 0.0,
             "xanchor": "left",
-            "pad": {"l": 4},
+            "y": 0.97 if has_legend else 0.95,
+            "yanchor": "top",
+            "pad": {"l": 2},
         },
-        "margin": {"l": 44, "r": 16, "t": 38, "b": 40},
+        "margin": {"l": 48, "r": 20, "t": top_margin, "b": 44},
         "height": height,
         "hoverlabel": {
             "bgcolor": SURFACE_COLOR,
             "bordercolor": BORDER_COLOR,
-            "font": {"family": FONT_STACK, "size": 11, "color": TEXT_PRIMARY},
+            "font": {"family": FONT_STACK, "size": 12, "color": TEXT_PRIMARY},
         },
         "xaxis": {
             "gridcolor": BORDER_COLOR,
             "gridwidth": 1,
             "zeroline": False,
             "linecolor": BORDER_COLOR,
-            "tickfont": {"size": 10, "color": TEXT_SECONDARY},
-            "title_font": {"size": 10, "color": TEXT_SECONDARY},
+            "tickfont": {"size": 11.5, "color": TEXT_SECONDARY},
+            "title_font": {"size": 11.5, "color": TEXT_SECONDARY},
         },
         "yaxis": {
             "gridcolor": BORDER_COLOR,
             "gridwidth": 1,
             "zeroline": False,
             "linecolor": BORDER_COLOR,
-            "tickfont": {"size": 10, "color": TEXT_SECONDARY},
-            "title_font": {"size": 10, "color": TEXT_SECONDARY},
+            "tickfont": {"size": 11.5, "color": TEXT_SECONDARY},
+            "title_font": {"size": 11.5, "color": TEXT_SECONDARY},
         },
         "legend": {
             "orientation": "h",
             "yanchor": "bottom",
             "y": 1.02,
-            "xanchor": "right",
-            "x": 1.0,
-            "font": {"size": 10, "color": TEXT_SECONDARY},
+            "xanchor": "left",
+            "x": 0.0,
+            "font": {"size": 11, "color": TEXT_SECONDARY},
             "bgcolor": "rgba(0,0,0,0)",
         },
     }
@@ -111,8 +253,9 @@ def _format_ports(start: Any, end: Any) -> str:
 def prepare_rule_explorer_frame(
     bundle: DatasetBundle,
     findings: list[dict[str, Any]],
+    rule_summary: list[dict[str, Any]] | None = None,
 ) -> pd.DataFrame:
-    """Join rules with firewall, application, usage telemetry, and related finding summaries."""
+    """Join rules with inventory, telemetry, separated technical/governance status, and roles."""
     expected_days = int(bundle.manifest["observation_days"])
     usage = bundle.usage
     complete_mask = usage["telemetry_status"].astype(str).eq("complete")
@@ -130,10 +273,33 @@ def prepare_rule_explorer_frame(
     )
 
     findings_by_rule: dict[str, list[dict[str, Any]]] = {}
-    for finding in findings:
-        for rule_id in finding.get("subject_ids", []):
-            findings_by_rule.setdefault(str(rule_id), []).append(finding)
+    effective_by_rule: dict[str, list[dict[str, Any]]] = {}
+    roles_by_rule: dict[str, set[str]] = {}
+    roles_by_rule_finding: dict[str, dict[str, list[str]]] = {}
 
+    for finding in findings:
+        fid = str(finding["finding_id"])
+        subject_role = (
+            "policy_subject"
+            if finding.get("subject_role") == "policy_linked_rules"
+            else "subject"
+        )
+        for rule_id in finding.get("subject_ids", []):
+            rid = str(rule_id)
+            findings_by_rule.setdefault(rid, []).append(finding)
+            roles_by_rule.setdefault(rid, set()).add(subject_role)
+            r_map = roles_by_rule_finding.setdefault(rid, {})
+            if subject_role not in r_map.setdefault(fid, []):
+                r_map[fid].append(subject_role)
+        for rule_id in finding.get("effective_rule_ids", []):
+            rid = str(rule_id)
+            effective_by_rule.setdefault(rid, []).append(finding)
+            roles_by_rule.setdefault(rid, set()).add("effective_match")
+            r_map = roles_by_rule_finding.setdefault(rid, {})
+            if "effective_match" not in r_map.setdefault(fid, []):
+                r_map[fid].append("effective_match")
+
+    summary_by_rule = {str(r["rule_id"]): r for r in (rule_summary or [])}
     fw_lookup = {str(row["firewall_id"]): row for row in bundle.firewalls.to_dict("records")}
     app_lookup = {
         str(row["application_id"]): row for row in bundle.applications.to_dict("records")
@@ -142,6 +308,7 @@ def prepare_rule_explorer_frame(
         str(item["policy_id"]): item for item in bundle.policies.get("policies", [])
     }
 
+    role_order = {"policy_subject": 0, "effective_match": 1, "subject": 2}
     rows: list[dict[str, Any]] = []
     for row in bundle.rules.to_dict("records"):
         rule_id = str(row["rule_id"])
@@ -162,12 +329,56 @@ def prepare_rule_explorer_frame(
             tel_state = "missing"
 
         rel_findings = findings_by_rule.get(rule_id, [])
+        eff_findings = effective_by_rule.get(rule_id, [])
+        tech_findings = [f for f in rel_findings if str(f["category_id"]) != "P12"]
+        gov_findings = [f for f in rel_findings if str(f["category_id"]) == "P12"]
+
         rel_statuses = sorted(
             {str(item["status"]) for item in rel_findings},
             key=lambda s: -STATUS_PRIORITY.get(s, 0),
         )
+        tech_statuses = sorted(
+            {str(item["status"]) for item in tech_findings},
+            key=lambda s: -STATUS_PRIORITY.get(s, 0),
+        )
+        gov_statuses = sorted(
+            {str(item["status"]) for item in gov_findings},
+            key=lambda s: -STATUS_PRIORITY.get(s, 0),
+        )
+
         highest_status = rel_statuses[0] if rel_statuses else "no_finding"
+        technical_status = tech_statuses[0] if tech_statuses else "no_finding"
+        governance_status = gov_statuses[0] if gov_statuses else "no_finding"
+
         rel_categories = sorted({str(item["category_id"]) for item in rel_findings})
+        tech_categories = sorted(
+            {str(item["category_id"]) for item in tech_findings}
+            | {
+                str(item["category_id"])
+                for item in eff_findings
+                if str(item["category_id"]) != "P12"
+            }
+        )
+        gov_categories = sorted({str(item["category_id"]) for item in gov_findings})
+        all_categories = sorted(set(rel_categories) | set(tech_categories))
+
+        summary_entry = summary_by_rule.get(rule_id)
+        if summary_entry and summary_entry.get("roles"):
+            ev_roles = list(summary_entry["roles"])
+            ev_roles_by_finding = dict(summary_entry.get("roles_by_finding", {}))
+        else:
+            ev_roles = sorted(
+                roles_by_rule.get(rule_id, set()), key=lambda r: (role_order.get(r, 99), r)
+            )
+            ev_roles_by_finding = roles_by_rule_finding.get(rule_id, {})
+
+        eff_ids = sorted(
+            {str(f["finding_id"]) for f in eff_findings}
+            - {str(f["finding_id"]) for f in rel_findings}
+        )
+        all_rel_ids = list(
+            dict.fromkeys([str(item["finding_id"]) for item in rel_findings] + eff_ids)
+        )
 
         rows.append(
             {
@@ -213,11 +424,30 @@ def prepare_rule_explorer_frame(
                 "total_hits": hits,
                 "mean_daily_hits": round(hits / obs_days, 2) if obs_days else 0.0,
                 "finding_count": len(rel_findings),
+                "technical_finding_count": len(tech_findings),
+                "governance_finding_count": len(gov_findings),
                 "finding_ids": [str(item["finding_id"]) for item in rel_findings],
-                "finding_category_list": rel_categories,
-                "finding_categories": ", ".join(rel_categories),
+                "effective_match_finding_ids": eff_ids,
+                "all_related_finding_ids": all_rel_ids,
+                "finding_category_list": all_categories,
+                "finding_categories": ", ".join(all_categories),
+                "technical_category_list": tech_categories,
+                "technical_categories": ", ".join(
+                    category_display_name(c) for c in tech_categories
+                ) or "—",
+                "governance_categories": ", ".join(
+                    category_display_name(c) for c in gov_categories
+                ) or "—",
+                "finding_category_labels": ", ".join(
+                    category_display_name(c) for c in all_categories
+                ) or "—",
                 "highest_status": highest_status,
+                "technical_status": technical_status,
+                "governance_status": governance_status,
                 "statuses": rel_statuses,
+                "evidence_roles": ev_roles,
+                "evidence_roles_str": ", ".join(ev_roles) if ev_roles else "—",
+                "roles_by_finding": ev_roles_by_finding,
             }
         )
     return pd.DataFrame(rows)
@@ -233,6 +463,9 @@ def filter_rules_frame(
     actions: list[str] | None = None,
     protocols: list[str] | None = None,
     statuses: list[str] | None = None,
+    technical_statuses: list[str] | None = None,
+    governance_statuses: list[str] | None = None,
+    evidence_roles: list[str] | None = None,
     telemetry_states: list[str] | None = None,
     temporary_only: bool = False,
 ) -> pd.DataFrame:
@@ -250,6 +483,13 @@ def filter_rules_frame(
         df = df[df["protocol"].isin(protocols)]
     if statuses:
         df = df[df["highest_status"].isin(statuses)]
+    if technical_statuses and "technical_status" in df.columns:
+        df = df[df["technical_status"].isin(technical_statuses)]
+    if governance_statuses and "governance_status" in df.columns:
+        df = df[df["governance_status"].isin(governance_statuses)]
+    if evidence_roles and "evidence_roles" in df.columns:
+        role_set = set(evidence_roles)
+        df = df[df["evidence_roles"].apply(lambda roles: bool(set(roles) & role_set))]
     if telemetry_states:
         df = df[df["telemetry_state"].isin(telemetry_states)]
     if temporary_only:
@@ -267,6 +507,8 @@ def filter_rules_frame(
             "owner",
             "business_justification",
             "finding_categories",
+            "finding_category_labels",
+            "evidence_roles_str",
         ]
         mask = pd.Series(False, index=df.index)
         for col in search_cols:
@@ -280,9 +522,10 @@ def prepare_findings_frame(
     findings: list[dict[str, Any]],
     rule_actions: dict[str, str] | None = None,
 ) -> pd.DataFrame:
-    """Prepare a compact, concise table for the Findings view (no long prose in table cells)."""
+    """Prepare a concise Findings table with human-readable category and evidence-type labels."""
     rows = []
     for item in findings:
+        cid = str(item.get("category_id", ""))
         subjects = [str(s) for s in item.get("subject_ids", [])]
         actions = (
             sorted({rule_actions[s] for s in subjects if s in rule_actions})
@@ -292,14 +535,15 @@ def prepare_findings_frame(
         rows.append(
             {
                 "ID": str(item.get("finding_id", "")),
-                "Cat": str(item.get("category_id", "")),
+                "Cat": cid,
+                "Category": str(item.get("category_title") or PROBLEM_CATALOGUE.get(cid, "")),
                 "Status": str(item.get("status", "")),
                 "Severity": str(item.get("severity", "")),
                 "Rules": ", ".join(subjects),
                 "FW": ", ".join(str(f) for f in item.get("firewall_ids", [])),
                 "Action": ", ".join(actions) if actions else "—",
                 "Engine": str(item.get("source_engine", "")),
-                "Proof": "yes" if item.get("proof") else "no",
+                "Evidence": classify_evidence_label(item),
             }
         )
     return pd.DataFrame(rows)
@@ -346,6 +590,7 @@ def filter_findings(
                     str(item.get("category_title", "")),
                     str(item.get("summary", "")),
                     " ".join(str(s) for s in item.get("subject_ids", [])),
+                    " ".join(str(s) for s in item.get("effective_rule_ids", [])),
                     " ".join(str(f) for f in item.get("firewall_ids", [])),
                 ]
             ).lower()
@@ -432,7 +677,7 @@ def prepare_change_lifecycle_frame(bundle: DatasetBundle) -> pd.DataFrame:
                 "duration_days": round(duration_days, 2),
                 "unapproved_implementation": "change_implemented_without_approval" in activities,
                 "rework_occurred": "rework_requested" in activities,
-                "activity_sequence": " -> ".join(activities),
+                "activity_sequence": " → ".join(format_activity_name(a) for a in activities),
             }
         )
     return pd.DataFrame(rows)
@@ -447,6 +692,7 @@ def findings_by_category_figure(findings: list[dict[str, Any]]) -> go.Figure:
         ("intentional_exception", "Exception"),
     ]
     categories = sorted({str(item["category_id"]) for item in findings})
+    cat_titles = [PROBLEM_CATALOGUE.get(c, c) for c in categories]
     fig = go.Figure()
     for status_key, label in statuses:
         y_vals = [
@@ -462,13 +708,16 @@ def findings_by_category_figure(findings: list[dict[str, Any]]) -> go.Figure:
                 name=label,
                 x=categories,
                 y=y_vals,
+                customdata=cat_titles,
                 marker_color=STATUS_COLORS[status_key],
-                hovertemplate="%{x} · " + label + ": %{y:,}<extra></extra>",
+                hovertemplate="%{x} (%{customdata}) · " + label + ": %{y:,}<extra></extra>",
             )
-    layout = _base_layout("Findings by category", height=290)
+    layout = _base_layout(
+        "Rule & policy findings by category (P01–P11)", height=350, has_legend=True
+    )
     layout["barmode"] = "stack"
     layout["xaxis"]["showgrid"] = False
-    layout["yaxis"]["title"] = ""
+    layout["yaxis"]["title"] = "Records"
     fig.update_layout(**layout)
     return fig
 
@@ -512,7 +761,7 @@ def assessment_coverage_figure(coverage_matrix: list[dict[str, Any]]) -> go.Figu
         )
 
     ordered_cats = [str(c["category_id"]) for c in coverage_matrix]
-    layout = _base_layout("Assessment coverage (P01–P12)", height=290)
+    layout = _base_layout("Assessment coverage (P01–P12)", height=300, has_legend=True)
     layout["barmode"] = "stack"
     layout["xaxis"]["categoryorder"] = "array"
     layout["xaxis"]["categoryarray"] = ordered_cats
@@ -542,7 +791,9 @@ def findings_by_firewall_figure(by_firewall: list[dict[str, Any]]) -> go.Figure:
                 marker_color=STATUS_COLORS[status_key],
                 hovertemplate="%{x} · " + label + ": %{y:,}<extra></extra>",
             )
-    layout = _base_layout("Findings by firewall", height=280)
+    layout = _base_layout(
+        "Associated records by firewall (non-additive)", height=310, has_legend=True
+    )
     layout["barmode"] = "stack"
     layout["xaxis"]["showgrid"] = False
     fig.update_layout(**layout)
@@ -572,16 +823,25 @@ def engine_timings_figure(timings: dict[str, float]) -> go.Figure:
             marker_color=[color for _, _, color in items],
             text=[f"{val:.3f}s" for _, val, _ in items],
             textposition="outside",
-            textfont={"size": 10, "color": TEXT_SECONDARY},
+            textfont={"size": 11.5, "color": TEXT_SECONDARY},
             hovertemplate="%{y}: %{x:.3f} s<extra></extra>",
         )
     )
-    layout = _base_layout("Execution time (seconds)", height=240)
-    layout["margin"] = {"l": 96, "r": 48, "t": 36, "b": 32}
+    layout = _base_layout("Execution time (seconds)", height=280)
+    layout["margin"] = {"l": 115, "r": 64, "t": 42, "b": 36}
     layout["yaxis"]["autorange"] = "reversed"
     layout["yaxis"]["showgrid"] = False
     fig.update_layout(**layout)
     return fig
+
+
+def _radial_text_position(x: float, y: float) -> str:
+    """Place outer-ring labels radially outward to avoid overlapping edges or markers."""
+    if abs(x) < 0.45:
+        return "top center" if y >= 0 else "bottom center"
+    if x > 0:
+        return "top right" if y > 0.6 else ("bottom right" if y < -0.6 else "middle right")
+    return "top left" if y > 0.6 else ("bottom left" if y < -0.6 else "middle left")
 
 
 def declared_topology_figure(
@@ -590,7 +850,7 @@ def declared_topology_figure(
     firewalls: pd.DataFrame,
     assets: pd.DataFrame,
 ) -> go.Figure:
-    """Clean declared topology visualization with uniform node sizes and restrained palette."""
+    """Readable declared topology diagram with clear edges, larger nodes, and outward labels."""
     zone_lookup = {str(r["zone_id"]): r for r in zones.to_dict("records")}
     fw_lookup = {str(r["firewall_id"]): r for r in firewalls.to_dict("records")}
     asset_counts = assets.groupby("zone_id").size().to_dict() if not assets.empty else {}
@@ -601,48 +861,69 @@ def declared_topology_figure(
     positions: dict[str, tuple[float, float]] = {}
     for idx, node in enumerate(fw_nodes):
         angle = 2 * math.pi * idx / max(len(fw_nodes), 1) - math.pi / 2
-        positions[str(node["node_id"])] = (1.1 * math.cos(angle), 1.1 * math.sin(angle))
+        positions[str(node["node_id"])] = (1.25 * math.cos(angle), 1.25 * math.sin(angle))
     for idx, node in enumerate(zone_nodes):
         angle = 2 * math.pi * idx / max(len(zone_nodes), 1) - math.pi / 2
-        positions[str(node["node_id"])] = (2.35 * math.cos(angle), 2.35 * math.sin(angle))
+        positions[str(node["node_id"])] = (2.65 * math.cos(angle), 2.65 * math.sin(angle))
 
-    edge_x: list[float | None] = []
-    edge_y: list[float | None] = []
+    fw_edge_x: list[float | None] = []
+    fw_edge_y: list[float | None] = []
+    zone_edge_x: list[float | None] = []
+    zone_edge_y: list[float | None] = []
+    fw_id_set = {str(n["node_id"]) for n in fw_nodes}
+
     for link in topology.get("links", []):
         src = str(link["source_id"])
         dst = str(link["target_id"])
         if src in positions and dst in positions:
             x0, y0 = positions[src]
             x1, y1 = positions[dst]
-            edge_x.extend([x0, x1, None])
-            edge_y.extend([y0, y1, None])
+            if src in fw_id_set and dst in fw_id_set:
+                fw_edge_x.extend([x0, x1, None])
+                fw_edge_y.extend([y0, y1, None])
+            else:
+                zone_edge_x.extend([x0, x1, None])
+                zone_edge_y.extend([y0, y1, None])
 
-    node_size = 22
     fig = go.Figure()
-    fig.add_trace(
-        go.Scatter(
-            x=edge_x,
-            y=edge_y,
-            mode="lines",
-            line={"width": 1.25, "color": BORDER_COLOR},
-            hoverinfo="none",
-            showlegend=False,
+    if zone_edge_x:
+        fig.add_trace(
+            go.Scatter(
+                x=zone_edge_x,
+                y=zone_edge_y,
+                mode="lines",
+                line={"width": 1.8, "color": EDGE_COLOR},
+                hoverinfo="none",
+                name="Zone link",
+            )
         )
-    )
+    if fw_edge_x:
+        fig.add_trace(
+            go.Scatter(
+                x=fw_edge_x,
+                y=fw_edge_y,
+                mode="lines",
+                line={"width": 2.4, "color": "#7A869A", "dash": "solid"},
+                hoverinfo="none",
+                name="Inter-firewall link",
+            )
+        )
 
-    fw_x, fw_y, fw_text, fw_hover = [], [], [], []
+    fw_x, fw_y, fw_text, fw_pos, fw_hover = [], [], [], [], []
     for node in fw_nodes:
         nid = str(node["node_id"])
         x, y = positions[nid]
         info = fw_lookup.get(nid, {})
+        loc = info.get("location", "")
         fw_x.append(x)
         fw_y.append(y)
-        fw_text.append(nid)
+        fw_text.append(f"<b>{nid}</b><br>{loc}" if loc else f"<b>{nid}</b>")
+        fw_pos.append("bottom center" if y <= 0 else "top center")
         fw_hover.append(
             f"<b>{nid} · {info.get('name', nid)}</b><br>"
-            f"Location: {info.get('location', 'N/A')}<br>"
+            f"Location: {loc or 'N/A'}<br>"
             f"Platform: {info.get('vendor', '')} {info.get('platform', '')}<br>"
-            "Declared node (unverified reachability)"
+            "Declared inventory node (not reachability)"
         )
     fig.add_trace(
         go.Scatter(
@@ -650,15 +931,15 @@ def declared_topology_figure(
             y=fw_y,
             mode="markers+text",
             text=fw_text,
-            textposition="bottom center",
-            textfont={"size": 10, "color": TEXT_PRIMARY},
+            textposition=fw_pos,
+            textfont={"size": 11.5, "color": TEXT_PRIMARY},
             hovertext=fw_hover,
             hoverinfo="text",
             marker={
-                "size": node_size,
+                "size": 30,
                 "color": ACCENT_COLOR,
                 "symbol": "square",
-                "line": {"width": 1.5, "color": BG_COLOR},
+                "line": {"width": 2, "color": BG_COLOR},
             },
             name="Firewall",
         )
@@ -666,22 +947,24 @@ def declared_topology_figure(
 
     trust_colors = {"high": CONFIRMED_COLOR, "medium": WARNING_COLOR, "low": TEXT_SECONDARY}
     for trust_level in ("high", "medium", "low"):
-        zx, zy, zt, zh = [], [], [], []
+        zx, zy, zt, zp, zh = [], [], [], [], []
         for node in zone_nodes:
             nid = str(node["node_id"])
             info = zone_lookup.get(nid, {})
             if str(info.get("trust_level", "medium")).lower() != trust_level:
                 continue
             x, y = positions[nid]
+            cidr = info.get("cidr", "")
             zx.append(x)
             zy.append(y)
-            zt.append(nid)
+            zt.append(f"<b>{nid}</b><br>{cidr}" if cidr else f"<b>{nid}</b>")
+            zp.append(_radial_text_position(x, y))
             zh.append(
                 f"<b>{nid} ({info.get('name', nid)})</b><br>"
-                f"CIDR: {info.get('cidr', 'N/A')}<br>"
-                f"Trust: {trust_level}<br>"
+                f"CIDR: {cidr or 'N/A'}<br>"
+                f"Trust level: {trust_level}<br>"
                 f"Assets: {int(asset_counts.get(nid, 0))}<br>"
-                "Declared segment · Not verified by Batfish"
+                "Declared segment metadata (not verified reachability)"
             )
         if zx:
             fig.add_trace(
@@ -690,30 +973,38 @@ def declared_topology_figure(
                     y=zy,
                     mode="markers+text",
                     text=zt,
-                    textposition="top center",
-                    textfont={"size": 10, "color": TEXT_SECONDARY},
+                    textposition=zp,
+                    textfont={"size": 11.5, "color": TEXT_PRIMARY},
                     hovertext=zh,
                     hoverinfo="text",
                     marker={
-                        "size": node_size,
+                        "size": 26,
                         "color": trust_colors[trust_level],
                         "symbol": "circle",
-                        "line": {"width": 1.5, "color": BG_COLOR},
+                        "line": {"width": 2, "color": BG_COLOR},
                     },
-                    name=f"{trust_level.title()} trust",
+                    name=f"{trust_level.title()} trust zone",
                 )
             )
 
     layout = _base_layout(
-        "Declared topology (metadata only · not verified reachability)", height=430
+        "Declared network topology (inventory metadata · not verified reachability)",
+        height=600,
+        has_legend=True,
     )
-    layout["margin"] = {"l": 20, "r": 20, "t": 44, "b": 20}
-    layout["xaxis"] = {"showgrid": False, "zeroline": False, "showticklabels": False}
+    layout["margin"] = {"l": 24, "r": 24, "t": 78, "b": 24}
+    layout["xaxis"] = {
+        "showgrid": False,
+        "zeroline": False,
+        "showticklabels": False,
+        "range": [-4.1, 4.1],
+    }
     layout["yaxis"] = {
         "showgrid": False,
         "zeroline": False,
         "showticklabels": False,
         "scaleanchor": "x",
+        "range": [-3.55, 3.55],
     }
     fig.update_layout(**layout)
     return fig
@@ -740,14 +1031,14 @@ def declared_zone_matrix_figure(zone_flows: pd.DataFrame) -> go.Figure:
             showscale=False,
             text=pivot.values,
             texttemplate="%{text}",
-            textfont={"family": FONT_STACK, "size": 10, "color": TEXT_PRIMARY},
+            textfont={"family": FONT_STACK, "size": 11.5, "color": TEXT_PRIMARY},
             hovertemplate="Src: %{y}<br>Dst: %{x}<br>Configured rules: %{z}<extra></extra>",
         )
     )
     layout = _base_layout(
-        "Configured rule counts by declared zone (not verified reachability)", height=380
+        "Configured rule counts by declared zone (not verified reachability)", height=420
     )
-    layout["margin"] = {"l": 92, "r": 16, "t": 40, "b": 72}
+    layout["margin"] = {"l": 118, "r": 20, "t": 44, "b": 84}
     layout["xaxis"]["showgrid"] = False
     layout["yaxis"]["showgrid"] = False
     fig.update_layout(**layout)
@@ -755,7 +1046,7 @@ def declared_zone_matrix_figure(zone_flows: pd.DataFrame) -> go.Figure:
 
 
 def opi_dfg_figure(opi_metrics: dict[str, Any]) -> go.Figure:
-    """Minimalist Plotly directly-follows graph from genuine OPI discovery metrics."""
+    """Readable directly-follows process graph from genuine OPI discovery metrics."""
     dfg = opi_metrics.get("directly_follows", [])
     bn_lookup = {
         (b["source_activity"], b["target_activity"]): b
@@ -763,13 +1054,13 @@ def opi_dfg_figure(opi_metrics: dict[str, Any]) -> go.Figure:
     }
 
     default_coords: dict[str, tuple[float, float]] = {
-        "request_submitted": (0.0, 0.5),
-        "approved": (1.6, 0.9),
-        "rework_requested": (1.6, 1.85),
-        "resubmitted": (0.4, 1.85),
-        "change_implemented": (3.2, 0.9),
-        "change_implemented_without_approval": (1.8, -0.35),
-        "review_completed": (4.6, 0.45),
+        "request_submitted": (0.0, 0.45),
+        "approved": (1.85, 0.95),
+        "rework_requested": (2.35, 2.15),
+        "resubmitted": (0.65, 2.15),
+        "change_implemented": (3.75, 0.95),
+        "change_implemented_without_approval": (2.35, -0.75),
+        "review_completed": (5.55, 0.35),
     }
     activities = sorted({edge["source"] for edge in dfg} | {edge["target"] for edge in dfg})
     coords: dict[str, tuple[float, float]] = {}
@@ -778,12 +1069,29 @@ def opi_dfg_figure(opi_metrics: dict[str, Any]) -> go.Figure:
         if act in default_coords:
             coords[act] = default_coords[act]
         else:
-            coords[act] = (extra_idx * 1.2, -1.2)
+            coords[act] = (extra_idx * 1.4, -1.6)
             extra_idx += 1
 
     fig = go.Figure()
     annotations: list[dict[str, Any]] = []
     max_freq = max((int(edge["frequency"]) for edge in dfg), default=1) or 1
+
+    # Legend entries for edge semantics
+    for legend_label, legend_color in (
+        ("Standard transition", ACCENT_COLOR),
+        ("Review bottleneck (>5 d mean)", WARNING_COLOR),
+        ("Approval bypass path", CONFIRMED_COLOR),
+    ):
+        fig.add_trace(
+            go.Scatter(
+                x=[None],
+                y=[None],
+                mode="lines",
+                line={"width": 3, "color": legend_color},
+                name=legend_label,
+                hoverinfo="none",
+            )
+        )
 
     for edge in dfg:
         src, dst, freq = edge["source"], edge["target"], int(edge["frequency"])
@@ -797,13 +1105,23 @@ def opi_dfg_figure(opi_metrics: dict[str, Any]) -> go.Figure:
             if is_bypass
             else (WARNING_COLOR if mean_days > 5 else ACCENT_COLOR)
         )
-        width = 1.2 + 3.2 * (freq / max_freq)
+        width = 1.6 + 3.0 * (freq / max_freq)
 
         mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+        label_dx, label_dy = 0.0, 0.19
         if src == "resubmitted" and dst == "approved":
-            my -= 0.14
+            mx -= 0.18
+            my -= 0.18
+            label_dx, label_dy = -0.35, -0.05
         elif src == "approved" and dst == "rework_requested":
-            mx += 0.14
+            mx += 0.2
+            label_dx, label_dy = 0.35, 0.05
+        elif src == "rework_requested" and dst == "resubmitted":
+            label_dy = 0.22
+        elif is_bypass and dst == "review_completed":
+            label_dy = -0.24
+        elif is_bypass:
+            label_dy = -0.22
 
         fig.add_trace(
             go.Scatter(
@@ -812,9 +1130,9 @@ def opi_dfg_figure(opi_metrics: dict[str, Any]) -> go.Figure:
                 mode="lines",
                 line={"width": width, "color": edge_color},
                 hovertext=(
-                    f"<b>{src} &rarr; {dst}</b><br>"
-                    f"Frequency: {freq:,}<br>"
-                    f"Mean: {mean_days:.2f} d"
+                    f"<b>{format_activity_name(src)} → {format_activity_name(dst)}</b><br>"
+                    f"Frequency: {freq:,} cases<br>"
+                    f"Mean duration: {mean_days:.2f} d"
                 ),
                 hoverinfo="text",
                 showlegend=False,
@@ -832,45 +1150,50 @@ def opi_dfg_figure(opi_metrics: dict[str, Any]) -> go.Figure:
                 "ayref": "y",
                 "showarrow": True,
                 "arrowhead": 2,
-                "arrowsize": 1.1,
-                "arrowwidth": 1.4,
+                "arrowsize": 1.15,
+                "arrowwidth": 1.6,
                 "arrowcolor": edge_color,
             }
         )
         annotations.append(
             {
-                "x": mx,
-                "y": my + 0.12,
+                "x": mx + label_dx,
+                "y": my + label_dy,
                 "text": f"{freq} · {mean_days:.1f}d",
                 "showarrow": False,
-                "font": {"size": 9.5, "color": TEXT_SECONDARY, "family": FONT_STACK},
-                "bgcolor": SURFACE_COLOR,
+                "font": {"size": 10.5, "color": TEXT_PRIMARY, "family": FONT_STACK},
+                "bgcolor": BG_COLOR,
+                "bordercolor": BORDER_COLOR,
+                "borderwidth": 1,
+                "borderpad": 3,
             }
         )
 
     starts = set(opi_metrics.get("start_activities", {}))
     ends = set(opi_metrics.get("end_activities", {}))
-    node_x, node_y, node_labels, node_colors, node_hover = [], [], [], [], []
+    node_x, node_y, node_labels, node_pos, node_colors, node_hover = [], [], [], [], [], []
     for act in activities:
         x, y = coords[act]
         node_x.append(x)
         node_y.append(y)
-        node_labels.append(act.replace("_", "<br>"))
+        readable = format_activity_name(act)
+        node_labels.append(f"<b>{readable.replace(' ', '<br>')}</b>")
+        node_pos.append("top center" if y > 1.5 else "bottom center")
         if "without_approval" in act:
             color = CONFIRMED_COLOR
         elif act in starts or act in ends:
             color = ACCENT_COLOR
         else:
-            color = MUTED_COLOR
+            color = "#6E7684"
         node_colors.append(color)
         role = (
             "Start activity"
             if act in starts
             else "End activity"
             if act in ends
-            else "Intermediate"
+            else "Intermediate activity"
         )
-        node_hover.append(f"<b>{act}</b><br>{role}")
+        node_hover.append(f"<b>{readable}</b><br>Raw event: {act}<br>{role}")
 
     fig.add_trace(
         go.Scatter(
@@ -878,33 +1201,37 @@ def opi_dfg_figure(opi_metrics: dict[str, Any]) -> go.Figure:
             y=node_y,
             mode="markers+text",
             text=node_labels,
-            textposition="bottom center",
-            textfont={"size": 10, "color": TEXT_PRIMARY},
+            textposition=node_pos,
+            textfont={"size": 11.5, "color": TEXT_PRIMARY},
             hovertext=node_hover,
             hoverinfo="text",
             marker={
-                "size": 22,
+                "size": 28,
                 "color": node_colors,
-                "line": {"width": 1.5, "color": BG_COLOR},
+                "line": {"width": 2, "color": BG_COLOR},
             },
             showlegend=False,
         )
     )
 
-    layout = _base_layout("OPI directly-follows graph", height=390)
-    layout["margin"] = {"l": 16, "r": 16, "t": 40, "b": 16}
+    layout = _base_layout(
+        "OPI directly-follows process graph (transition count · mean days)",
+        height=490,
+        has_legend=True,
+    )
+    layout["margin"] = {"l": 24, "r": 24, "t": 76, "b": 24}
     layout["annotations"] = annotations
     layout["xaxis"] = {
         "showgrid": False,
         "zeroline": False,
         "showticklabels": False,
-        "range": [-0.6, 5.2],
+        "range": [-0.85, 6.4],
     }
     layout["yaxis"] = {
         "showgrid": False,
         "zeroline": False,
         "showticklabels": False,
-        "range": [-0.95, 2.3],
+        "range": [-1.55, 2.85],
     }
     fig.update_layout(**layout)
     return fig
@@ -912,13 +1239,18 @@ def opi_dfg_figure(opi_metrics: dict[str, Any]) -> go.Figure:
 
 def opi_variants_figure(opi_metrics: dict[str, Any]) -> go.Figure:
     variants = opi_metrics.get("variants", [])
-    labels = [f"V{i + 1}" for i in range(len(variants))]
+    labels: list[str] = []
+    hovers: list[str] = []
+    for idx, var in enumerate(variants, start=1):
+        title, path_str = describe_process_variant(var["activities"])
+        labels.append(f"V{idx} · {title}")
+        hovers.append(f"<b>{title}</b><br>{path_str}")
     counts = [int(v["case_count"]) for v in variants]
-    texts = [f"{v['case_count']} ({v['percentage']:.1f}%)" for v in variants]
+    texts = [f"{v['case_count']:,} ({v['percentage']:.1f}%)" for v in variants]
     colors = [
         CONFIRMED_COLOR
         if "change_implemented_without_approval" in v["activities"]
-        else ACCENT_COLOR
+        else (WARNING_COLOR if "rework_requested" in v["activities"] else ACCENT_COLOR)
         for v in variants
     ]
     fig = go.Figure(
@@ -929,13 +1261,15 @@ def opi_variants_figure(opi_metrics: dict[str, Any]) -> go.Figure:
             marker_color=colors,
             text=texts,
             textposition="outside",
-            textfont={"size": 10, "color": TEXT_SECONDARY},
-            hovertext=[" -> ".join(v["activities"]) for v in variants],
+            textfont={"size": 11.5, "color": TEXT_PRIMARY},
+            hovertext=hovers,
             hovertemplate="%{hovertext}<br>Cases: %{x:,}<extra></extra>",
         )
     )
-    layout = _base_layout("Process variants (OPI)", height=220)
-    layout["margin"] = {"l": 36, "r": 76, "t": 36, "b": 32}
+    max_x = max(counts, default=1)
+    layout = _base_layout("Observed change-process variants (OPI)", height=245)
+    layout["margin"] = {"l": 275, "r": 96, "t": 42, "b": 34}
+    layout["xaxis"]["range"] = [0, max_x * 1.28]
     layout["yaxis"]["autorange"] = "reversed"
     layout["yaxis"]["showgrid"] = False
     fig.update_layout(**layout)
@@ -944,17 +1278,37 @@ def opi_variants_figure(opi_metrics: dict[str, Any]) -> go.Figure:
 
 def opi_bottlenecks_figure(opi_metrics: dict[str, Any]) -> go.Figure:
     bottlenecks = opi_metrics.get("bottlenecks", [])
-    labels = [f"{b['source_activity']} -> {b['target_activity']}" for b in bottlenecks]
+    labels = [
+        f"{format_activity_name(b['source_activity'])} → "
+        f"{format_activity_name(b['target_activity'])}"
+        for b in bottlenecks
+    ]
     mean_d = [round(float(b["mean_seconds"]) / 86400.0, 2) for b in bottlenecks]
     p90_d = [round(float(b["p90_seconds"]) / 86400.0, 2) for b in bottlenecks]
     fig = go.Figure()
-    fig.add_bar(name="Mean (d)", x=labels, y=mean_d, marker_color=ACCENT_COLOR)
-    fig.add_bar(name="P90 (d)", x=labels, y=p90_d, marker_color=WARNING_COLOR)
-    layout = _base_layout("Transition durations (days)", height=300)
+    fig.add_bar(
+        name="Mean (days)",
+        y=labels,
+        x=mean_d,
+        orientation="h",
+        marker_color=ACCENT_COLOR,
+        hovertemplate="%{y}<br>Mean: %{x:.2f} d<extra></extra>",
+    )
+    fig.add_bar(
+        name="P90 (days)",
+        y=labels,
+        x=p90_d,
+        orientation="h",
+        marker_color=WARNING_COLOR,
+        hovertemplate="%{y}<br>P90: %{x:.2f} d<extra></extra>",
+    )
+    layout = _base_layout(
+        "Transition durations — Mean vs P90 (days)", height=380, has_legend=True
+    )
     layout["barmode"] = "group"
-    layout["xaxis"]["showgrid"] = False
-    layout["xaxis"]["tickangle"] = -20
-    layout["margin"] = {"l": 44, "r": 16, "t": 38, "b": 84}
+    layout["yaxis"]["autorange"] = "reversed"
+    layout["yaxis"]["showgrid"] = False
+    layout["margin"] = {"l": 340, "r": 24, "t": 74, "b": 38}
     fig.update_layout(**layout)
     return fig
 
@@ -969,7 +1323,9 @@ def change_throughput_histogram(lifecycle_df: pd.DataFrame) -> go.Figure:
             name="Cases",
             hovertemplate="Duration: %{x:.1f} d<br>Cases: %{y:,}<extra></extra>",
         )
-    layout = _base_layout("Case throughput distribution (days)", height=260)
+    layout = _base_layout("Case throughput distribution (days)", height=280)
+    layout["xaxis"]["title"] = "Days"
+    layout["yaxis"]["title"] = "Cases"
     layout["xaxis"]["showgrid"] = False
     fig.update_layout(**layout)
     return fig

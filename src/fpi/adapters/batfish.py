@@ -20,6 +20,7 @@ from pybatfish.client.session import Session
 from pybatfish.datamodel import HeaderConstraints, PathConstraints
 from pybatfish.exception import BatfishException
 
+from fpi.adapters.cisco_ios import render_acl
 from fpi.ingestion.dataset import DatasetBundle
 
 BATFISH_UNAVAILABLE_MESSAGE = "Not assessed — Batfish backend unavailable."
@@ -168,6 +169,251 @@ def inspect_snapshot_manifest(snapshot_directory: Path | str) -> dict[str, Any]:
 def _extract_sequence(line_text: str) -> int | None:
     match = _SEQ_PREFIX_RE.match(str(line_text))
     return int(match.group(1)) if match else None
+
+
+def _snapshot_acl_lines(directory: Path | str) -> dict[tuple[str, str, int], str]:
+    """Index actual config text by hostname, ACL and IOS sequence (not line index)."""
+    directory = Path(directory)
+    config_directory = directory / "configs"
+    if not config_directory.is_dir():
+        config_directory = directory
+    result: dict[tuple[str, str, int], str] = {}
+    for path in sorted(config_directory.glob("*.cfg")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        hostname = next(
+            (line.strip().split(maxsplit=1)[1] for line in lines
+             if line.strip().startswith("hostname ")),
+            path.stem,
+        ).lower()
+        acl: str | None = None
+        for line in lines:
+            stripped = line.strip()
+            if stripped.startswith("ip access-list extended "):
+                acl = stripped.removeprefix("ip access-list extended ")
+                continue
+            if stripped == "!" or (line and not line[0].isspace()):
+                acl = None
+            sequence = _extract_sequence(line) if acl else None
+            if sequence is not None:
+                key = (hostname, str(acl), sequence)
+                if key in result:
+                    raise ValueError(f"Ambiguous snapshot ACL sequence: {key}")
+                result[key] = " ".join(stripped.split())
+    return result
+
+
+def _enabled_rule_index(
+    rules: pd.DataFrame,
+) -> dict[tuple[str, str, int], dict[str, Any]]:
+    result: dict[tuple[str, str, int], dict[str, Any]] = {}
+    for row in rules.to_dict("records"):
+        if str(row.get("enabled", "")).lower() not in {"true", "1"}:
+            continue
+        key = (
+            str(row["firewall_id"]).lower(),
+            str(row["acl_id"]),
+            int(row["sequence_number"]),
+        )
+        if key in result:
+            raise ValueError(f"Ambiguous operational rule sequence: {key}")
+        result[key] = row
+    return result
+
+
+def _resolve_matched_rule(
+    node: str,
+    acl: str,
+    line: str,
+    rule_index: dict[tuple[str, str, int], dict[str, Any]],
+    snapshot_lines: dict[tuple[str, str, int], str],
+    snapshot: str,
+) -> dict[str, Any]:
+    """Fail closed unless saved/live line, config and inventory agree in the same scope."""
+    sequence = _extract_sequence(line)
+    result: dict[str, Any] = {
+        "matched_rule_id": None,
+        "matched_sequence_number": sequence,
+        "mapping_scope": {"snapshot": snapshot, "node": node.lower(), "filter": acl},
+        "mapping_status": "unmapped_non_sequence_line",
+    }
+    if sequence is None:
+        return result
+    key = (node.lower(), acl, sequence)
+    config_line = snapshot_lines.get(key)
+    if config_line is None:
+        result["mapping_status"] = "snapshot_line_missing"
+        return result
+    if " ".join(line.split()) != config_line:
+        result["mapping_status"] = "saved_line_does_not_match_snapshot"
+        return result
+    rule = rule_index.get(key)
+    if rule is None:
+        result["mapping_status"] = (
+            "explicit_default_deny"
+            if config_line == f"{EXPLICIT_DEFAULT_DENY_SEQ} deny ip any any"
+            else "operational_rule_missing"
+        )
+        return result
+    # Expiry affects eligibility for review, not the text of an exported static ACL line.
+    renderable = {**rule, "enabled": True, "temporary": False}
+    for name in ("destination_port_start", "destination_port_end"):
+        if pd.isna(renderable.get(name)):
+            renderable[name] = None
+    try:
+        expected = render_acl(acl, [renderable]).splitlines()[1].strip()
+    except (ValueError, KeyError, TypeError):
+        result["mapping_status"] = "operational_rule_not_renderable"
+        return result
+    if " ".join(expected.split()) != config_line:
+        result["mapping_status"] = "operational_rule_does_not_match_snapshot"
+        return result
+    result.update(
+        matched_rule_id=str(rule["rule_id"]),
+        mapping_status="matched",
+        mapping_source="snapshot_config_and_operational_rule_inventory",
+    )
+    return result
+
+
+def _cross_firewall_side(
+    policy_rule: dict[str, Any],
+    answer: dict[str, Any],
+    rule_index: dict[tuple[str, str, int], dict[str, Any]],
+    snapshot_lines: dict[tuple[str, str, int], str],
+    snapshot: str,
+) -> dict[str, Any]:
+    node = str(policy_rule["firewall_id"]).lower()
+    acl = str(policy_rule["acl_id"])
+    line = str(answer.get("Line_Content", ""))
+    return {
+        "policy_rule_id": str(policy_rule["rule_id"]),
+        "node": node,
+        "filter": acl,
+        "action": str(answer.get("Action", "")).upper(),
+        "matched_line": line,
+        "flow": str(answer.get("Flow", "")),
+        **_resolve_matched_rule(node, acl, line, rule_index, snapshot_lines, snapshot),
+    }
+
+
+def _clarify_policy_context(finding: dict[str, Any]) -> None:
+    """Keep witness observations distinct from the Python policy assumptions."""
+    for evidence in finding.get("evidence", []):
+        if evidence.get("kind") == "batfish_overly_permissive_witness":
+            evidence["policy_basis"] = "broad_scope_heuristic_with_approved_exception_lookup"
+            evidence["business_requirement_complement_checked"] = False
+            evidence["heuristic"] = (
+                "source or destination /0; or protocol ip with both prefix lengths <=16; "
+                "enabled permit without a linked approved exception"
+            )
+            finding["summary"] = (
+                f"Batfish found a packet reaching broad permit rule "
+                f"{', '.join(finding.get('subject_ids', []))}. Python flagged its configured "
+                "scope and found no linked approved exception. This is a review candidate; "
+                "excess access against a complete business allowlist has not been proved."
+            )
+        elif evidence.get("kind") == "batfish_modeled_reachability":
+            evidence["policy_basis"] = "implemented_zone_trust_baseline"
+            evidence["policy_sources"] = [
+                "network_zones.csv: trust_level",
+                "firewall_rules.csv: security_policy_id of the permitting rule",
+                "security_policies.json: approved policy IDs and types",
+            ]
+            evidence["authorization_check"] = (
+                "Any linked approved_exception or security_requirement suppresses a finding; "
+                "the policy record does not define a complete packet-level allowlist."
+            )
+            evidence["modeled_dispositions"] = sorted(set(re.findall(
+                r"\b(EXITS_NETWORK|DELIVERED_TO_SUBNET|ACCEPTED)\b",
+                str(evidence.get("trace_summary", "")),
+            )))
+            evidence["host_or_service_delivery_verified"] = False
+            finding["summary"] = (
+                f"Batfish found a successful modeled forwarding path from low-trust zone "
+                f"{evidence.get('source_zone')} toward high-trust zone "
+                f"{evidence.get('destination_zone')}. The permitting rule has no linked "
+                "approved policy, violating the implemented trust baseline. This does not "
+                "verify delivery to a destination host or application service."
+            )
+
+
+def refresh_saved_batfish_evidence(
+    report: dict[str, Any],
+    rules: pd.DataFrame,
+    snapshot_directory: Path | str,
+) -> dict[str, Any]:
+    """Clarify archived evidence in place using saved answers; never call a backend.
+
+    Policy-linked subjects remain stable. Matched rule IDs are derived only when the
+    saved line agrees with both the supplied snapshot and operational inventory.
+    The returned audit describes a reporting correction, not a fresh assessment.
+    """
+    rule_index = _enabled_rule_index(rules)
+    snapshot_lines = _snapshot_acl_lines(snapshot_directory)
+    snapshot = str(report.get("batfish", report).get("snapshot", "unrecorded"))
+    revised: dict[str, dict[str, Any]] = {}
+    visited: set[int] = set()
+
+    def visit(value: Any) -> None:
+        if not isinstance(value, (dict, list)) or id(value) in visited:
+            return
+        visited.add(id(value))
+        if isinstance(value, list):
+            for item in value:
+                visit(item)
+            return
+        if value.get("category_id") in {"P07", "P09"}:
+            _clarify_policy_context(value)
+        if value.get("category_id") == "P10" and isinstance(value.get("evidence"), list):
+            matched_ids: set[str] = set()
+            mappings: list[dict[str, Any]] = []
+            for evidence in value["evidence"]:
+                if evidence.get("kind") != "batfish_cross_firewall_test_filters":
+                    continue
+                for name in ("firewall_a", "firewall_b"):
+                    side = evidence.get(name, {})
+                    policy_id = side.get("policy_rule_id", side.get("rule_id"))
+                    if policy_id is not None:
+                        side["policy_rule_id"] = str(policy_id)
+                    side.pop("rule_id", None)
+                    mapping = _resolve_matched_rule(
+                        str(side.get("node", "")), str(side.get("filter", "")),
+                        str(side.get("matched_line", "")), rule_index, snapshot_lines, snapshot,
+                    )
+                    side.update(mapping)
+                    if mapping["matched_rule_id"]:
+                        matched_ids.add(mapping["matched_rule_id"])
+                    mappings.append({"policy_rule_id": policy_id, **mapping})
+                evidence["comparison_scope"] = "one_shared_test_packet_per_policy_rule_pair"
+                evidence["policy_linkage_assumption"] = (
+                    "Rules linked to the same approved security requirement are expected "
+                    "to agree on their overlapping packet scope."
+                )
+            value["effective_rule_ids"] = sorted(matched_ids)
+            value["subject_role"] = "policy_linked_rules"
+            value["summary"] = value.get("summary", "").replace(
+                "the same test flow.",
+                "one shared test packet. Policy-linked rules and effective matching rules "
+                "are identified separately in the evidence.",
+            )
+            revised[str(value.get("finding_id", "P10"))] = {
+                "finding_id": value.get("finding_id"), "mappings": mappings,
+            }
+        if isinstance(value.get("cross_firewall_checks"), list):
+            for check in value["cross_firewall_checks"]:
+                check["rule_id_role"] = "policy_linked_rules"
+                check["comparison_scope"] = "one_shared_test_packet_per_policy_rule_pair"
+                check["agreement_proves_complete_equivalence"] = False
+        for item in list(value.values()):
+            visit(item)
+
+    visit(report)
+    return {
+        "method": "offline_saved_evidence_mapping",
+        "new_batfish_queries": 0,
+        "snapshot_directory": _portable_path(Path(snapshot_directory)),
+        "corrected_p10_findings": list(revised.values()),
+    }
 
 
 def _parse_source_node_filter(source_entry: str) -> tuple[str, str]:
@@ -448,6 +694,7 @@ def evaluate_batfish(
 
     # Operational lookups (never ground truth)
     rules_records = bundle.rules.to_dict("records")
+    snapshot_lines = _snapshot_acl_lines(snapshot_directory)
     rule_by_key: dict[tuple[str, str, int], dict[str, Any]] = {}
     rules_by_fw_acl: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for row in rules_records:
@@ -1110,16 +1357,25 @@ def evaluate_batfish(
                 act_b = str(tf_b[0].get("Action", "")).upper()
                 pair = tuple(sorted([str(r_a["rule_id"]), str(r_b["rule_id"])]))
                 consistent = act_a == act_b
+                side_a = _cross_firewall_side(
+                    r_a, tf_a[0], rule_by_key, snapshot_lines, str(base_snapshot)
+                )
+                side_b = _cross_firewall_side(
+                    r_b, tf_b[0], rule_by_key, snapshot_lines, str(base_snapshot)
+                )
                 cross_firewall_checks.append(
                     {
                         "policy_id": pol_id,
                         "rule_ids": list(pair),
+                        "rule_id_role": "policy_linked_rules",
                         "firewalls": [str(r_a["firewall_id"]), str(r_b["firewall_id"])],
                         "effective_actions": {
                             str(r_a["firewall_id"]): act_a,
                             str(r_b["firewall_id"]): act_b,
                         },
                         "consistent": consistent,
+                        "comparison_scope": "one_shared_test_packet_per_policy_rule_pair",
+                        "agreement_proves_complete_equivalence": False,
                     }
                 )
                 if not consistent and pair not in p10_emitted:
@@ -1132,34 +1388,34 @@ def evaluate_batfish(
                             "severity": "high",
                             "confidence": 1.0,
                             "subject_ids": list(pair),
+                            "subject_role": "policy_linked_rules",
+                            "effective_rule_ids": sorted({
+                                side["matched_rule_id"] for side in (side_a, side_b)
+                                if side["matched_rule_id"] is not None
+                            }),
                             "summary": (
                                 f"Batfish testFilters confirmed cross-firewall policy "
                                 f"inconsistency for {pol_id}: {r_a['firewall_id']}:{acl_a} "
                                 f"effectively {act_a}s while {r_b['firewall_id']}:{acl_b} "
-                                f"effectively {act_b}s the same test flow."
+                                f"effectively {act_b}s one shared test packet. Policy-linked "
+                                "rules and effective matching rules are identified separately "
+                                "in the evidence."
                             ),
                             "evidence": [
                                 {
                                     "kind": "batfish_cross_firewall_test_filters",
                                     "question": "testFilters",
                                     "policy_id": pol_id,
-                                    "firewall_a": {
-                                        "rule_id": str(r_a["rule_id"]),
-                                        "node": node_a,
-                                        "filter": acl_a,
-                                        "action": act_a,
-                                        "matched_line": str(tf_a[0].get("Line_Content", "")),
-                                        "flow": str(tf_a[0].get("Flow", "")),
-                                    },
-                                    "firewall_b": {
-                                        "rule_id": str(r_b["rule_id"]),
-                                        "node": node_b,
-                                        "filter": acl_b,
-                                        "action": act_b,
-                                        "matched_line": str(tf_b[0].get("Line_Content", "")),
-                                        "flow": str(tf_b[0].get("Flow", "")),
-                                    },
+                                    "firewall_a": side_a,
+                                    "firewall_b": side_b,
                                     "supplementary_engine": "fpi-policy-linkage",
+                                    "comparison_scope": (
+                                        "one_shared_test_packet_per_policy_rule_pair"
+                                    ),
+                                    "policy_linkage_assumption": (
+                                        "Rules linked to the same approved security requirement "
+                                        "are expected to agree on their overlapping packet scope."
+                                    ),
                                 }
                             ],
                             "source_engine": "pybatfish+policy-context",
@@ -1175,6 +1431,8 @@ def evaluate_batfish(
     if used_test_filters:
         questions_executed.append("testFilters")
 
+    for finding in findings:
+        _clarify_policy_context(finding)
     findings.sort(key=lambda item: item["finding_id"])
     elapsed = round(time.perf_counter() - started, 6)
 

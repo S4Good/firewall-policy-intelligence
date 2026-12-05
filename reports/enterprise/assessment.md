@@ -1,42 +1,47 @@
 # Firewall Policy Intelligence — Detailed Technical Assessment
 
-> **Synthetic Enterprise Notice:** This report assesses the synthetic dataset for **Nexora GmbH**, a **fictional enterprise** maintained in the independent `synthetic-firewall-enterprise` repository. All firewalls, network configurations, telemetry, and change-management logs are synthetic. This is a read-only assessment; no firewall configurations were modified and no production systems were accessed. **No accuracy claim is made for unlabeled enterprise records.**
+> **Synthetic Enterprise Notice:** This report assesses the synthetic dataset for **Nexora GmbH**, a **fictional enterprise** maintained in the independent `synthetic-firewall-enterprise` repository. All firewalls, network configurations, telemetry, and change-management logs are synthetic. This is a read-only assessment; no firewall configurations were modified and no production systems were accessed. **Priorities describe simulated scenarios, not findings about a real organization.** **No accuracy claim is made for unlabeled enterprise records.**
 
 ## 1. Executive Summary
 
 - **Dataset ID:** `enterprise` (synthetic: `True`)
-- **Assessment Date:** `2026-12-04`
+- **Dataset Assessment Date:** `2026-12-04`
+- **Execution Provenance:** `fresh_engine_execution` — Fresh local engine execution
+- **Engine Execution Timestamp (UTC):** `2026-12-05T18:25:48Z`
+- **Report Generated Timestamp (UTC):** `2026-12-05T18:25:48Z`
 - **Category Coverage:** **12 / 12** problem categories genuinely evaluated.
 - **Scope Assessed:** **5 firewalls**, **800 firewall rules** (800 enabled, 0 disabled, 2 temporary), **8 network zones**, **25 applications**, **150 assets**, **292,000 daily usage records**, and **500 change requests** (2,037 events).
-- **Total Finding Records:** **1,060** across **799 unique rules** (799 unique rules with confirmed or candidate findings).
-  - Confirmed findings: **986** (799 unique rules)
-  - Candidate findings (require human verification): **43** (40 unique rules)
-  - Unknown cases (incomplete telemetry): **29** (29 unique rules)
-  - Intentional exceptions (explicitly approved): **2**
+- **Rule/policy assessment (P01–P11):** 85 records: **11 confirmed**, **43 candidate**, 29 unknown and 2 exceptions.
+- **Governance assessment (P12):** **975 records**, including 975 confirmed process/review observations.
+- **Combined assessment records:** 1,060, referencing 799 unique subject rules. Governance records dominate this count; it is not the number of packet-filtering defects. A rule can be referenced in several categories. Unknowns and approved exceptions are separate from defects.
+- **Unique-rule register:** [rule_summary.csv](rule_summary.csv) lists each referenced rule once with its categories, record counts and evidence roles.
 - **Usage Telemetry Completeness (DuckDB):** **99.68%** complete (291,075 / 292,000); **771 / 800** rules (96.38%) have full 365-day coverage.
-- **Batfish Packet-Space & Reachability Status:** Verified (`Batfish 2026.08.27.3685`): 5 device configs parsed (`PASSED`), 0 init issues, 0 parse warnings, 10 Layer 3 edges, 141 routes.
-- **Total Pipeline Execution Time:** 15.343 s.
+- **Batfish Packet-Space & Reachability Status:** Batfish execution: completed (`Batfish 2026.08.27.3685`): 5 device configs parsed (`PASSED`), 0 init issues, 0 parse warnings, 10 Layer 3 edges, 141 routes.
+- **Total Pipeline Execution Time:** 14.853 s.
 
 ## 2. Scope, Architecture, and Engine Attribution
 
 1. **Python + DuckDB:** Operational ingestion, strict IPv4 schema validation, normalization, and SQL usage-telemetry completeness/zero-hit analytics.
-2. **Batfish / Pybatfish (`127.0.0.1:9996`):** Cisco IOS device parsing, OSPF routing and Layer 3 topology modeling, `filterLineReachability` (P03), differential `compareFilters` (P02), `findMatchingFilterLines` + `searchFilters` (P04, P05, P07), end-to-end `reachability` + `testFilters` (P09), and cross-firewall `testFilters` (P10).
+2. **Batfish / Pybatfish (`127.0.0.1:9996`):** Cisco IOS device parsing, OSPF routing and Layer 3 topology modeling, `filterLineReachability` (P03), differential `compareFilters` (P02), `findMatchingFilterLines` + `searchFilters` (P04, P05, P07), modeled boundary `reachability` + `testFilters` (P09), and cross-firewall `testFilters` (P10).
 3. **Go + Google Mangle (`codeberg.org/TauCeti/mangle-go` v0.7.0):** Declarative policy reasoning with extensional provenance proofs for P01, P06, P08, P11, and approved exceptions.
 4. **Open Process Intelligence (`open-process-intelligence` v0.1.0):** Directly-follows process discovery, variants, case throughput, and potential bottleneck transitions.
 5. **FPI Custom Governance Checks (`fpi-custom-governance-check`):** Separate deterministic checks for P12 (unapproved implementations, review SLA > 30 d, review interval > 180 d, missing owner/justification).
-6. **Ground-Truth Isolation:** Detection engines never read `*_expected_findings.json`; ground truth is loaded solely by `fpi.benchmarking.compare` when `--benchmark` is passed.
+6. **Supplementary policy logic:** Python selects broad-access candidates for P07, applies a low-to-high-trust baseline for P09, and links shared policy subjects for P10. These components collaborate; they are not independent validators. See [policy-context-checks.md](../../docs/policy-context-checks.md). The P09 trace exits the modeled network toward Database; it does not establish host/service delivery.
+7. **Ground-Truth Isolation:** Detection engines never read `*_expected_findings.json`; ground truth is loaded solely by `fpi.benchmarking.compare` when `--benchmark` is passed.
 
 ## 3. Engine Availability, Execution Time, and Coverage Matrix
 
 ### Engine Availability and Runtime
 
-| Engine | Version | Status | Analysis Status | Runtime | Scope |
+| Engine | Version | Execution status | Analysis Status | Runtime | Scope |
 |---|---|---|---|---:|---|
-| Batfish / Pybatfish (`pybatfish`) | `2026.08.27.3685` | Batfish snapshot parsed and verified. | `parsed` | 11.059 s | Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10). |
-| Google Mangle via codeberg.org/TauCeti/mangle-go (`mangle-go`) | `0.7.0` | available | `completed` | 2.093 s | Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs. |
-| DuckDB Telemetry Analytics (`duckdb`) | `2.0.1` | available | `completed` | 0.101 s | SQL aggregation of rule usage telemetry completeness and zero-hit windows. |
-| Open Process Intelligence (`opi`) | `0.1.0` | available | `completed` | 0.067 s | Change-request process discovery, variants, throughput, and bottlenecks. |
-| FPI Custom Governance Checks (`fpi-custom-governance-check`) | `1.0` | available | `completed` | 0.926 s | Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata. |
+| Batfish / Pybatfish (`pybatfish`) | `2026.08.27.3685` | Batfish snapshot parsed and verified. | `parsed` | 11.126 s | Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10). |
+| Google Mangle via codeberg.org/TauCeti/mangle-go (`mangle-go`) | `0.7.0` | available | `completed` | 1.644 s | Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs. |
+| DuckDB Telemetry Analytics (`duckdb`) | `2.0.1` | available | `completed` | 0.102 s | SQL aggregation of rule usage telemetry completeness and zero-hit windows. |
+| Open Process Intelligence (`opi`) | `0.1.0` | available | `completed` | 0.059 s | Change-request process discovery, variants, throughput, and bottlenecks. |
+| FPI Custom Governance Checks (`fpi-custom-governance-check`) | `1.0` | available | `completed` | 0.747 s | Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata. |
+
+Listed components total 13.679 s; pipeline wall-clock is 14.853 s. The remaining 1.174 s covers work outside component timers, including ingestion, normalization, aggregation and orchestration. Timings were recorded during this assessment execution; report rendering is outside the assessment timer.
 
 ### Assessment Coverage Matrix (P01–P12)
 
@@ -48,9 +53,9 @@
 | `P04` | Partially shadowed rules | `executed` | pybatfish | 2 | 0 | 2 | 0 | 0 | Batfish findMatchingFilterLines and searchFilters proved intercepted and remaining reachable packet spaces. |
 | `P05` | Conflicting rules | `executed` | pybatfish | 2 | 2 | 0 | 0 | 0 | Batfish findMatchingFilterLines and searchFilters proved opposing-action conflicts with concrete witness flows. |
 | `P06` | Unused rules | `executed` | mangle-go; duckdb | 33 | 0 | 4 | 29 | 0 | DuckDB SQL telemetry rollup and Mangle logic: complete-window zero-hit as candidate, incomplete telemetry as unknown. |
-| `P07` | Overly permissive rules | `executed` | pybatfish+policy-context; mangle-go | 2 | 0 | 1 | 0 | 1 | Batfish searchFilters and default-deny shadowing detected broad permitted traffic; Mangle surfaced approved exceptions separately. |
+| `P07` | Overly permissive rules | `executed` | pybatfish+policy-context; mangle-go | 2 | 0 | 1 | 0 | 1 | Python selected broad rules; Batfish supplied a matching permitted witness. This is a scope heuristic, not a comparison with complete business requirements. Mangle surfaced approved exceptions separately. |
 | `P08` | Obsolete rules | `executed` | mangle-go | 31 | 0 | 31 | 0 | 0 | Retired-application linkage detection as review candidate with provenance proofs. |
-| `P09` | Segmentation violations | `executed` | pybatfish+policy-context | 1 | 1 | 0 | 0 | 0 | Batfish end-to-end reachability and testFilters verified modeled zone-to-zone paths against trust-level segmentation policies. |
+| `P09` | Segmentation violations | `executed` | pybatfish+policy-context | 1 | 1 | 0 | 0 | 0 | Python applied a low-to-high zone-trust baseline; Batfish reachability and testFilters supplied a modeled forwarding witness. EXITS_NETWORK is a boundary result, not proof of destination host/service delivery or authoritative policy intent. |
 | `P10` | Cross-firewall inconsistencies | `executed` | pybatfish+policy-context | 1 | 1 | 0 | 0 | 0 | Batfish testFilters compared effective actions across firewalls linked to shared security requirements. |
 | `P11` | Expired temporary rules | `executed` | mangle-go | 2 | 1 | 0 | 0 | 1 | Expired temporary rule confirmation and in-date approved temporary exceptions. |
 | `P12` | Governance failures | `executed` | fpi-custom-governance-check | 975 | 975 | 0 | 0 | 0 | Deterministic checks for unapproved changes, overdue review SLAs, stale reviews, and missing owner/justification metadata. |
@@ -73,7 +78,7 @@
 
 #### Batfish Cross-Firewall Policy Consistency Checks (`testFilters`)
 
-| Policy ID | Rules | Effective Actions | Consistent |
+| Policy ID | Policy-linked Rules | Witness Actions | Consistent for Probe |
 |---|---|---|---|
 | `POL-CONSISTENT` | `ENT-R031, ENT-R032` | `FW-03: PERMIT, FW-04: PERMIT` | `True` |
 | `POL-CUSTOMER-API` | `ENT-R016, ENT-R017` | `FW-01: PERMIT, FW-02: DENY` | `False` |
@@ -100,7 +105,9 @@
 | `P11` | Expired temporary rules | `intentional_exception` | 1 |
 | `P12` | Governance failures | `confirmed` | 975 |
 
-### Findings by Firewall
+### Assessment Records by Firewall
+
+Device counts are not additive: a cross-firewall record appears under every involved device, while the global total counts its finding ID once.
 
 | Firewall | Name | Location | Rules | Affected | Total | Confirmed | Candidate | Unknown | Exceptions |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -113,7 +120,7 @@
 ### Telemetry Completeness (DuckDB), Obsolete References, and Temporary Rules
 
 - **Telemetry (DuckDB v2.0.1):** 291,075 / 292,000 complete (99.68%); 925 missing rows; 4 complete-window zero-hit rules (`ENT-R002, ENT-R004, ENT-R006, ENT-R011`); 2,751,070 observed hits.
-- **Obsolete References:** 1 retired application (`APP-13`), 6 decommissioned assets, 31 rules referencing retired apps (31 still show 107,110 observed hits); 0 direct /32 CIDR matches; 7 broad CIDR overlaps.
+- **Obsolete References:** 1 retired application (`APP-13`), 6 decommissioned assets, 31 rules referencing retired apps (31 have historical 107,110 observed hits); 0 direct /32 CIDR matches; 7 broad CIDR overlaps. Historical window totals do not establish post-retirement use. Validate inventory, retirement timing and dependencies before changes; finding severity does not quantify the disruption risk of removing the rule.
 - **Temporary Rules:** 2 total (1 expired `P11 confirmed`, 1 approved in-date exception). Enabled temporary rules are exported to Cisco IOS ACLs with expiry remarks, noting IOS stateless ACLs do not enforce calendar expiry automatically.
 
 ### Custom Governance Violations (Separate from OPI)
@@ -129,7 +136,7 @@
 
 ## 5. Process Intelligence (Genuine OPI Results)
 
-- **Engine:** Open Process Intelligence `v0.1.0` (0.067 s) | **Cases:** 500 | **Events:** 2,037
+- **Engine:** Open Process Intelligence `v0.1.0` (0.059 s) | **Cases:** 500 | **Events:** 2,037
 - **Throughput:** Mean **13.88 d**, Median **4.00 d**, P90 **33.60 d**, Max **100.00 d**.
 
 | # | Process Variant | Cases | Share (%) |
@@ -157,11 +164,54 @@
 - **Summary:** Batfish filterLineReachability and differential compareFilters verified that removing same-action rule ENT-R002 produces zero filtering behavior change on FW-01:FW-01-IN. Classified as candidate pending hit-counter, logging, and owner review.
 - **Review:** Review the Batfish differential equivalence proof with the ACL owner before scheduling removal of the redundant rule.
 
+```json
+[
+  {
+    "blocking_lines": [
+      "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+    ],
+    "blocking_rule_ids": [
+      "ENT-R001"
+    ],
+    "differential_differences_count": 0,
+    "filter": "FW-01-IN",
+    "kind": "batfish_differential_compare_filters",
+    "node": "fw-01",
+    "questions": [
+      "filterLineReachability",
+      "compareFilters"
+    ],
+    "redundant_line": "20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+  }
+]
+```
+
 ### `FIND-P03-ENT-R002` — P03 (confirmed, `pybatfish`)
 
 - **Subjects:** `ENT-R002`
 - **Summary:** Batfish filterLineReachability confirmed rule ENT-R002 is completely unreachable on FW-01:FW-01-IN, shadowed by ENT-R001.
 - **Review:** Inspect the blocking preceding rule(s) with the firewall engineer to determine whether the shadowed rule should be reordered or retired.
+
+```json
+[
+  {
+    "blocking_lines": [
+      "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+    ],
+    "blocking_rule_ids": [
+      "ENT-R001"
+    ],
+    "different_action": false,
+    "filter": "FW-01-IN",
+    "kind": "batfish_filter_line_reachability",
+    "node": "fw-01",
+    "question": "filterLineReachability",
+    "reason": "BLOCKING_LINES",
+    "unreachable_action": "PERMIT",
+    "unreachable_line": "20 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443"
+  }
+]
+```
 
 ### `FIND-P04-ENT-R008` — P04 (candidate, `pybatfish`)
 
@@ -169,29 +219,176 @@
 - **Summary:** Batfish searchFilters proved partial shadowing on ENT-R008 (FW-01:FW-01-IN): earlier opposing-action rule(s) ENT-R007 intercept part of its match space while remaining packets still reach this rule.
 - **Review:** Review both the intercepted packet subset and remaining reachable subset with the service owner to confirm whether the preceding opposing rule is intentional.
 
+```json
+[
+  {
+    "filter": "FW-01-IN",
+    "intercepting_rules": [
+      {
+        "earlier_action": "DENY",
+        "earlier_line": "70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443",
+        "earlier_rule_id": "ENT-R007",
+        "intercepted_witness_flow": "start=fw-01 [10.10.31.0:49152->10.20.31.0:9443 TCP (SYN)]"
+      }
+    ],
+    "kind": "batfish_partial_shadowing",
+    "node": "fw-01",
+    "questions": [
+      "findMatchingFilterLines",
+      "searchFilters"
+    ],
+    "remaining_reachable_witness_flow": "start=fw-01 [10.10.31.128:49152->10.20.31.0:9443 TCP (SYN)]",
+    "rule_id": "ENT-R008",
+    "rule_line": "80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443"
+  }
+]
+```
+
 ### `FIND-P05-ENT-R007-ENT-R008` — P05 (confirmed, `pybatfish`)
 
 - **Subjects:** `ENT-R007`, `ENT-R008`
 - **Summary:** Batfish searchFilters confirmed opposing-action conflict between ENT-R007 (deny, seq 70) and ENT-R008 (permit, seq 80) on FW-01:FW-01-IN.
 - **Review:** Escalate overlapping permit/deny rules to Security Architecture to resolve policy intent and document any intentional override as an approved exception.
 
+```json
+[
+  {
+    "conflict_witness_flow": "start=fw-01 [10.10.31.0:49152->10.20.31.0:9443 TCP (SYN)]",
+    "earlier_action": "DENY",
+    "earlier_line": "70 deny tcp 10.10.31.0 0.0.0.127 10.20.31.0 0.0.0.255 eq 9443",
+    "earlier_rule_id": "ENT-R007",
+    "filter": "FW-01-IN",
+    "kind": "batfish_search_filters_conflict",
+    "later_action": "PERMIT",
+    "later_line": "80 permit tcp 10.10.31.0 0.0.0.255 10.20.31.0 0.0.0.255 eq 9443",
+    "later_rule_id": "ENT-R008",
+    "node": "fw-01",
+    "questions": [
+      "findMatchingFilterLines",
+      "searchFilters"
+    ]
+  }
+]
+```
+
 ### `FIND-P07-ENT-R012` — P07 (candidate, `pybatfish+policy-context`)
 
 - **Subjects:** `ENT-R012`
-- **Summary:** Batfish searchFilters verified that ENT-R012 on FW-05:FW-05-IN permits unrestricted/broad traffic (0.0.0.0/0 -> 0.0.0.0/0, protocol ip) without an approved exception policy. Batfish filterLineReachability also shows this rule shadows the explicit default-deny tail.
+- **Summary:** Batfish found a packet reaching broad permit rule ENT-R012. Python flagged its configured scope and found no linked approved exception. This is a review candidate; excess access against a complete business allowlist has not been proved.
 - **Review:** Review the broad permitted scope with the application owner and Security Architecture to narrow source/destination CIDRs and service ports or document a formal approved exception.
+
+```json
+[
+  {
+    "approved_exception_present": false,
+    "business_requirement_complement_checked": false,
+    "filter": "FW-05-IN",
+    "heuristic": "source or destination /0; or protocol ip with both prefix lengths <=16; enabled permit without a linked approved exception",
+    "kind": "batfish_overly_permissive_witness",
+    "line": "120 permit ip any any",
+    "node": "fw-05",
+    "policy_basis": "broad_scope_heuristic_with_approved_exception_lookup",
+    "questions": [
+      "findMatchingFilterLines",
+      "searchFilters",
+      "filterLineReachability"
+    ],
+    "shadows_explicit_default_deny": true,
+    "supplementary_engine": "fpi-policy-context",
+    "witness_flow": "start=fw-05 [10.0.0.0:49152->8.8.8.8:80 TCP (SYN)]"
+  }
+]
+```
 
 ### `FIND-P09-ENT-R015` — P09 (confirmed, `pybatfish+policy-context`)
 
 - **Subjects:** `ENT-R015`
-- **Summary:** Batfish end-to-end reachability confirmed unauthorized traffic from low-trust zone GUEST (10.70.0.0/16) to high-trust zone DATABASE (10.30.0.0/16), permitted by ENT-R015.
-- **Review:** Immediately review the unauthorized cross-zone path with Network Security and the application owner to block or isolate the segmentation violation.
+- **Summary:** Batfish found a successful modeled forwarding path from low-trust zone GUEST toward high-trust zone DATABASE. The permitting rule has no linked approved policy, violating the implemented trust baseline. This does not verify delivery to a destination host or application service.
+- **Review:** Review the modeled low-to-high trust path against the authoritative segmentation policy with Network Security and the application owner.
+
+```json
+[
+  {
+    "authorization_check": "Any linked approved_exception or security_requirement suppresses a finding; the policy record does not define a complete packet-level allowlist.",
+    "destination_zone": "DATABASE",
+    "host_or_service_delivery_verified": false,
+    "kind": "batfish_modeled_reachability",
+    "modeled_dispositions": [
+      "EXITS_NETWORK"
+    ],
+    "permitting_filter": "fw-02:FW-02-IN",
+    "permitting_line": "150 permit tcp 10.70.0.0 0.0.255.255 10.30.0.0 0.0.255.255 eq 5432",
+    "policy_basis": "implemented_zone_trust_baseline",
+    "policy_sources": [
+      "network_zones.csv: trust_level",
+      "firewall_rules.csv: security_policy_id of the permitting rule",
+      "security_policies.json: approved policy IDs and types"
+    ],
+    "questions": [
+      "reachability",
+      "testFilters"
+    ],
+    "source_zone": "GUEST",
+    "start_location": "@enter(fw-02[GigabitEthernet0/0])",
+    "supplementary_engine": "fpi-zone-trust-policy",
+    "trace_summary": "['EXITS_NETWORK\\n1. node: fw-02\\n  RECEIVED(GigabitEthernet0/0)\\n  PERMITTED(FW-02-IN (INGRESS_FILTER))\\n  FORWARDED(Forwarded out interface: GigabitEthernet0/1, Routes: [connected (Network: 10.30.0.0/16, Next Hop: interface GigabitEthernet0/1)])\\n  TRANSMITTED(GigabitEthernet0/1)\\n  EXITS_NETWORK(Output Interface: GigabitEthernet0/1, Resolved Next Hop IP: 10.30.0.0)']",
+    "witness_flow": "start=fw-02 interface=GigabitEthernet0/0 [10.70.0.0:49152->10.30.0.0:5432 TCP (SYN)]"
+  }
+]
+```
 
 ### `FIND-P10-ENT-R016-ENT-R017` — P10 (confirmed, `pybatfish+policy-context`)
 
 - **Subjects:** `ENT-R016`, `ENT-R017`
-- **Summary:** Batfish testFilters confirmed cross-firewall policy inconsistency for POL-CUSTOMER-API: FW-01:FW-01-IN effectively PERMITs while FW-02:FW-02-IN effectively DENYs the same test flow.
-- **Review:** Reconcile the disagreeing firewall rules linked to the shared security policy with the policy owner and firewall operations.
+- **Summary:** Batfish testFilters confirmed cross-firewall policy inconsistency for POL-CUSTOMER-API: FW-01:FW-01-IN effectively PERMITs while FW-02:FW-02-IN effectively DENYs one shared test packet. Policy-linked rules and effective matching rules are identified separately in the evidence.
+- **Review:** Review the effective matched rules together with the policy-linked rules. An earlier rule may determine the action before the intended rule can match.
+
+```json
+[
+  {
+    "comparison_scope": "one_shared_test_packet_per_policy_rule_pair",
+    "firewall_a": {
+      "action": "PERMIT",
+      "filter": "FW-01-IN",
+      "flow": "start=fw-01 [10.10.50.1:49152->10.20.50.1:443 TCP (SYN)]",
+      "mapping_scope": {
+        "filter": "FW-01-IN",
+        "node": "fw-01",
+        "snapshot": "enterprise-v011"
+      },
+      "mapping_source": "snapshot_config_and_operational_rule_inventory",
+      "mapping_status": "matched",
+      "matched_line": "10 permit tcp 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255 eq 443",
+      "matched_rule_id": "ENT-R001",
+      "matched_sequence_number": 10,
+      "node": "fw-01",
+      "policy_rule_id": "ENT-R016"
+    },
+    "firewall_b": {
+      "action": "DENY",
+      "filter": "FW-02-IN",
+      "flow": "start=fw-02 [10.10.50.1:49152->10.20.50.1:443 TCP (SYN)]",
+      "mapping_scope": {
+        "filter": "FW-02-IN",
+        "node": "fw-02",
+        "snapshot": "enterprise-v011"
+      },
+      "mapping_source": "snapshot_config_and_operational_rule_inventory",
+      "mapping_status": "matched",
+      "matched_line": "170 deny tcp 10.10.50.0 0.0.0.255 10.20.50.0 0.0.0.255 eq 443",
+      "matched_rule_id": "ENT-R017",
+      "matched_sequence_number": 170,
+      "node": "fw-02",
+      "policy_rule_id": "ENT-R017"
+    },
+    "kind": "batfish_cross_firewall_test_filters",
+    "policy_id": "POL-CUSTOMER-API",
+    "policy_linkage_assumption": "Rules linked to the same approved security requirement are expected to agree on their overlapping packet scope.",
+    "question": "testFilters",
+    "supplementary_engine": "fpi-policy-linkage"
+  }
+]
+```
 
 ### `EXCEPTION-ENT-R013` — P07 (intentional_exception, `mangle-go`)
 
@@ -299,37 +496,39 @@ proof 1 of 1:
         [EDB]
 ```
 
-## 7. Independent Reference Benchmark (P01–P12)
+## 7. Reference Benchmark on Annotated Controls (P01–P12)
 
 Evaluated against `reference_expected_findings.json` (50 rules). Reference controls validate engine behavior and **do not measure accuracy on unlabeled enterprise rules**.
 
+- **Exact classification:** 10/12; **detection only:** 12/12. Exact classification requires the same category, rule set and status; detection accepts confirmed or candidate for the same positive control.
+- Negative-control collisions concern annotated negatives only. They are not global false-positive estimates. Unlabeled fixture and enterprise records are not scored as positives or negatives.
 - Confirmed truth cases: **9** | Strict confirmed matches: **7** | Conservative candidate-only: **2**
 - Candidate truth matches: **3 / 3** | Unknown cases matched: **1 / 1**
-- Intentional exceptions: **2 / 2** | Negative control collisions (FP): **0**
+- Intentional exceptions: **2 / 2** | Negative-control collisions: **0**
 
-| Cat | Title | Positive (Expected -> Observed) | Negative (Expected -> Observed) | FP | FN | Engines |
-|---|---|---|---|---:|---:|---|
-| `P01` | Duplicate rules | `REF-R001,REF-R002: confirmed->confirmed` | `REF-R020,REF-R021: no_finding->not_detected` | 0 | 0 | `mangle-go` |
-| `P02` | Redundant rules | `REF-R004: candidate->candidate` | `REF-R022: no_finding->not_detected` | 0 | 0 | `pybatfish` |
-| `P03` | Fully shadowed rules | `REF-R006: confirmed->confirmed` | `REF-R023: no_finding->not_detected` | 0 | 0 | `pybatfish` |
-| `P04` | Partially shadowed rules | `REF-R008: candidate->candidate` | `REF-R024,REF-R025: no_finding->not_detected` | 0 | 0 | `pybatfish` |
-| `P05` | Conflicting rules | `REF-R009,REF-R010: confirmed->confirmed` | `REF-R026,REF-R027: no_finding->not_detected` | 0 | 0 | `pybatfish` |
-| `P06` | Unused rules | `REF-R011: confirmed->candidate` | `REF-R029: no_finding->not_detected` | 0 | 0 | `mangle-go` |
-| `P07` | Overly permissive rules | `REF-R012: candidate->candidate` | `REF-R013: no_finding->intentional_exception` | 0 | 0 | `mangle-go, pybatfish+policy-context` |
-| `P08` | Obsolete rules | `REF-R014: confirmed->candidate` | `REF-R030: no_finding->not_detected` | 0 | 0 | `mangle-go` |
-| `P09` | Segmentation violations | `REF-R015: confirmed->confirmed` | `REF-R033: no_finding->not_detected` | 0 | 0 | `pybatfish+policy-context` |
-| `P10` | Cross-firewall inconsistencies | `REF-R016,REF-R017: confirmed->confirmed` | `REF-R031,REF-R032: no_finding->not_detected` | 0 | 0 | `pybatfish+policy-context` |
-| `P11` | Expired temporary rules | `REF-R018: confirmed->confirmed` | `REF-R034: no_finding->intentional_exception` | 0 | 0 | `mangle-go` |
-| `P12` | Governance failures | `REF-R019: confirmed->confirmed` | `REF-R035: no_finding->not_detected` | 0 | 0 | `fpi-custom-governance-check` |
+| Cat | Title | Positive (Expected -> Observed) | Negative (Expected -> Observed) | Negative collisions | Strict misses | Detection misses | Engines |
+|---|---|---|---|---:|---:|---:|---|
+| `P01` | Duplicate rules | `REF-R001,REF-R002: confirmed->confirmed` | `REF-R020,REF-R021: no_finding->not_detected` | 0 | 0 | 0 | `mangle-go` |
+| `P02` | Redundant rules | `REF-R004: candidate->candidate` | `REF-R022: no_finding->not_detected` | 0 | 0 | 0 | `pybatfish` |
+| `P03` | Fully shadowed rules | `REF-R006: confirmed->confirmed` | `REF-R023: no_finding->not_detected` | 0 | 0 | 0 | `pybatfish` |
+| `P04` | Partially shadowed rules | `REF-R008: candidate->candidate` | `REF-R024,REF-R025: no_finding->not_detected` | 0 | 0 | 0 | `pybatfish` |
+| `P05` | Conflicting rules | `REF-R009,REF-R010: confirmed->confirmed` | `REF-R026,REF-R027: no_finding->not_detected` | 0 | 0 | 0 | `pybatfish` |
+| `P06` | Unused rules | `REF-R011: confirmed->candidate` | `REF-R029: no_finding->not_detected` | 0 | 1 | 0 | `mangle-go` |
+| `P07` | Overly permissive rules | `REF-R012: candidate->candidate` | `REF-R013: no_finding->intentional_exception` | 0 | 0 | 0 | `mangle-go, pybatfish+policy-context` |
+| `P08` | Obsolete rules | `REF-R014: confirmed->candidate` | `REF-R030: no_finding->not_detected` | 0 | 1 | 0 | `mangle-go` |
+| `P09` | Segmentation violations | `REF-R015: confirmed->confirmed` | `REF-R033: no_finding->not_detected` | 0 | 0 | 0 | `pybatfish+policy-context` |
+| `P10` | Cross-firewall inconsistencies | `REF-R016,REF-R017: confirmed->confirmed` | `REF-R031,REF-R032: no_finding->not_detected` | 0 | 0 | 0 | `pybatfish+policy-context` |
+| `P11` | Expired temporary rules | `REF-R018: confirmed->confirmed` | `REF-R034: no_finding->intentional_exception` | 0 | 0 | 0 | `mangle-go` |
+| `P12` | Governance failures | `REF-R019: confirmed->confirmed` | `REF-R035: no_finding->not_detected` | 0 | 0 | 0 | `fpi-custom-governance-check` |
 
-- **Discrepancy `P06` (REF-R011):** Truth `confirmed` vs Engine `candidate` (ground truth unmodified). Zero observed hits across a complete 365-day telemetry window proves only that no hits were recorded in the available counter window. It does not distinguish an obsolete rule from a disaster-recovery/seasonal path, a shadowed rule (e.g. duplicate/redundant entries also record zero hits), or a telemetry blind spot. Keeping P06 as 'candidate' preserves evidence integrity and prevents unsafe removal recommendations.
-- **Discrepancy `P08` (REF-R014):** Truth `confirmed` vs Engine `candidate` (ground truth unmodified). A CMDB application status of 'retired' indicates probable obsolescence, not verified traffic cessation. In both the reference and enterprise datasets, rules linked to retired application APP-13 still show thousands of observed hits in usage telemetry. Keeping P08 as 'candidate' enforces dependency and owner verification before rule retirement.
+- **Discrepancy `P06` (REF-R011):** Truth `confirmed` vs Engine `candidate` (ground truth unmodified). The fixture describes a confirmed zero-hit observation over the covered window, while the engine returns candidate. Observation certainty and permission to remove a rule are separate questions: human change review does not itself justify this status disagreement. Preserve both labels and count the exact-status mismatch; zero observed hits do not establish that the rule is unnecessary.
+- **Discrepancy `P08` (REF-R014):** Truth `confirmed` vs Engine `candidate` (ground truth unmodified). The fixture labels the retired-application reference confirmed, while the engine returns candidate. A retired inventory reference can be observed without proving that access is obsolete or safe to remove. Historical rule hits require checking their dates against retirement and validating application mapping; they do not alone prove post-retirement application activity. Preserve and score the mismatch.
 
-## 8. Prioritized Human-Review Recommendations
+## 8. Prioritized Human Review for the Synthetic Scenario
 
-1. **Critical — Isolate Segmentation Violations (`P09`):** Immediately review and block unauthorized low-trust (`GUEST`) to high-trust (`DATABASE`) TCP/5432 access.
+1. **Access review — Validate the Trust-Baseline Finding (`P09`):** Review and validate low-trust (`GUEST`) to high-trust (`DATABASE`) TCP/5432 forwarding against authoritative policy; the modeled trace reaches a modeled boundary, not a live service.
 2. **High — Resolve Conflicts, Cross-Firewall Drift, Expiry & Governance (`P05`, `P10`, `P11`, `P12`, `P01`, `P03`):** Reconcile opposing permit/deny pairs, align `POL-CUSTOMER-API` across `FW-01` and `FW-02`, remediate expired temporary rules, audit unapproved changes, and complete overdue rule attestations.
-3. **Medium — Triage Verified Candidates (`P02`, `P04`, `P06`, `P07`, `P08`):** Narrow broad wildcard access (`P07`), review differential-equivalent redundant lines (`P02`) and partial shadowing (`P04`), and verify owners/traffic before acting on zero-hit (`P06`) or retired-application (`P08`) candidates.
+3. **Review — Assess Candidates (`P02`, `P04`, `P06`, `P07`, `P08`):** Narrow broad wildcard access (`P07`), review differential-equivalent redundant lines (`P02`) and partial shadowing (`P04`), and verify owners/traffic before acting on zero-hit (`P06`) or retired-application (`P08`) candidates.
 4. **Operational Hygiene — Restore Telemetry Blind Spots (`P06 unknown`):** Fix incomplete daily hit-counter collection before evaluating utilization.
 
 ## 9. Remaining Limitations

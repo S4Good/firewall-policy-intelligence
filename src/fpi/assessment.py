@@ -19,6 +19,7 @@ from fpi.ingestion import DatasetBundle, load_dataset
 from fpi.ingestion.telemetry import analyze_usage_telemetry_duckdb
 from fpi.normalization import normalize_dataset
 from fpi.process_intelligence import analyze_change_process
+from fpi.reporting.provenance import build_fresh_execution_provenance, utc_now_iso
 from fpi.schema import validate_dataset
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -59,15 +60,17 @@ _BATFISH_CATEGORY_SPECS: dict[str, tuple[str, str, str]] = {
     ),
     "P07": (
         "pybatfish+policy-context; mangle-go",
-        "Batfish searchFilters and default-deny shadowing detected broad permitted traffic; "
+        "Python selected broad rules; Batfish supplied a matching permitted witness. "
+        "This is a scope heuristic, not a comparison with complete business requirements. "
         "Mangle surfaced approved exceptions separately.",
         "Broad-access risk evaluation requires packet-space/service-scope analysis; "
         "Mangle emits approved exceptions only.",
     ),
     "P09": (
         "pybatfish+policy-context",
-        "Batfish end-to-end reachability and testFilters verified modeled zone-to-zone paths "
-        "against trust-level segmentation policies.",
+        "Python applied a low-to-high zone-trust baseline; Batfish reachability and "
+        "testFilters supplied a modeled forwarding witness. EXITS_NETWORK is a boundary "
+        "result, not proof of destination host/service delivery or authoritative policy intent.",
         "Segmentation violations require routed network reachability and interface-attached "
         "ACL evaluation, not declared zone metadata alone.",
     ),
@@ -75,7 +78,8 @@ _BATFISH_CATEGORY_SPECS: dict[str, tuple[str, str, str]] = {
         "pybatfish+policy-context",
         "Batfish testFilters compared effective actions across firewalls linked to shared "
         "security requirements.",
-        "Cross-firewall policy consistency requires parsed device ACL equivalence across paths.",
+        "Cross-firewall disagreement requires effective actions in comparable policy scopes. "
+        "Agreement on selected probes does not prove complete ACL equivalence.",
     ),
 }
 
@@ -198,6 +202,11 @@ def _compute_obsolete_references(bundle: DatasetBundle) -> dict[str, Any]:
         "rules_referencing_retired_applications": retired_rule_ids,
         "retired_application_rules_with_observed_hits_count": len(retired_rules_with_hits),
         "retired_application_rules_total_observed_hits": retired_rules_total_hits,
+        "usage_interpretation": (
+            "Hits are historical observations for rules linked to retired inventory entries. "
+            "The available inventory has no retirement effective date to compare with them. "
+            "They do not prove current application activity or safe removal."
+        ),
         "rules_exact_cidr_match_decommissioned_asset_count": len(exact_matches),
         "rules_exact_cidr_match_decommissioned_asset": exact_matches,
         "rules_broad_cidr_covering_decommissioned_asset_count": len(broad_overlap_rule_ids),
@@ -423,6 +432,40 @@ def _compute_coverage_and_engines(
     return coverage_matrix, engine_availability
 
 
+def summarize_execution_timings(
+    timings: dict[str, Any], *, is_offline_refresh: bool = False
+) -> dict[str, Any]:
+    """Explain sequential component timers within pipeline wall-clock time."""
+    engine_keys = (
+        "duckdb_telemetry_seconds", "mangle_seconds", "opi_seconds",
+        "custom_governance_seconds", "batfish_seconds",
+    )
+    pipeline_keys = (
+        "ingestion_seconds", "validation_seconds", "normalization_seconds",
+        "aggregation_seconds", "summary_seconds", "benchmark_seconds",
+    )
+    engines = sum(float(timings.get(key, 0) or 0) for key in engine_keys)
+    pipeline = sum(float(timings.get(key, 0) or 0) for key in pipeline_keys)
+    total = float(timings.get("total_seconds", 0) or 0)
+    provenance_sentence = (
+        "These are saved-run timings preserved from the original assessment."
+        if is_offline_refresh
+        else "Timings were recorded during this assessment execution."
+    )
+    return {
+        "component_seconds": round(engines, 6),
+        "other_instrumented_pipeline_seconds": round(pipeline, 6),
+        "remaining_overhead_seconds": round(total - engines - pipeline, 6),
+        "wall_clock_seconds": total,
+        "note": (
+            "The five component timers are sequential, not nested. Wall-clock time also "
+            "includes ingestion, validation, normalization, aggregation, summary, optional "
+            "benchmarking and uninstrumented orchestration/serialization overhead. "
+            f"Report rendering is outside the assessment timer. {provenance_sentence}"
+        ),
+    }
+
+
 def run_assessment(
     dataset_directory: Path | str,
     benchmark: bool = False,
@@ -503,6 +546,25 @@ def run_assessment(
         benchmark_seconds = round(time.perf_counter() - t0, 6)
 
     total_seconds = round(time.perf_counter() - total_start, 6)
+    executed_at = utc_now_iso()
+    batfish_executed = (
+        batfish_result.get("status") == "available"
+        and batfish_result.get("analysis_status") == "parsed"
+        and bool(batfish_result.get("categories_evaluated"))
+    )
+    engines_executed = [
+        eng["engine_id"]
+        for eng in engine_availability
+        if eng.get("status") == "available"
+        and eng.get("analysis_status") in {"completed", "parsed"}
+    ]
+    execution_provenance = build_fresh_execution_provenance(
+        dataset_assessment_date=normalized.manifest["assessment_date"].isoformat(),
+        executed_at=executed_at,
+        batfish_executed=batfish_executed,
+        engines_executed=engines_executed,
+        report_generated_at=executed_at,
+    )
 
     inventory = {
         "firewalls": int(len(normalized.firewalls)),
@@ -549,13 +611,17 @@ def run_assessment(
     }
 
     report: dict[str, Any] = {
-        "schema_version": "1.2",
+        "schema_version": "1.3",
         "dataset_id": normalized.manifest.get("dataset_id"),
         "synthetic": bool(normalized.manifest.get("synthetic", False)),
         "assessment_date": normalized.manifest["assessment_date"],
         "input_directory": _portable_path(normalized.directory),
         "validation": {"status": "passed"},
+        "execution_provenance": execution_provenance,
         "execution_timings_seconds": execution_timings,
+        "timing_interpretation": summarize_execution_timings(
+            execution_timings, is_offline_refresh=False
+        ),
         "summary": {
             "inventory": inventory,
             "findings": findings_summary,
