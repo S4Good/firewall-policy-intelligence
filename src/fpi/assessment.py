@@ -19,6 +19,7 @@ from fpi.ingestion import DatasetBundle, load_dataset
 from fpi.ingestion.telemetry import analyze_usage_telemetry_duckdb
 from fpi.normalization import normalize_dataset
 from fpi.process_intelligence import analyze_change_process
+from fpi.reporting.provenance import build_fresh_execution_provenance, utc_now_iso
 from fpi.schema import validate_dataset
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -431,7 +432,9 @@ def _compute_coverage_and_engines(
     return coverage_matrix, engine_availability
 
 
-def summarize_execution_timings(timings: dict[str, Any]) -> dict[str, Any]:
+def summarize_execution_timings(
+    timings: dict[str, Any], *, is_offline_refresh: bool = False
+) -> dict[str, Any]:
     """Explain sequential component timers within pipeline wall-clock time."""
     engine_keys = (
         "duckdb_telemetry_seconds", "mangle_seconds", "opi_seconds",
@@ -444,6 +447,11 @@ def summarize_execution_timings(timings: dict[str, Any]) -> dict[str, Any]:
     engines = sum(float(timings.get(key, 0) or 0) for key in engine_keys)
     pipeline = sum(float(timings.get(key, 0) or 0) for key in pipeline_keys)
     total = float(timings.get("total_seconds", 0) or 0)
+    provenance_sentence = (
+        "These are saved-run timings preserved from the original assessment."
+        if is_offline_refresh
+        else "Timings were recorded during this assessment execution."
+    )
     return {
         "component_seconds": round(engines, 6),
         "other_instrumented_pipeline_seconds": round(pipeline, 6),
@@ -453,7 +461,7 @@ def summarize_execution_timings(timings: dict[str, Any]) -> dict[str, Any]:
             "The five component timers are sequential, not nested. Wall-clock time also "
             "includes ingestion, validation, normalization, aggregation, summary, optional "
             "benchmarking and uninstrumented orchestration/serialization overhead. "
-            "Report rendering is outside the assessment timer. These are saved-run timings."
+            f"Report rendering is outside the assessment timer. {provenance_sentence}"
         ),
     }
 
@@ -538,6 +546,25 @@ def run_assessment(
         benchmark_seconds = round(time.perf_counter() - t0, 6)
 
     total_seconds = round(time.perf_counter() - total_start, 6)
+    executed_at = utc_now_iso()
+    batfish_executed = (
+        batfish_result.get("status") == "available"
+        and batfish_result.get("analysis_status") == "parsed"
+        and bool(batfish_result.get("categories_evaluated"))
+    )
+    engines_executed = [
+        eng["engine_id"]
+        for eng in engine_availability
+        if eng.get("status") == "available"
+        and eng.get("analysis_status") in {"completed", "parsed"}
+    ]
+    execution_provenance = build_fresh_execution_provenance(
+        dataset_assessment_date=normalized.manifest["assessment_date"].isoformat(),
+        executed_at=executed_at,
+        batfish_executed=batfish_executed,
+        engines_executed=engines_executed,
+        report_generated_at=executed_at,
+    )
 
     inventory = {
         "firewalls": int(len(normalized.firewalls)),
@@ -590,8 +617,11 @@ def run_assessment(
         "assessment_date": normalized.manifest["assessment_date"],
         "input_directory": _portable_path(normalized.directory),
         "validation": {"status": "passed"},
+        "execution_provenance": execution_provenance,
         "execution_timings_seconds": execution_timings,
-        "timing_interpretation": summarize_execution_timings(execution_timings),
+        "timing_interpretation": summarize_execution_timings(
+            execution_timings, is_offline_refresh=False
+        ),
         "summary": {
             "inventory": inventory,
             "findings": findings_summary,

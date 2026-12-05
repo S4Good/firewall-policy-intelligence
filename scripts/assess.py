@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from fpi.assessment import run_assessment  # noqa: E402
 from fpi.reporting import (  # noqa: E402
     render_json,
+    utc_now_iso,
     write_findings_csv,
     write_html_report,
     write_json,
@@ -46,6 +47,11 @@ def main() -> None:
     parser.add_argument("--md-output", type=Path, help="Write Markdown report to this path.")
     parser.add_argument("--html-output", type=Path, help="Write standalone HTML report to path.")
     parser.add_argument(
+        "--executive-html-output",
+        type=Path,
+        help="Optional second path for the standalone executive HTML report.",
+    )
+    parser.add_argument(
         "--benchmark-output",
         type=Path,
         help="Write benchmark-only JSON output to this path (requires --benchmark).",
@@ -71,6 +77,10 @@ def main() -> None:
         rule_review_interval_days=args.rule_review_interval_days,
     )
 
+    report_generated_at = utc_now_iso()
+    if isinstance(report.get("execution_provenance"), dict):
+        report["execution_provenance"]["report_generated_at"] = report_generated_at
+
     reference_benchmark = report.get("benchmark")
     if args.reference_benchmark_json and args.reference_benchmark_json.is_file():
         loaded = json.loads(args.reference_benchmark_json.read_text(encoding="utf-8"))
@@ -89,10 +99,28 @@ def main() -> None:
         )
         wrote_any = True
     if args.md_output:
-        write_markdown_report(report, args.md_output, reference_benchmark=reference_benchmark)
+        write_markdown_report(
+            report,
+            args.md_output,
+            reference_benchmark=reference_benchmark,
+            report_generated_at=report_generated_at,
+        )
         wrote_any = True
     if args.html_output:
-        write_html_report(report, args.html_output, reference_benchmark=reference_benchmark)
+        write_html_report(
+            report,
+            args.html_output,
+            reference_benchmark=reference_benchmark,
+            report_generated_at=report_generated_at,
+        )
+        wrote_any = True
+    if args.executive_html_output:
+        write_html_report(
+            report,
+            args.executive_html_output,
+            reference_benchmark=reference_benchmark,
+            report_generated_at=report_generated_at,
+        )
         wrote_any = True
     if args.benchmark_output and "benchmark" in report:
         benchmark_doc = {
@@ -100,7 +128,9 @@ def main() -> None:
             "dataset_id": report["dataset_id"],
             "assessment_date": report["assessment_date"],
             "input_directory": report["input_directory"],
+            "execution_provenance": report["execution_provenance"],
             "execution_timings_seconds": report["execution_timings_seconds"],
+            "timing_interpretation": report["timing_interpretation"],
             "summary": report["summary"],
             "batfish": report["batfish"],
             "benchmark": report["benchmark"],

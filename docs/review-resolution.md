@@ -1,7 +1,10 @@
 # Assessment critique: findings and corrections
 
-Report revision: **2026-12-05**. Source assessment date: **2026-12-04**.
-The source is the archived assessment and matching synthetic inputs, not a new scan.
+Fresh local re-execution: **2026-12-05** (`2026-12-05T18:25:05Z` reference,
+`2026-12-05T18:25:48Z` enterprise). Dataset assessment date: **2026-12-04**.
+All engines (Batfish `2026.08.27.3685`, Mangle `v0.7.0`, DuckDB `2.0.1`, OPI `0.1.0`,
+and FPI custom governance checks) were re-executed locally against the unchanged synthetic
+dataset and snapshots after fixing execution-provenance reporting.
 
 ## Verified conclusions
 
@@ -58,30 +61,82 @@ defects. Supporting/effective matches are roles, not an automatic declaration th
 rule is defective. Highest-severity rule counts are computed once per rule **within
 each domain**, considering confirmed/candidate observations only.
 
+## Execution-provenance defect resolution (v0.1.1 preparation)
+
+After the initial 2026-12-05 offline reporting correction, a fresh local re-execution with
+Batfish running still rendered `"Saved Batfish run: completed"` and `"Saved-run status"` in
+HTML and `"Completed in saved run"` / `"These are saved-run timings."` in Markdown/JSON
+because reporting templates hardcoded saved-run wording rather than reading explicit
+execution metadata.
+
+Fix implemented:
+
+- Added `src/fpi/reporting/provenance.py` defining explicit execution modes:
+  `fresh_engine_execution`, `offline_report_refresh`, and conservative `unspecified`
+  (when metadata is absent, a fresh execution is never claimed).
+- Updated `run_assessment()` (`src/fpi/assessment.py`), `scripts/assess.py`,
+  `scripts/refresh_saved_reports.py`, `src/fpi/reporting/html_report.py`, and
+  `src/fpi/reporting/markdown_report.py` so JSON, Markdown, and HTML communicate identical
+  provenance and separately display:
+  - Dataset assessment date (`2026-12-04`)
+  - Actual UTC engine execution timestamp (`executed_at`)
+  - Report generation timestamp (`report_generated_at`)
+- Verified that fresh Batfish runs display `"Batfish execution: completed"`, offline
+  refreshes retain `"Saved Batfish run: completed"` and `"Recomputed from saved evidence;
+  this is not a new Batfish scan."`, and unavailable Batfish backends display
+  `"Not assessed — Batfish backend unavailable."`.
+
 ## Reproducibility and validation
 
-`scripts/refresh_saved_reports.py` corrects attribution from the saved matched lines,
-CSV rule inventory and snapshot text. It recomputes summaries and renders the reports.
-Reference metrics are recomputed from archived annotated control outcomes, without
-rerunning engines or creating new observed detections. Original finding IDs, statuses,
-flows, assessment date, timings and independent ground truth are preserved.
+Both `scripts/assess.py` (fresh execution) and `scripts/refresh_saved_reports.py` (offline
+report regeneration from archived evidence) remain supported with explicit, mutually
+exclusive provenance metadata.
 
-The JSON revision records the source assessment SHA-256, operational/snapshot file
-hashes, mapping corrections and `new_engine_execution=false`.
+Fresh re-execution validation (`2026-12-05`):
 
-Validation for this revision:
+- **Reference benchmark (`2026-12-05T18:25:05Z`, 12.983 s total; Batfish 10.632 s):**
+  5 configs parsed (`0` init issues, `0` parse warnings, `10` L3 edges, `111` routes).
+  `10/12` strict positive classification (`7/9` confirmed, `3/3` candidate, `2` status
+  disagreements on `P06`/`P08`), `12/12` detection-only, `1/1` unknown, `2/2` intentional
+  exceptions, `0/12` annotated negative-control collisions.
+- **Enterprise assessment (`2026-12-05T18:25:48Z`, 14.853 s total; Batfish 11.126 s,
+  Mangle 1.644 s, Governance 0.747 s, DuckDB 0.102 s, OPI 0.059 s):**
+  5 configs parsed (`0` init issues, `0` parse warnings, `10` L3 edges, `141` routes).
+  `1,060` distinct records (`85` rule/policy across `75` distinct subject rules + `975`
+  governance across `799` distinct subject rules), `986` confirmed (`11` `P01`–`P11` +
+  `975` `P12`), `43` candidate, `29` unknown, `2` intentional exceptions, `1,061`
+  firewall associations, `799` unique referenced rules. P10 retains policy subjects
+  `ENT-R016`/`ENT-R017` and effective matches `ENT-R001`/`ENT-R017`.
+- All Python tests (including live Batfish, Go/Mangle/OPI integration, execution
+  provenance, and dashboard visual/semantic regression tests), both Go Mangle tests,
+  Ruff checks, and `git diff --check` pass.
 
-- 37 Python tests passed with the sibling reference dataset, including scoped evidence
-  mapping, counting, exact/detection benchmark matching, ingestion, telemetry,
-  report generation and Streamlit test rendering.
-- One live-Batfish integration test was skipped because this validation environment has
-  no running Batfish service. One fresh Go/Mangle/OPI integration test was deselected
-  because this environment has no Go compiler runtime. No Go source was changed.
-- Ruff passed. Generated output consistency and repeat rendering were checked.
-- A browser layout check could not run: the Chromium executable was unavailable and
-  its download was blocked. HTML generation and Streamlit tests passed; visual rendering
-  in the user's browser remains to be checked.
+## Dashboard visual-quality & usability review (v0.1.1 preparation)
 
-The user's Windows screenshot also shows Docker's daemon unavailable. Starting Rancher
-Desktop and the existing Batfish container is necessary for a fresh local engine run,
-not for opening this corrected standalone report.
+Manual browser inspection identified broken Streamlit Material icons (`keyboard_double_arrow`,
+`arrow_right` rendered as literal text), sidebar horizontal scrolling, hardcoded saved-run
+provenance text, redundant identical coverage bars, governance-only rules appearing as
+confirmed technical status in Rules, misleading `Proof: no` labels on Batfish findings,
+uncalibrated decimal confidence display, and cramped topology/process diagrams.
+
+Fixes implemented and verified in headless Chrome (`1440×1200`, 100% zoom) across all six
+pages:
+
+- **Icon & CSS fix:** Removed global `!important` font overrides on `span`/`[class*="css"]`
+  in `dashboard/theme.py` and switched `.streamlit/config.toml` to `sans serif`, restoring
+  native `Material Symbols Rounded` icon glyphs (`21×21` / `14×14` px) with zero external
+  font dependencies and zero sidebar horizontal overflow (`scrollWidth == clientWidth == 249`).
+- **Stored-report provenance:** All six pages resolve provenance via
+  `fpi.reporting.provenance.resolve_execution_provenance`, displaying dataset assessment
+  date, engine execution timestamp, report generation timestamp, and an explicit notice
+  that opening the dashboard views stored assessment results without executing engines.
+- **Page usability refinements:** Overview (separated technical vs governance metrics,
+  executive summary, compact P01–P12 coverage chips), Rules (separated `Tech status` vs
+  `Gov status`, human-readable categories, P10 `policy_subject`/`effective_match` roles),
+  Findings (domain selector, priority ordering, engine-specific `Evidence` labels,
+  prioritized description/impact/review/verification cards, collapsed raw evidence, no
+  uncalibrated decimal confidence), Network (600 px topology diagram with outward labels,
+  separate modeled P09 boundary violation callout with `EXITS_NETWORK` non-delivery
+  qualification), Processes (readable business variant descriptions, unapproved-change and
+  review-bottleneck callout, clearer OPI DFG), and Methodology (preserved `10/12` strict,
+  `12/12` detection-only, `2` status disagreements, `0` negative-control collisions).

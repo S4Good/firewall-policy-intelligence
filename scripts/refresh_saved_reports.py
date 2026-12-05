@@ -29,6 +29,8 @@ from fpi.findings.aggregate import CATEGORY_GUIDANCE  # noqa: E402
 from fpi.ingestion import load_dataset  # noqa: E402
 from fpi.normalization import normalize_dataset  # noqa: E402
 from fpi.reporting import (  # noqa: E402
+    build_offline_refresh_provenance,
+    utc_now_iso,
     write_findings_csv,
     write_html_report,
     write_json,
@@ -120,11 +122,25 @@ def refresh_reports(
     report["summary"]["assessment_coverage"] = coverage
     report["summary"]["engine_availability"] = engines
     report["timing_interpretation"] = summarize_execution_timings(
-        report["execution_timings_seconds"]
+        report["execution_timings_seconds"], is_offline_refresh=True
     )
     report["schema_version"] = "1.3"
+    report_generated_at = utc_now_iso()
+    prior_executed_at = (
+        report.get("execution_provenance", {}).get("executed_at")
+        if isinstance(report.get("execution_provenance"), dict)
+        else None
+    )
     report["report_revision"] = _provenance(
         report, report_path, revision_date, dataset_directory, snapshot_directory, audit
+    )
+    report["report_revision"]["report_generated_at"] = report_generated_at
+    report["execution_provenance"] = build_offline_refresh_provenance(
+        dataset_assessment_date=str(report["assessment_date"]),
+        executed_at=prior_executed_at,
+        report_generated_at=report_generated_at,
+        revision_date=revision_date,
+        source_assessment_sha256=report["report_revision"]["source_assessment_sha256"],
     )
 
     reference_directory = dataset_directory.parent / benchmark_document["dataset_id"]
@@ -134,17 +150,30 @@ def refresh_reports(
         benchmark_document, reference_bundle.rules, reference_snapshot
     )
     benchmark_document["benchmark"] = refresh_saved_benchmark(benchmark_document["benchmark"])
+    prior_bench_executed_at = (
+        benchmark_document.get("execution_provenance", {}).get("executed_at")
+        if isinstance(benchmark_document.get("execution_provenance"), dict)
+        else None
+    )
     benchmark_document["report_revision"] = _provenance(
         benchmark_document, benchmark_path, revision_date, reference_directory,
         reference_snapshot, ref_audit,
     )
+    benchmark_document["report_revision"]["report_generated_at"] = report_generated_at
     benchmark_document["report_revision"]["note"] += (
         " Benchmark metrics were recalculated from archived annotated control outcomes; "
         "no new detector output was inferred for unannotated cases."
     )
+    benchmark_document["execution_provenance"] = build_offline_refresh_provenance(
+        dataset_assessment_date=str(benchmark_document["assessment_date"]),
+        executed_at=prior_bench_executed_at,
+        report_generated_at=report_generated_at,
+        revision_date=revision_date,
+        source_assessment_sha256=benchmark_document["report_revision"]["source_assessment_sha256"],
+    )
     benchmark_document["schema_version"] = "1.3"
     benchmark_document["timing_interpretation"] = summarize_execution_timings(
-        benchmark_document["execution_timings_seconds"]
+        benchmark_document["execution_timings_seconds"], is_offline_refresh=True
     )
     benchmark = benchmark_document["benchmark"]
 
@@ -152,9 +181,24 @@ def refresh_reports(
     write_json(report, output_directory / "assessment.json")
     write_findings_csv(report["findings"], output_directory / "findings.csv")
     write_rule_summary_csv(fsum["rule_summary"], output_directory / "rule_summary.csv")
-    write_markdown_report(report, output_directory / "assessment.md", reference_benchmark=benchmark)
-    write_html_report(report, output_directory / "assessment.html", reference_benchmark=benchmark)
-    write_html_report(report, executive_output, reference_benchmark=benchmark)
+    write_markdown_report(
+        report,
+        output_directory / "assessment.md",
+        reference_benchmark=benchmark,
+        report_generated_at=report_generated_at,
+    )
+    write_html_report(
+        report,
+        output_directory / "assessment.html",
+        reference_benchmark=benchmark,
+        report_generated_at=report_generated_at,
+    )
+    write_html_report(
+        report,
+        executive_output,
+        reference_benchmark=benchmark,
+        report_generated_at=report_generated_at,
+    )
     write_json(benchmark_document, benchmark_path)
     return {
         "source_assessment_date": str(report["assessment_date"]),

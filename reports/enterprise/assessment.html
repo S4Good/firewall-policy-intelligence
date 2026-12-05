@@ -60,11 +60,13 @@ Priorities describe simulated scenarios; this report makes no claims about a rea
 organization.</div>
 <header>
 <h1>Nexora · Firewall policy assessment</h1>
-<p class="muted">Evidence date: 2026-12-04 ·
+<p class="muted">Dataset assessment date: 2026-12-04 ·
 Dataset: enterprise · Read-only analysis</p>
+<p class="muted small">Engine execution: 2026-12-05T18:25:48Z ·
+Report generated: 2026-12-05T18:25:48Z</p>
 <div class="pills"><span class="pill">12/12 categories evaluated</span>
-<span class="pill">Saved Batfish run: completed</span></div>
-<p class="muted small">Reporting correction: 2026-12-05. Recomputed from saved evidence; this is not a new Batfish scan.</p>
+<span class="pill">Batfish execution: completed</span></div>
+<p class="muted small">Execution provenance: fresh local engine execution.</p>
 </header>
 <section id="company-profile">
 <h2>01 · The company and its data</h2>
@@ -6697,49 +6699,50 @@ produce P12 governance findings.</p>
 <p class="muted">The components collaborate. They are isolated from benchmark ground truth,
 not independent of one another. Batfish contributes to P02, P03, P04, P05, P07, P09, P10;
 collective coverage is 12/12 categories.</p>
-<details><summary>Saved execution, policy checks and evidence</summary><div class="details-body">
-<p>The saved run parsed 5 configurations; 0 parse warnings and 0 initialization issues were recorded. This describes the saved assessment; it does not check whether the
-backend is running now.</p><div class="table-scroll"><table><thead><tr><th scope="col">Component </th>
+<details><summary>Engine execution, policy checks and evidence</summary><div class="details-body">
+<p>This execution parsed 5 configurations; 0 parse warnings and 0 initialization issues were recorded. Statuses and timings reflect this assessment execution; they do not check whether backend services are running now.</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Component </th>
 <th scope="col">Version </th>
-<th scope="col">Saved-run status </th>
+<th scope="col">Execution status </th>
 <th scope="col">Runtime </th></tr></thead><tbody><tr>
 <td>Batfish / Pybatfish </td>
 <td>2026.08.27.3685 </td>
 <td>Batfish snapshot parsed and verified. </td>
-<td>11.059 s </td>
+<td>11.126 s </td>
 </tr>
 <tr>
 <td>Google Mangle via codeberg.org/TauCeti/mangle-go </td>
 <td>0.7.0 </td>
 <td>available </td>
-<td>2.093 s </td>
+<td>1.644 s </td>
 </tr>
 <tr>
 <td>DuckDB Telemetry Analytics </td>
 <td>2.0.1 </td>
 <td>available </td>
-<td>0.101 s </td>
+<td>0.102 s </td>
 </tr>
 <tr>
 <td>Open Process Intelligence </td>
 <td>0.1.0 </td>
 <td>available </td>
-<td>0.067 s </td>
+<td>0.059 s </td>
 </tr>
 <tr>
 <td>FPI Custom Governance Checks </td>
 <td>1.0 </td>
 <td>available </td>
-<td>0.926 s </td>
-</tr></tbody></table></div><p class="muted">Listed components: 14.246 s; pipeline wall-clock: 15.343 s. The remaining 1.096 s covers pipeline work outside these component timers, including ingestion, normalization and aggregation.</p>
+<td>0.747 s </td>
+</tr></tbody></table></div><p class="muted">Listed components: 13.679 s; pipeline wall-clock: 14.853 s. The remaining 1.174 s covers pipeline work outside these component timers, including ingestion, normalization and aggregation. Timings were recorded during this assessment execution; report rendering is outside the assessment timer.</p>
 <p>Python supplies the business context: P07 flags broad-access review candidates;
 P09 applies a low-to-high-trust zone baseline to modeled forwarding; P10 compares witness actions
 in
 firewalls associated with the same declared policy. A differing witness establishes a
 specific inconsistency. Agreeing sampled flows do not prove whole-policy equivalence.</p>
-<p>The saved P09 trace exits the modeled network toward the Database zone. It proves
-forwarding at that boundary, not delivery to a database host or service. The trust baseline
-and P07 broad-access heuristic require validation against authoritative business requirements.</p>
+<p>The P09 trace exits the modeled network toward the Database zone.
+It proves forwarding at that boundary, not delivery to a database host or service. The trust
+baseline and P07 broad-access heuristic require validation against authoritative business
+requirements.</p>
 <p><a href="../../docs/policy-context-checks.md">Supplementary policy-check definitions</a></p>
 <p>P10 evidence distinguishes the <strong>policy-linked rule</strong> from the
 <strong>rule actually matched</strong>. An earlier rule may determine the effective action.</p>
@@ -6984,7 +6987,7 @@ and P07 broad-access heuristic require validation against authoritative business
       &quot;mapping_scope&quot;: {
         &quot;filter&quot;: &quot;FW-01-IN&quot;,
         &quot;node&quot;: &quot;fw-01&quot;,
-        &quot;snapshot&quot;: &quot;enterprise&quot;
+        &quot;snapshot&quot;: &quot;enterprise-v011&quot;
       },
       &quot;mapping_source&quot;: &quot;snapshot_config_and_operational_rule_inventory&quot;,
       &quot;mapping_status&quot;: &quot;matched&quot;,
@@ -7001,7 +7004,7 @@ and P07 broad-access heuristic require validation against authoritative business
       &quot;mapping_scope&quot;: {
         &quot;filter&quot;: &quot;FW-02-IN&quot;,
         &quot;node&quot;: &quot;fw-02&quot;,
-        &quot;snapshot&quot;: &quot;enterprise&quot;
+        &quot;snapshot&quot;: &quot;enterprise-v011&quot;
       },
       &quot;mapping_source&quot;: &quot;snapshot_config_and_operational_rule_inventory&quot;,
       &quot;mapping_status&quot;: &quot;matched&quot;,

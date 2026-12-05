@@ -168,7 +168,7 @@
     "display_status": "Batfish snapshot parsed and verified.",
     "endpoint": "localhost:9996",
     "engine": "pybatfish",
-    "execution_time_seconds": 10.254287,
+    "execution_time_seconds": 10.632431,
     "findings": [
       {
         "category_id": "P02",
@@ -694,7 +694,7 @@
               "mapping_scope": {
                 "filter": "FW-01-IN",
                 "node": "fw-01",
-                "snapshot": "reference"
+                "snapshot": "reference-v011"
               },
               "mapping_source": "snapshot_config_and_operational_rule_inventory",
               "mapping_status": "matched",
@@ -711,7 +711,7 @@
               "mapping_scope": {
                 "filter": "FW-02-IN",
                 "node": "fw-02",
-                "snapshot": "reference"
+                "snapshot": "reference-v011"
               },
               "mapping_source": "snapshot_config_and_operational_rule_inventory",
               "mapping_status": "matched",
@@ -834,7 +834,7 @@
         "status": "approved_requirement_verified"
       }
     ],
-    "snapshot": "reference",
+    "snapshot": "reference-v011",
     "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/reference",
     "snapshot_validation": {
       "config_file_count": 5,
@@ -1473,6 +1473,15 @@
             "case_id": "P06-incomplete-telemetry",
             "category_id": "P06",
             "detected_status": "unknown",
+            "detected_statuses": [
+              "unknown"
+            ],
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
             "matched": true,
             "reason": "Missing telemetry is not evidence of zero usage.",
             "rule_ids": [
@@ -1502,6 +1511,15 @@
             "case_id": "P07-approved-broad-exception",
             "category_id": "P07",
             "detected_status": "intentional_exception",
+            "detected_statuses": [
+              "intentional_exception"
+            ],
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
             "matched": true,
             "reason": "Broad access is explicitly approved for network administration.",
             "rule_ids": [
@@ -1911,6 +1929,15 @@
             "case_id": "P11-valid-temporary-rule",
             "category_id": "P11",
             "detected_status": "intentional_exception",
+            "detected_statuses": [
+              "intentional_exception"
+            ],
+            "engines": [
+              "mangle-go"
+            ],
+            "evidence_kinds": [
+              "mangle_edb_fact"
+            ],
             "matched": true,
             "reason": "Temporary access is in date and has an owner.",
             "rule_ids": [
@@ -2080,8 +2107,8 @@
               "fpi-custom-governance-check"
             ],
             "evidence_kinds": [
-              "rule_metadata",
-              "change_event"
+              "change_event",
+              "rule_metadata"
             ],
             "expected_status": "confirmed",
             "outcome": "exact_match",
@@ -2175,6 +2202,15 @@
         "case_id": "P07-approved-broad-exception",
         "category_id": "P07",
         "detected_status": "intentional_exception",
+        "detected_statuses": [
+          "intentional_exception"
+        ],
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
         "matched": true,
         "reason": "Broad access is explicitly approved for network administration.",
         "rule_ids": [
@@ -2185,6 +2221,15 @@
         "case_id": "P11-valid-temporary-rule",
         "category_id": "P11",
         "detected_status": "intentional_exception",
+        "detected_statuses": [
+          "intentional_exception"
+        ],
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
         "matched": true,
         "reason": "Temporary access is in date and has an owner.",
         "rule_ids": [
@@ -2192,7 +2237,7 @@
         ]
       }
     ],
-    "metric_basis": "stored_annotated_control_observations",
+    "metric_basis": "exact_entity_join_to_provided_findings",
     "metric_definitions": {
       "detection_only": "A positive control matches a confirmed or candidate result for its exact category/entity set. Unknown, exception, unavailable, and missing results do not satisfy positive detection. This score ignores confirmed/candidate status disagreement.",
       "entity_matching": "Exact category and complete unordered set of subject rule IDs. Subsets, supersets, and related/evidence-only IDs do not match. Rule IDs must be unique within the validated dataset.",
@@ -2475,6 +2520,7 @@
       }
     ],
     "note": "Report strict classification and detection-only scores together. A status disagreement remains an exact-classification error even when the issue was detected. Unknown and exception controls are separate. The 50-rule reference fixture is partial and small; these metrics are not production accuracy.",
+    "observed_finding_count": 253,
     "positive_control_count": 12,
     "positive_controls": [
       {
@@ -2723,8 +2769,8 @@
           "fpi-custom-governance-check"
         ],
         "evidence_kinds": [
-          "rule_metadata",
-          "change_event"
+          "change_event",
+          "rule_metadata"
         ],
         "expected_status": "confirmed",
         "outcome": "exact_match",
@@ -2743,6 +2789,15 @@
         "case_id": "P06-incomplete-telemetry",
         "category_id": "P06",
         "detected_status": "unknown",
+        "detected_statuses": [
+          "unknown"
+        ],
+        "engines": [
+          "mangle-go"
+        ],
+        "evidence_kinds": [
+          "mangle_edb_fact"
+        ],
         "matched": true,
         "reason": "Missing telemetry is not evidence of zero usage.",
         "rule_ids": [
@@ -2751,87 +2806,41 @@
       }
     ],
     "unknown_matched_count": 1,
-    "unknown_truth_count": 1
+    "unknown_truth_count": 1,
+    "unlabelled_finding_count": 236
   },
   "dataset_id": "reference",
+  "execution_provenance": {
+    "batfish_executed": true,
+    "dataset_assessment_date": "2026-12-04",
+    "engines_executed": [
+      "pybatfish",
+      "mangle-go",
+      "duckdb",
+      "opi",
+      "fpi-custom-governance-check"
+    ],
+    "executed_at": "2026-12-05T18:25:05Z",
+    "execution_mode": "fresh_engine_execution",
+    "new_engine_execution": true,
+    "note": "Fresh local engine execution against the supplied operational dataset and Batfish snapshot.",
+    "report_generated_at": "2026-12-05T18:25:05Z"
+  },
   "execution_timings_seconds": {
-    "aggregation_seconds": 0.000672,
-    "batfish_seconds": 10.254287,
-    "benchmark_seconds": 0.003025,
-    "custom_governance_seconds": 0.843729,
-    "duckdb_telemetry_seconds": 0.105483,
-    "ingestion_seconds": 0.237195,
-    "mangle_seconds": 0.749893,
-    "normalization_seconds": 0.01782,
-    "opi_seconds": 0.056349,
-    "summary_seconds": 0.01485,
-    "total_seconds": 12.345031,
-    "validation_seconds": 0.05839
+    "aggregation_seconds": 0.000958,
+    "batfish_seconds": 10.632431,
+    "benchmark_seconds": 0.002433,
+    "custom_governance_seconds": 0.906436,
+    "duckdb_telemetry_seconds": 0.094606,
+    "ingestion_seconds": 0.207847,
+    "mangle_seconds": 0.971189,
+    "normalization_seconds": 0.019976,
+    "opi_seconds": 0.053084,
+    "summary_seconds": 0.015005,
+    "total_seconds": 12.983218,
+    "validation_seconds": 0.076909
   },
   "input_directory": "../synthetic-firewall-enterprise/data/synthetic/reference",
-  "report_revision": {
-    "basis": "Archived engine evidence and the matching synthetic dataset/snapshot",
-    "evidence_corrections": {
-      "corrected_p10_findings": [
-        {
-          "finding_id": "FIND-P10-REF-R016-REF-R017",
-          "mappings": [
-            {
-              "mapping_scope": {
-                "filter": "FW-01-IN",
-                "node": "fw-01",
-                "snapshot": "reference"
-              },
-              "mapping_source": "snapshot_config_and_operational_rule_inventory",
-              "mapping_status": "matched",
-              "matched_rule_id": "REF-R001",
-              "matched_sequence_number": 10,
-              "policy_rule_id": "REF-R016"
-            },
-            {
-              "mapping_scope": {
-                "filter": "FW-02-IN",
-                "node": "fw-02",
-                "snapshot": "reference"
-              },
-              "mapping_source": "snapshot_config_and_operational_rule_inventory",
-              "mapping_status": "matched",
-              "matched_rule_id": "REF-R017",
-              "matched_sequence_number": 170,
-              "policy_rule_id": "REF-R017"
-            }
-          ]
-        }
-      ],
-      "method": "offline_saved_evidence_mapping",
-      "new_batfish_queries": 0,
-      "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/reference"
-    },
-    "new_engine_execution": false,
-    "note": "Offline report correction; saved engine statuses/timings describe the original run, not current backend availability. No new packet-space or process analysis was performed. Finding statuses and independent fixture truth are unchanged. Benchmark metrics were recalculated from archived annotated control outcomes; no new detector output was inferred for unannotated cases.",
-    "operational_file_sha256": {
-      "applications.csv": "6a08949e2234ac10f76a3689d078498bd6ba0dc407f7f718eb6f1394689052da",
-      "assets.csv": "853901b39acca3a7500b99a8e28c6b0e91fd83d2c9e97223fcafd5030ef17868",
-      "change_event_log.parquet": "94c26461fbccadc24df686ffb7795fed515b6fe81c6a2f76a82d55eff0041520",
-      "dataset_manifest.json": "a642ebc64f6ce903fc5627e3a21b8ee5b9c43d3a14f301694bf9ed5bf620b3a1",
-      "firewall_rules.csv": "749268b65e6399b564fae35bb52cf49dae3164ab519230b4dfa67159dfeed46a",
-      "firewalls.csv": "2fb3b980b320482f7233ac42c2fac3bb3c9c45f1de18d524d6f78474711b0065",
-      "network_topology.json": "7e7e584d8c843e7b60cf80d8aa8c255bdc7eae6bac0c15edccabe16237e59c59",
-      "network_zones.csv": "7e77d0c8e09ff4abac8f585736c716da31f938c0d27a4bd3960e08fe49156bee",
-      "rule_usage.parquet": "e86150bb8cb56f7b3c5f6d84558a9ab1442db4c7d36af96ac9dda7e622f2a695",
-      "security_policies.json": "bd2036b862db8bd2b5f9b11c094065d87a8bf9da5e9559070605aeaba21594d0"
-    },
-    "revision_date": "2026-12-05",
-    "snapshot_config_sha256": {
-      "FW-01.cfg": "5e2c7eb98150c0dba9ed4eceb43290dbbffb4e49f50099bd20e6f7e2f54fe95a",
-      "FW-02.cfg": "1ce99d1303b4efc28e720c667ce6d2d96eb4ebadf92816419d5d9db62c2e1c02",
-      "FW-03.cfg": "6fc5833bb967f505e4778a1ce6e31dd8fc72adaf2ba62b88ff11e0ef4eb0dd92",
-      "FW-04.cfg": "8c0dbd2f5fd03f633c8dd6006da59dfe4500e3ae40670f31e8ae2b44e4cb2a88",
-      "FW-05.cfg": "760f70f3d00dcfbddea143efe9e4e56e74ab2708460306ce0087039b22a3a570"
-    },
-    "source_assessment_date": "2026-12-04",
-    "source_assessment_sha256": "8b27306c868c2560c0cc79c212a7236bb7eb62a2cc6c81654ac5b85e055eb28c"
-  },
   "schema_version": "1.3",
   "summary": {
     "assessment_coverage": [
@@ -2911,7 +2920,7 @@
         "candidate": 1,
         "category_id": "P07",
         "confirmed": 0,
-        "detail": "Batfish searchFilters and default-deny shadowing detected broad permitted traffic; Mangle surfaced approved exceptions separately.",
+        "detail": "Python selected broad rules; Batfish supplied a matching permitted witness. This is a scope heuristic, not a comparison with complete business requirements. Mangle surfaced approved exceptions separately.",
         "engine": "pybatfish+policy-context; mangle-go",
         "execution_state": "executed",
         "finding_count": 2,
@@ -2935,7 +2944,7 @@
         "candidate": 0,
         "category_id": "P09",
         "confirmed": 1,
-        "detail": "Batfish end-to-end reachability and testFilters verified modeled zone-to-zone paths against trust-level segmentation policies.",
+        "detail": "Python applied a low-to-high zone-trust baseline; Batfish reachability and testFilters supplied a modeled forwarding witness. EXITS_NETWORK is a boundary result, not proof of destination host/service delivery or authoritative policy intent.",
         "engine": "pybatfish+policy-context",
         "execution_state": "executed",
         "finding_count": 1,
@@ -2985,7 +2994,7 @@
         "analysis_status": "parsed",
         "display_status": "Batfish snapshot parsed and verified.",
         "engine_id": "pybatfish",
-        "execution_time_seconds": 10.254287,
+        "execution_time_seconds": 10.632431,
         "name": "Batfish / Pybatfish",
         "scope": "Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10).",
         "status": "available",
@@ -2994,7 +3003,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "mangle-go",
-        "execution_time_seconds": 0.749893,
+        "execution_time_seconds": 0.971189,
         "name": "Google Mangle via codeberg.org/TauCeti/mangle-go",
         "scope": "Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs.",
         "status": "available",
@@ -3003,7 +3012,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "duckdb",
-        "execution_time_seconds": 0.105483,
+        "execution_time_seconds": 0.094606,
         "name": "DuckDB Telemetry Analytics",
         "scope": "SQL aggregation of rule usage telemetry completeness and zero-hit windows.",
         "status": "available",
@@ -3012,7 +3021,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "opi",
-        "execution_time_seconds": 0.056349,
+        "execution_time_seconds": 0.053084,
         "name": "Open Process Intelligence",
         "scope": "Change-request process discovery, variants, throughput, and bottlenecks.",
         "status": "available",
@@ -3021,7 +3030,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "fpi-custom-governance-check",
-        "execution_time_seconds": 0.843729,
+        "execution_time_seconds": 0.906436,
         "name": "FPI Custom Governance Checks",
         "scope": "Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata.",
         "status": "available",
@@ -3029,6 +3038,18 @@
       }
     ],
     "findings": {
+      "aggregation": {
+        "distinct_records": 253,
+        "firewall_associations": 254,
+        "multi_firewall_finding_ids": [
+          "FIND-P10-REF-R016-REF-R017"
+        ],
+        "multi_firewall_records": 1,
+        "note": "A record is counted once globally and once for each involved firewall. Firewall counts and category/status rule counts are not additive. Referenced rules include policy subjects and explicitly resolved effective matches; a reference is not proof of a defective rule. Unknowns and approved exceptions are assessment records, not confirmed defects.",
+        "records_without_firewall": [],
+        "severity_note": "Each referenced rule is assigned its highest confirmed/candidate severity within each domain. Rule/policy and governance domains can overlap.",
+        "unresolved_subject_ids": []
+      },
       "by_category": {
         "P01": {
           "candidate": 0,
@@ -3333,15 +3354,2609 @@
         "intentional_exception": 2,
         "unknown": 3
       },
+      "domain_counts": {
+        "governance": {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 224,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "total_records": 224,
+          "unique_referenced_rules": 49,
+          "unique_rules_by_highest_severity": {
+            "high": 49
+          },
+          "unique_rules_by_status": {
+            "candidate": 0,
+            "confirmed": 49,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "unique_subject_rules": 49
+        },
+        "rule_policy": {
+          "by_status": {
+            "candidate": 13,
+            "confirmed": 11,
+            "intentional_exception": 2,
+            "unknown": 3
+          },
+          "total_records": 29,
+          "unique_referenced_rules": 20,
+          "unique_rules_by_highest_severity": {
+            "critical": 1,
+            "high": 13,
+            "medium": 2
+          },
+          "unique_rules_by_status": {
+            "candidate": 10,
+            "confirmed": 13,
+            "intentional_exception": 2,
+            "unknown": 3
+          },
+          "unique_subject_rules": 20
+        }
+      },
+      "rule_summary": [
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 4,
+            "intentional_exception": 0,
+            "unknown": 1
+          },
+          "categories": [
+            "P01",
+            "P06",
+            "P10",
+            "P12"
+          ],
+          "finding_count": 5,
+          "finding_ids": [
+            "FIND-P01-REF-R001-REF-R002",
+            "FIND-P06-REF-R001",
+            "FIND-P10-REF-R016-REF-R017",
+            "GOV-OVERDUE-REVIEW-CHG-00351",
+            "GOV-STALE-REVIEW-REF-R001"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "effective_match",
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P01-REF-R001-REF-R002": [
+              "subject"
+            ],
+            "FIND-P06-REF-R001": [
+              "subject"
+            ],
+            "FIND-P10-REF-R016-REF-R017": [
+              "effective_match"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00351": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R001": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R001",
+          "rule_policy_categories": [
+            "P01",
+            "P06",
+            "P10"
+          ],
+          "rule_policy_record_count": 3
+        },
+        {
+          "by_status": {
+            "candidate": 2,
+            "confirmed": 9,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P01",
+            "P02",
+            "P03",
+            "P06",
+            "P12"
+          ],
+          "finding_count": 11,
+          "finding_ids": [
+            "FIND-P01-REF-R001-REF-R002",
+            "FIND-P02-REF-R002",
+            "FIND-P03-REF-R002",
+            "FIND-P06-REF-R002",
+            "GOV-MISSING-APPROVAL-CHG-00052",
+            "GOV-MISSING-APPROVAL-CHG-00152",
+            "GOV-MISSING-APPROVAL-CHG-00252",
+            "GOV-MISSING-APPROVAL-CHG-00352",
+            "GOV-MISSING-APPROVAL-CHG-00452",
+            "GOV-OVERDUE-REVIEW-CHG-00252",
+            "GOV-STALE-REVIEW-REF-R002"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P01-REF-R001-REF-R002": [
+              "subject"
+            ],
+            "FIND-P02-REF-R002": [
+              "subject"
+            ],
+            "FIND-P03-REF-R002": [
+              "subject"
+            ],
+            "FIND-P06-REF-R002": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00052": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00152": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00252": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00352": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00452": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00252": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R002": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R002",
+          "rule_policy_categories": [
+            "P01",
+            "P02",
+            "P03",
+            "P06"
+          ],
+          "rule_policy_record_count": 4
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00153",
+            "GOV-STALE-REVIEW-REF-R003"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00153": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R003": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R003",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 2,
+            "confirmed": 8,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P02",
+            "P03",
+            "P06",
+            "P12"
+          ],
+          "finding_count": 10,
+          "finding_ids": [
+            "FIND-P02-REF-R004",
+            "FIND-P03-REF-R004",
+            "FIND-P06-REF-R004",
+            "GOV-MISSING-APPROVAL-CHG-00004",
+            "GOV-MISSING-APPROVAL-CHG-00104",
+            "GOV-MISSING-APPROVAL-CHG-00204",
+            "GOV-MISSING-APPROVAL-CHG-00304",
+            "GOV-MISSING-APPROVAL-CHG-00404",
+            "GOV-OVERDUE-REVIEW-CHG-00054",
+            "GOV-STALE-REVIEW-REF-R004"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P02-REF-R004": [
+              "subject"
+            ],
+            "FIND-P03-REF-R004": [
+              "subject"
+            ],
+            "FIND-P06-REF-R004": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00004": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00104": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00204": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00304": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00404": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00054": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R004": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R004",
+          "rule_policy_categories": [
+            "P02",
+            "P03",
+            "P06"
+          ],
+          "rule_policy_record_count": 3
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 1,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 1,
+          "finding_ids": [
+            "GOV-STALE-REVIEW-REF-R005"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 1,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-STALE-REVIEW-REF-R005": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R005",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 2,
+            "confirmed": 8,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P02",
+            "P03",
+            "P06",
+            "P12"
+          ],
+          "finding_count": 10,
+          "finding_ids": [
+            "FIND-P02-REF-R006",
+            "FIND-P03-REF-R006",
+            "FIND-P06-REF-R006",
+            "GOV-MISSING-APPROVAL-CHG-00056",
+            "GOV-MISSING-APPROVAL-CHG-00156",
+            "GOV-MISSING-APPROVAL-CHG-00256",
+            "GOV-MISSING-APPROVAL-CHG-00356",
+            "GOV-MISSING-APPROVAL-CHG-00456",
+            "GOV-OVERDUE-REVIEW-CHG-00306",
+            "GOV-STALE-REVIEW-REF-R006"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P02-REF-R006": [
+              "subject"
+            ],
+            "FIND-P03-REF-R006": [
+              "subject"
+            ],
+            "FIND-P06-REF-R006": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00056": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00156": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00256": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00356": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00456": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00306": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R006": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R006",
+          "rule_policy_categories": [
+            "P02",
+            "P03",
+            "P06"
+          ],
+          "rule_policy_record_count": 3
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 3,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P05",
+            "P12"
+          ],
+          "finding_count": 3,
+          "finding_ids": [
+            "FIND-P05-REF-R007-REF-R008",
+            "GOV-OVERDUE-REVIEW-CHG-00207",
+            "GOV-STALE-REVIEW-REF-R007"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P05-REF-R007-REF-R008": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00207": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R007": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R007",
+          "rule_policy_categories": [
+            "P05"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 1,
+            "confirmed": 8,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P04",
+            "P05",
+            "P12"
+          ],
+          "finding_count": 9,
+          "finding_ids": [
+            "FIND-P04-REF-R008",
+            "FIND-P05-REF-R007-REF-R008",
+            "GOV-MISSING-APPROVAL-CHG-00008",
+            "GOV-MISSING-APPROVAL-CHG-00108",
+            "GOV-MISSING-APPROVAL-CHG-00208",
+            "GOV-MISSING-APPROVAL-CHG-00308",
+            "GOV-MISSING-APPROVAL-CHG-00408",
+            "GOV-OVERDUE-REVIEW-CHG-00108",
+            "GOV-STALE-REVIEW-REF-R008"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P04-REF-R008": [
+              "subject"
+            ],
+            "FIND-P05-REF-R007-REF-R008": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00008": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00108": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00208": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00308": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00408": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00108": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R008": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R008",
+          "rule_policy_categories": [
+            "P04",
+            "P05"
+          ],
+          "rule_policy_record_count": 2
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 3,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P05",
+            "P12"
+          ],
+          "finding_count": 3,
+          "finding_ids": [
+            "FIND-P05-REF-R009-REF-R010",
+            "GOV-OVERDUE-REVIEW-CHG-00459",
+            "GOV-STALE-REVIEW-REF-R009"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P05-REF-R009-REF-R010": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00459": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R009": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R009",
+          "rule_policy_categories": [
+            "P05"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 1,
+            "confirmed": 8,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P04",
+            "P05",
+            "P12"
+          ],
+          "finding_count": 9,
+          "finding_ids": [
+            "FIND-P04-REF-R010",
+            "FIND-P05-REF-R009-REF-R010",
+            "GOV-MISSING-APPROVAL-CHG-00060",
+            "GOV-MISSING-APPROVAL-CHG-00160",
+            "GOV-MISSING-APPROVAL-CHG-00260",
+            "GOV-MISSING-APPROVAL-CHG-00360",
+            "GOV-MISSING-APPROVAL-CHG-00460",
+            "GOV-OVERDUE-REVIEW-CHG-00360",
+            "GOV-STALE-REVIEW-REF-R010"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P04-REF-R010": [
+              "subject"
+            ],
+            "FIND-P05-REF-R009-REF-R010": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00060": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00160": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00260": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00360": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00460": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00360": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R010": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R010",
+          "rule_policy_categories": [
+            "P04",
+            "P05"
+          ],
+          "rule_policy_record_count": 2
+        },
+        {
+          "by_status": {
+            "candidate": 1,
+            "confirmed": 1,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P06",
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "FIND-P06-REF-R011",
+            "GOV-STALE-REVIEW-REF-R011"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 1,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "medium",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P06-REF-R011": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R011": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R011",
+          "rule_policy_categories": [
+            "P06"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 1,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P07",
+            "P12"
+          ],
+          "finding_count": 8,
+          "finding_ids": [
+            "FIND-P07-REF-R012",
+            "GOV-MISSING-APPROVAL-CHG-00012",
+            "GOV-MISSING-APPROVAL-CHG-00112",
+            "GOV-MISSING-APPROVAL-CHG-00212",
+            "GOV-MISSING-APPROVAL-CHG-00312",
+            "GOV-MISSING-APPROVAL-CHG-00412",
+            "GOV-OVERDUE-REVIEW-CHG-00162",
+            "GOV-STALE-REVIEW-REF-R012"
+          ],
+          "firewall_id": "FW-05",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P07-REF-R012": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00012": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00112": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00212": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00312": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00412": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00162": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R012": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R012",
+          "rule_policy_categories": [
+            "P07"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 1,
+            "unknown": 0
+          },
+          "categories": [
+            "P07",
+            "P12"
+          ],
+          "finding_count": 3,
+          "finding_ids": [
+            "EXCEPTION-REF-R013",
+            "GOV-OVERDUE-REVIEW-CHG-00063",
+            "GOV-STALE-REVIEW-REF-R013"
+          ],
+          "firewall_id": "FW-02",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "EXCEPTION-REF-R013": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00063": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R013": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R013",
+          "rule_policy_categories": [
+            "P07"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 1,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P08",
+            "P12"
+          ],
+          "finding_count": 8,
+          "finding_ids": [
+            "FIND-P08-REF-R014",
+            "GOV-MISSING-APPROVAL-CHG-00064",
+            "GOV-MISSING-APPROVAL-CHG-00164",
+            "GOV-MISSING-APPROVAL-CHG-00264",
+            "GOV-MISSING-APPROVAL-CHG-00364",
+            "GOV-MISSING-APPROVAL-CHG-00464",
+            "GOV-OVERDUE-REVIEW-CHG-00414",
+            "GOV-STALE-REVIEW-REF-R014"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "medium",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P08-REF-R014": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00064": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00164": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00264": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00364": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00464": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00414": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R014": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R014",
+          "rule_policy_categories": [
+            "P08"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 3,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P09",
+            "P12"
+          ],
+          "finding_count": 3,
+          "finding_ids": [
+            "FIND-P09-REF-R015",
+            "GOV-OVERDUE-REVIEW-CHG-00315",
+            "GOV-STALE-REVIEW-REF-R015"
+          ],
+          "firewall_id": "FW-02",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "critical",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P09-REF-R015": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00315": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R015": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R015",
+          "rule_policy_categories": [
+            "P09"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 1,
+            "confirmed": 9,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P02",
+            "P03",
+            "P10",
+            "P12"
+          ],
+          "finding_count": 10,
+          "finding_ids": [
+            "FIND-P02-REF-R016",
+            "FIND-P03-REF-R016",
+            "FIND-P10-REF-R016-REF-R017",
+            "GOV-MISSING-APPROVAL-CHG-00016",
+            "GOV-MISSING-APPROVAL-CHG-00116",
+            "GOV-MISSING-APPROVAL-CHG-00216",
+            "GOV-MISSING-APPROVAL-CHG-00316",
+            "GOV-MISSING-APPROVAL-CHG-00416",
+            "GOV-OVERDUE-REVIEW-CHG-00216",
+            "GOV-STALE-REVIEW-REF-R016"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "policy_subject",
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P02-REF-R016": [
+              "subject"
+            ],
+            "FIND-P03-REF-R016": [
+              "subject"
+            ],
+            "FIND-P10-REF-R016-REF-R017": [
+              "policy_subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00016": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00116": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00216": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00316": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00416": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00216": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R016": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R016",
+          "rule_policy_categories": [
+            "P02",
+            "P03",
+            "P10"
+          ],
+          "rule_policy_record_count": 3
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P10",
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "FIND-P10-REF-R016-REF-R017",
+            "GOV-STALE-REVIEW-REF-R017"
+          ],
+          "firewall_id": "FW-02",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 1,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "effective_match",
+            "policy_subject",
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P10-REF-R016-REF-R017": [
+              "policy_subject",
+              "effective_match"
+            ],
+            "GOV-STALE-REVIEW-REF-R017": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R017",
+          "rule_policy_categories": [
+            "P10"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 9,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P11",
+            "P12"
+          ],
+          "finding_count": 9,
+          "finding_ids": [
+            "FIND-P11-REF-R018",
+            "GOV-MISSING-APPROVAL-CHG-00068",
+            "GOV-MISSING-APPROVAL-CHG-00168",
+            "GOV-MISSING-APPROVAL-CHG-00268",
+            "GOV-MISSING-APPROVAL-CHG-00368",
+            "GOV-MISSING-APPROVAL-CHG-00468",
+            "GOV-OVERDUE-REVIEW-CHG-00018",
+            "GOV-OVERDUE-REVIEW-CHG-00468",
+            "GOV-STALE-REVIEW-REF-R018"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 8,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P11-REF-R018": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00068": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00168": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00268": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00368": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00468": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00018": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00468": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R018": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R018",
+          "rule_policy_categories": [
+            "P11"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 3,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 3,
+          "finding_ids": [
+            "GOV-MISSING-METADATA-REF-R019",
+            "GOV-OVERDUE-REVIEW-CHG-00369",
+            "GOV-STALE-REVIEW-REF-R019"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 3,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-METADATA-REF-R019": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00369": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R019": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R019",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00020",
+            "GOV-MISSING-APPROVAL-CHG-00120",
+            "GOV-MISSING-APPROVAL-CHG-00220",
+            "GOV-MISSING-APPROVAL-CHG-00320",
+            "GOV-MISSING-APPROVAL-CHG-00420",
+            "GOV-OVERDUE-REVIEW-CHG-00270",
+            "GOV-STALE-REVIEW-REF-R020"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00020": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00120": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00220": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00320": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00420": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00270": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R020": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R020",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00171",
+            "GOV-STALE-REVIEW-REF-R021"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00171": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R021": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R021",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00072",
+            "GOV-MISSING-APPROVAL-CHG-00172",
+            "GOV-MISSING-APPROVAL-CHG-00272",
+            "GOV-MISSING-APPROVAL-CHG-00372",
+            "GOV-MISSING-APPROVAL-CHG-00472",
+            "GOV-OVERDUE-REVIEW-CHG-00072",
+            "GOV-STALE-REVIEW-REF-R022"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00072": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00172": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00272": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00372": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00472": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00072": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R022": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R022",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00423",
+            "GOV-STALE-REVIEW-REF-R023"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00423": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R023": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R023",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00024",
+            "GOV-MISSING-APPROVAL-CHG-00124",
+            "GOV-MISSING-APPROVAL-CHG-00224",
+            "GOV-MISSING-APPROVAL-CHG-00324",
+            "GOV-MISSING-APPROVAL-CHG-00424",
+            "GOV-OVERDUE-REVIEW-CHG-00324",
+            "GOV-STALE-REVIEW-REF-R024"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00024": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00124": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00224": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00324": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00424": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00324": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R024": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R024",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 1,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 1,
+          "finding_ids": [
+            "GOV-STALE-REVIEW-REF-R025"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 1,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-STALE-REVIEW-REF-R025": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R025",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00076",
+            "GOV-MISSING-APPROVAL-CHG-00176",
+            "GOV-MISSING-APPROVAL-CHG-00276",
+            "GOV-MISSING-APPROVAL-CHG-00376",
+            "GOV-MISSING-APPROVAL-CHG-00476",
+            "GOV-OVERDUE-REVIEW-CHG-00126",
+            "GOV-STALE-REVIEW-REF-R026"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00076": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00176": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00276": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00376": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00476": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00126": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R026": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R026",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 1,
+            "confirmed": 4,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P02",
+            "P03",
+            "P12"
+          ],
+          "finding_count": 5,
+          "finding_ids": [
+            "FIND-P02-REF-R027",
+            "FIND-P03-REF-R027",
+            "GOV-OVERDUE-REVIEW-CHG-00027",
+            "GOV-OVERDUE-REVIEW-CHG-00477",
+            "GOV-STALE-REVIEW-REF-R027"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 3,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": "high",
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P02-REF-R027": [
+              "subject"
+            ],
+            "FIND-P03-REF-R027": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00027": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00477": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R027": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R027",
+          "rule_policy_categories": [
+            "P02",
+            "P03"
+          ],
+          "rule_policy_record_count": 2
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 1
+          },
+          "categories": [
+            "P06",
+            "P12"
+          ],
+          "finding_count": 8,
+          "finding_ids": [
+            "FIND-P06-REF-R028",
+            "GOV-MISSING-APPROVAL-CHG-00028",
+            "GOV-MISSING-APPROVAL-CHG-00128",
+            "GOV-MISSING-APPROVAL-CHG-00228",
+            "GOV-MISSING-APPROVAL-CHG-00328",
+            "GOV-MISSING-APPROVAL-CHG-00428",
+            "GOV-OVERDUE-REVIEW-CHG-00378",
+            "GOV-STALE-REVIEW-REF-R028"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P06-REF-R028": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00028": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00128": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00228": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00328": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00428": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00378": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R028": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R028",
+          "rule_policy_categories": [
+            "P06"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00279",
+            "GOV-STALE-REVIEW-REF-R029"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00279": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R029": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R029",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 1
+          },
+          "categories": [
+            "P06",
+            "P12"
+          ],
+          "finding_count": 8,
+          "finding_ids": [
+            "FIND-P06-REF-R030",
+            "GOV-MISSING-APPROVAL-CHG-00080",
+            "GOV-MISSING-APPROVAL-CHG-00180",
+            "GOV-MISSING-APPROVAL-CHG-00280",
+            "GOV-MISSING-APPROVAL-CHG-00380",
+            "GOV-MISSING-APPROVAL-CHG-00480",
+            "GOV-OVERDUE-REVIEW-CHG-00180",
+            "GOV-STALE-REVIEW-REF-R030"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "FIND-P06-REF-R030": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00080": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00180": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00280": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00380": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00480": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00180": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R030": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R030",
+          "rule_policy_categories": [
+            "P06"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00081",
+            "GOV-STALE-REVIEW-REF-R031"
+          ],
+          "firewall_id": "FW-03",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00081": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R031": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R031",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00032",
+            "GOV-MISSING-APPROVAL-CHG-00132",
+            "GOV-MISSING-APPROVAL-CHG-00232",
+            "GOV-MISSING-APPROVAL-CHG-00332",
+            "GOV-MISSING-APPROVAL-CHG-00432",
+            "GOV-OVERDUE-REVIEW-CHG-00432",
+            "GOV-STALE-REVIEW-REF-R032"
+          ],
+          "firewall_id": "FW-04",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00032": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00132": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00232": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00332": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00432": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00432": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R032": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R032",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00333",
+            "GOV-STALE-REVIEW-REF-R033"
+          ],
+          "firewall_id": "FW-02",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00333": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R033": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R033",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 1,
+            "unknown": 0
+          },
+          "categories": [
+            "P11",
+            "P12"
+          ],
+          "finding_count": 8,
+          "finding_ids": [
+            "EXCEPTION-P11-REF-R034",
+            "GOV-MISSING-APPROVAL-CHG-00084",
+            "GOV-MISSING-APPROVAL-CHG-00184",
+            "GOV-MISSING-APPROVAL-CHG-00284",
+            "GOV-MISSING-APPROVAL-CHG-00384",
+            "GOV-MISSING-APPROVAL-CHG-00484",
+            "GOV-OVERDUE-REVIEW-CHG-00234",
+            "GOV-STALE-REVIEW-REF-R034"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "EXCEPTION-P11-REF-R034": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00084": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00184": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00284": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00384": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00484": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00234": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R034": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R034",
+          "rule_policy_categories": [
+            "P11"
+          ],
+          "rule_policy_record_count": 1
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 8,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 8,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00036",
+            "GOV-MISSING-APPROVAL-CHG-00136",
+            "GOV-MISSING-APPROVAL-CHG-00236",
+            "GOV-MISSING-APPROVAL-CHG-00336",
+            "GOV-MISSING-APPROVAL-CHG-00436",
+            "GOV-OVERDUE-REVIEW-CHG-00036",
+            "GOV-OVERDUE-REVIEW-CHG-00486",
+            "GOV-STALE-REVIEW-REF-R036"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 8,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00036": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00136": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00236": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00336": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00436": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00036": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00486": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R036": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R036",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00387",
+            "GOV-STALE-REVIEW-REF-R037"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00387": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R037": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R037",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00088",
+            "GOV-MISSING-APPROVAL-CHG-00188",
+            "GOV-MISSING-APPROVAL-CHG-00288",
+            "GOV-MISSING-APPROVAL-CHG-00388",
+            "GOV-MISSING-APPROVAL-CHG-00488",
+            "GOV-OVERDUE-REVIEW-CHG-00288",
+            "GOV-STALE-REVIEW-REF-R038"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00088": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00188": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00288": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00388": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00488": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00288": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R038": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R038",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00189",
+            "GOV-STALE-REVIEW-REF-R039"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00189": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R039": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R039",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00040",
+            "GOV-MISSING-APPROVAL-CHG-00140",
+            "GOV-MISSING-APPROVAL-CHG-00240",
+            "GOV-MISSING-APPROVAL-CHG-00340",
+            "GOV-MISSING-APPROVAL-CHG-00440",
+            "GOV-OVERDUE-REVIEW-CHG-00090",
+            "GOV-STALE-REVIEW-REF-R040"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00040": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00140": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00240": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00340": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00440": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00090": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R040": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R040",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00441",
+            "GOV-STALE-REVIEW-REF-R041"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00441": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R041": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R041",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00092",
+            "GOV-MISSING-APPROVAL-CHG-00192",
+            "GOV-MISSING-APPROVAL-CHG-00292",
+            "GOV-MISSING-APPROVAL-CHG-00392",
+            "GOV-MISSING-APPROVAL-CHG-00492",
+            "GOV-OVERDUE-REVIEW-CHG-00342",
+            "GOV-STALE-REVIEW-REF-R042"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00092": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00192": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00292": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00392": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00492": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00342": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R042": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R042",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00243",
+            "GOV-STALE-REVIEW-REF-R043"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00243": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R043": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R043",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00044",
+            "GOV-MISSING-APPROVAL-CHG-00144",
+            "GOV-MISSING-APPROVAL-CHG-00244",
+            "GOV-MISSING-APPROVAL-CHG-00344",
+            "GOV-MISSING-APPROVAL-CHG-00444",
+            "GOV-OVERDUE-REVIEW-CHG-00144",
+            "GOV-STALE-REVIEW-REF-R044"
+          ],
+          "firewall_id": "FW-01",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00044": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00144": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00244": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00344": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00444": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00144": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R044": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R044",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 3,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 3,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00045",
+            "GOV-OVERDUE-REVIEW-CHG-00495",
+            "GOV-STALE-REVIEW-REF-R045"
+          ],
+          "firewall_id": "FW-02",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 3,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00045": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00495": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R045": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R045",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00096",
+            "GOV-MISSING-APPROVAL-CHG-00196",
+            "GOV-MISSING-APPROVAL-CHG-00296",
+            "GOV-MISSING-APPROVAL-CHG-00396",
+            "GOV-MISSING-APPROVAL-CHG-00496",
+            "GOV-OVERDUE-REVIEW-CHG-00396",
+            "GOV-STALE-REVIEW-REF-R046"
+          ],
+          "firewall_id": "FW-02",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00096": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00196": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00296": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00396": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00496": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00396": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R046": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R046",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00297",
+            "GOV-STALE-REVIEW-REF-R047"
+          ],
+          "firewall_id": "FW-03",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00297": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R047": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R047",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00048",
+            "GOV-MISSING-APPROVAL-CHG-00148",
+            "GOV-MISSING-APPROVAL-CHG-00248",
+            "GOV-MISSING-APPROVAL-CHG-00348",
+            "GOV-MISSING-APPROVAL-CHG-00448",
+            "GOV-OVERDUE-REVIEW-CHG-00198",
+            "GOV-STALE-REVIEW-REF-R048"
+          ],
+          "firewall_id": "FW-03",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00048": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00148": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00248": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00348": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00448": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00198": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R048": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R048",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 2,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 2,
+          "finding_ids": [
+            "GOV-OVERDUE-REVIEW-CHG-00099",
+            "GOV-STALE-REVIEW-REF-R049"
+          ],
+          "firewall_id": "FW-04",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 2,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-OVERDUE-REVIEW-CHG-00099": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R049": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R049",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        },
+        {
+          "by_status": {
+            "candidate": 0,
+            "confirmed": 7,
+            "intentional_exception": 0,
+            "unknown": 0
+          },
+          "categories": [
+            "P12"
+          ],
+          "finding_count": 7,
+          "finding_ids": [
+            "GOV-MISSING-APPROVAL-CHG-00100",
+            "GOV-MISSING-APPROVAL-CHG-00200",
+            "GOV-MISSING-APPROVAL-CHG-00300",
+            "GOV-MISSING-APPROVAL-CHG-00400",
+            "GOV-MISSING-APPROVAL-CHG-00500",
+            "GOV-OVERDUE-REVIEW-CHG-00450",
+            "GOV-STALE-REVIEW-REF-R050"
+          ],
+          "firewall_id": "FW-04",
+          "governance_categories": [
+            "P12"
+          ],
+          "governance_record_count": 7,
+          "highest_governance_severity": "high",
+          "highest_rule_policy_severity": null,
+          "roles": [
+            "subject"
+          ],
+          "roles_by_finding": {
+            "GOV-MISSING-APPROVAL-CHG-00100": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00200": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00300": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00400": [
+              "subject"
+            ],
+            "GOV-MISSING-APPROVAL-CHG-00500": [
+              "subject"
+            ],
+            "GOV-OVERDUE-REVIEW-CHG-00450": [
+              "subject"
+            ],
+            "GOV-STALE-REVIEW-REF-R050": [
+              "subject"
+            ]
+          },
+          "rule_id": "REF-R050",
+          "rule_policy_categories": [],
+          "rule_policy_record_count": 0
+        }
+      ],
       "total_findings": 253,
       "unique_affected_rules": 49,
+      "unique_referenced_rules": 49,
       "unique_rules_by_status": {
         "candidate": 10,
         "confirmed": 49,
         "intentional_exception": 2,
         "unknown": 3
       },
-      "unique_rules_confirmed_or_candidate": 49
+      "unique_rules_confirmed_or_candidate": 49,
+      "unique_subject_rules": 49
     },
     "governance": {
       "by_reason": {
@@ -3410,7 +6025,8 @@
       "rules_referencing_retired_applications": [
         "REF-R014"
       ],
-      "rules_referencing_retired_applications_count": 1
+      "rules_referencing_retired_applications_count": 1,
+      "usage_interpretation": "Hits are historical observations for rules linked to retired inventory entries. The available inventory has no retirement effective date to compare with them. They do not prove current application activity or safe removal."
     },
     "temporary_rules": {
       "active_in_date_count": 1,
@@ -3480,7 +6096,7 @@
       ],
       "complete_records": 17845,
       "engine": "DuckDB",
-      "execution_time_seconds": 0.105483,
+      "execution_time_seconds": 0.094606,
       "missing_records": 405,
       "observation_days": 365,
       "record_completeness_pct": 97.78,
@@ -3502,10 +6118,10 @@
     }
   },
   "timing_interpretation": {
-    "component_seconds": 12.009741,
-    "note": "The five component timers are sequential, not nested. Wall-clock time also includes ingestion, validation, normalization, aggregation, summary, optional benchmarking and uninstrumented orchestration/serialization overhead. Report rendering is outside the assessment timer. These are saved-run timings.",
-    "other_instrumented_pipeline_seconds": 0.331952,
-    "remaining_overhead_seconds": 0.003338,
-    "wall_clock_seconds": 12.345031
+    "component_seconds": 12.657746,
+    "note": "The five component timers are sequential, not nested. Wall-clock time also includes ingestion, validation, normalization, aggregation, summary, optional benchmarking and uninstrumented orchestration/serialization overhead. Report rendering is outside the assessment timer. Timings were recorded during this assessment execution.",
+    "other_instrumented_pipeline_seconds": 0.323128,
+    "remaining_overhead_seconds": 0.002344,
+    "wall_clock_seconds": 12.983218
   }
 }

@@ -676,14 +676,16 @@ def test_dashboard_data_preparation_and_plotly_builders(tmp_path: Path) -> None:
     assert list(findings_df.columns) == [
         "ID",
         "Cat",
+        "Category",
         "Status",
         "Severity",
         "Rules",
         "FW",
         "Action",
         "Engine",
-        "Proof",
+        "Evidence",
     ]
+    assert set(findings_df["Evidence"]) == {"Mangle proof", "Change-log event"}
     filtered_f = filter_findings(
         report["findings"],
         categories=["P08"],

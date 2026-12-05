@@ -2,12 +2,13 @@
 
 > **Synthetic Enterprise Notice:** This report assesses the synthetic dataset for **Nexora GmbH**, a **fictional enterprise** maintained in the independent `synthetic-firewall-enterprise` repository. All firewalls, network configurations, telemetry, and change-management logs are synthetic. This is a read-only assessment; no firewall configurations were modified and no production systems were accessed. **Priorities describe simulated scenarios, not findings about a real organization.** **No accuracy claim is made for unlabeled enterprise records.**
 
-Reporting correction: **2026-12-05**. Recomputed from saved evidence; engine statuses and timings describe the original assessment. No new Batfish scan was performed.
-
 ## 1. Executive Summary
 
 - **Dataset ID:** `enterprise` (synthetic: `True`)
-- **Assessment Date:** `2026-12-04`
+- **Dataset Assessment Date:** `2026-12-04`
+- **Execution Provenance:** `fresh_engine_execution` — Fresh local engine execution
+- **Engine Execution Timestamp (UTC):** `2026-12-05T18:25:48Z`
+- **Report Generated Timestamp (UTC):** `2026-12-05T18:25:48Z`
 - **Category Coverage:** **12 / 12** problem categories genuinely evaluated.
 - **Scope Assessed:** **5 firewalls**, **800 firewall rules** (800 enabled, 0 disabled, 2 temporary), **8 network zones**, **25 applications**, **150 assets**, **292,000 daily usage records**, and **500 change requests** (2,037 events).
 - **Rule/policy assessment (P01–P11):** 85 records: **11 confirmed**, **43 candidate**, 29 unknown and 2 exceptions.
@@ -15,8 +16,8 @@ Reporting correction: **2026-12-05**. Recomputed from saved evidence; engine sta
 - **Combined assessment records:** 1,060, referencing 799 unique subject rules. Governance records dominate this count; it is not the number of packet-filtering defects. A rule can be referenced in several categories. Unknowns and approved exceptions are separate from defects.
 - **Unique-rule register:** [rule_summary.csv](rule_summary.csv) lists each referenced rule once with its categories, record counts and evidence roles.
 - **Usage Telemetry Completeness (DuckDB):** **99.68%** complete (291,075 / 292,000); **771 / 800** rules (96.38%) have full 365-day coverage.
-- **Batfish Packet-Space & Reachability Status:** Completed in saved run (`Batfish 2026.08.27.3685`): 5 device configs parsed (`PASSED`), 0 init issues, 0 parse warnings, 10 Layer 3 edges, 141 routes.
-- **Total Pipeline Execution Time:** 15.343 s.
+- **Batfish Packet-Space & Reachability Status:** Batfish execution: completed (`Batfish 2026.08.27.3685`): 5 device configs parsed (`PASSED`), 0 init issues, 0 parse warnings, 10 Layer 3 edges, 141 routes.
+- **Total Pipeline Execution Time:** 14.853 s.
 
 ## 2. Scope, Architecture, and Engine Attribution
 
@@ -25,22 +26,22 @@ Reporting correction: **2026-12-05**. Recomputed from saved evidence; engine sta
 3. **Go + Google Mangle (`codeberg.org/TauCeti/mangle-go` v0.7.0):** Declarative policy reasoning with extensional provenance proofs for P01, P06, P08, P11, and approved exceptions.
 4. **Open Process Intelligence (`open-process-intelligence` v0.1.0):** Directly-follows process discovery, variants, case throughput, and potential bottleneck transitions.
 5. **FPI Custom Governance Checks (`fpi-custom-governance-check`):** Separate deterministic checks for P12 (unapproved implementations, review SLA > 30 d, review interval > 180 d, missing owner/justification).
-6. **Supplementary policy logic:** Python selects broad-access candidates for P07, applies a low-to-high-trust baseline for P09, and links shared policy subjects for P10. These components collaborate; they are not independent validators. See [policy-context-checks.md](../../docs/policy-context-checks.md). P09's saved trace exits the modeled network toward Database; it does not establish host/service delivery.
+6. **Supplementary policy logic:** Python selects broad-access candidates for P07, applies a low-to-high-trust baseline for P09, and links shared policy subjects for P10. These components collaborate; they are not independent validators. See [policy-context-checks.md](../../docs/policy-context-checks.md). The P09 trace exits the modeled network toward Database; it does not establish host/service delivery.
 7. **Ground-Truth Isolation:** Detection engines never read `*_expected_findings.json`; ground truth is loaded solely by `fpi.benchmarking.compare` when `--benchmark` is passed.
 
 ## 3. Engine Availability, Execution Time, and Coverage Matrix
 
 ### Engine Availability and Runtime
 
-| Engine | Version | Status | Analysis Status | Runtime | Scope |
+| Engine | Version | Execution status | Analysis Status | Runtime | Scope |
 |---|---|---|---|---:|---|
-| Batfish / Pybatfish (`pybatfish`) | `2026.08.27.3685` | Batfish snapshot parsed and verified. | `parsed` | 11.059 s | Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10). |
-| Google Mangle via codeberg.org/TauCeti/mangle-go (`mangle-go`) | `0.7.0` | available | `completed` | 2.093 s | Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs. |
-| DuckDB Telemetry Analytics (`duckdb`) | `2.0.1` | available | `completed` | 0.101 s | SQL aggregation of rule usage telemetry completeness and zero-hit windows. |
-| Open Process Intelligence (`opi`) | `0.1.0` | available | `completed` | 0.067 s | Change-request process discovery, variants, throughput, and bottlenecks. |
-| FPI Custom Governance Checks (`fpi-custom-governance-check`) | `1.0` | available | `completed` | 0.926 s | Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata. |
+| Batfish / Pybatfish (`pybatfish`) | `2026.08.27.3685` | Batfish snapshot parsed and verified. | `parsed` | 11.126 s | Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10). |
+| Google Mangle via codeberg.org/TauCeti/mangle-go (`mangle-go`) | `0.7.0` | available | `completed` | 1.644 s | Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs. |
+| DuckDB Telemetry Analytics (`duckdb`) | `2.0.1` | available | `completed` | 0.102 s | SQL aggregation of rule usage telemetry completeness and zero-hit windows. |
+| Open Process Intelligence (`opi`) | `0.1.0` | available | `completed` | 0.059 s | Change-request process discovery, variants, throughput, and bottlenecks. |
+| FPI Custom Governance Checks (`fpi-custom-governance-check`) | `1.0` | available | `completed` | 0.747 s | Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata. |
 
-Listed components total 14.246 s; pipeline wall-clock is 15.343 s. The remaining 1.096 s covers work outside component timers, including ingestion, normalization, aggregation and orchestration. Saved timings describe the original run; report correction does not imply a new scan.
+Listed components total 13.679 s; pipeline wall-clock is 14.853 s. The remaining 1.174 s covers work outside component timers, including ingestion, normalization, aggregation and orchestration. Timings were recorded during this assessment execution; report rendering is outside the assessment timer.
 
 ### Assessment Coverage Matrix (P01–P12)
 
@@ -65,7 +66,7 @@ Listed components total 14.246 s; pipeline wall-clock is 15.343 s. The remaining
 - **Analysis Status:** `parsed`
 - **Questions Executed:** `fileParseStatus, initIssues, parseWarning, viConversionWarning, interfaceProperties, layer3Edges, routes, filterLineReachability, compareFilters, findMatchingFilterLines, searchFilters, reachability, testFilters`
 - **Diagnostics:** `5` files parsed (`PASSED`), `0` init issues, `0` parse warnings, `0` conversion warnings, `28` interfaces, `10` Layer 3 edges, `141` routes.
-- **P02 Differential `compareFilters`:** `{'candidates_tested': 5, 'differing_flow_rows': 0, 'executed': True}`
+- **P02 Differential `compareFilters`:** `{'executed': True, 'candidates_tested': 5, 'differing_flow_rows': 0}`
 
 #### Batfish Modeled Segmentation Reachability Checks
 
@@ -135,7 +136,7 @@ Device counts are not additive: a cross-firewall record appears under every invo
 
 ## 5. Process Intelligence (Genuine OPI Results)
 
-- **Engine:** Open Process Intelligence `v0.1.0` (0.067 s) | **Cases:** 500 | **Events:** 2,037
+- **Engine:** Open Process Intelligence `v0.1.0` (0.059 s) | **Cases:** 500 | **Events:** 2,037
 - **Throughput:** Mean **13.88 d**, Median **4.00 d**, P90 **33.60 d**, Max **100.00 d**.
 
 | # | Process Variant | Cases | Share (%) |
@@ -353,7 +354,7 @@ Device counts are not additive: a cross-firewall record appears under every invo
       "mapping_scope": {
         "filter": "FW-01-IN",
         "node": "fw-01",
-        "snapshot": "enterprise"
+        "snapshot": "enterprise-v011"
       },
       "mapping_source": "snapshot_config_and_operational_rule_inventory",
       "mapping_status": "matched",
@@ -370,7 +371,7 @@ Device counts are not additive: a cross-firewall record appears under every invo
       "mapping_scope": {
         "filter": "FW-02-IN",
         "node": "fw-02",
-        "snapshot": "enterprise"
+        "snapshot": "enterprise-v011"
       },
       "mapping_source": "snapshot_config_and_operational_rule_inventory",
       "mapping_status": "matched",
@@ -525,7 +526,7 @@ Evaluated against `reference_expected_findings.json` (50 rules). Reference contr
 
 ## 8. Prioritized Human Review for the Synthetic Scenario
 
-1. **Access review — Validate the Trust-Baseline Finding (`P09`):** Review and validate low-trust (`GUEST`) to high-trust (`DATABASE`) TCP/5432 forwarding against authoritative policy; the saved trace reaches a modeled boundary, not a live service.
+1. **Access review — Validate the Trust-Baseline Finding (`P09`):** Review and validate low-trust (`GUEST`) to high-trust (`DATABASE`) TCP/5432 forwarding against authoritative policy; the modeled trace reaches a modeled boundary, not a live service.
 2. **High — Resolve Conflicts, Cross-Firewall Drift, Expiry & Governance (`P05`, `P10`, `P11`, `P12`, `P01`, `P03`):** Reconcile opposing permit/deny pairs, align `POL-CUSTOMER-API` across `FW-01` and `FW-02`, remediate expired temporary rules, audit unapproved changes, and complete overdue rule attestations.
 3. **Review — Assess Candidates (`P02`, `P04`, `P06`, `P07`, `P08`):** Narrow broad wildcard access (`P07`), review differential-equivalent redundant lines (`P02`) and partial shadowing (`P04`), and verify owners/traffic before acting on zero-hit (`P06`) or retired-application (`P08`) candidates.
 4. **Operational Hygiene — Restore Telemetry Blind Spots (`P06 unknown`):** Fix incomplete daily hit-counter collection before evaluating utilization.

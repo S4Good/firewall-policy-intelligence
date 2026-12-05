@@ -168,7 +168,7 @@
     "display_status": "Batfish snapshot parsed and verified.",
     "endpoint": "localhost:9996",
     "engine": "pybatfish",
-    "execution_time_seconds": 11.05887,
+    "execution_time_seconds": 11.126412,
     "findings": [
       {
         "category_id": "P02",
@@ -694,7 +694,7 @@
               "mapping_scope": {
                 "filter": "FW-01-IN",
                 "node": "fw-01",
-                "snapshot": "enterprise"
+                "snapshot": "enterprise-v011"
               },
               "mapping_source": "snapshot_config_and_operational_rule_inventory",
               "mapping_status": "matched",
@@ -711,7 +711,7 @@
               "mapping_scope": {
                 "filter": "FW-02-IN",
                 "node": "fw-02",
-                "snapshot": "enterprise"
+                "snapshot": "enterprise-v011"
               },
               "mapping_source": "snapshot_config_and_operational_rule_inventory",
               "mapping_status": "matched",
@@ -834,7 +834,7 @@
         "status": "approved_requirement_verified"
       }
     ],
-    "snapshot": "enterprise",
+    "snapshot": "enterprise-v011",
     "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/enterprise",
     "snapshot_validation": {
       "config_file_count": 5,
@@ -1053,7 +1053,7 @@
       "display_status": "Batfish snapshot parsed and verified.",
       "endpoint": "localhost:9996",
       "engine": "pybatfish",
-      "execution_time_seconds": 11.05887,
+      "execution_time_seconds": 11.126412,
       "p02_differential_verification": {
         "candidates_tested": 5,
         "differing_flow_rows": 0,
@@ -1148,7 +1148,7 @@
           "status": "approved_requirement_verified"
         }
       ],
-      "snapshot": "enterprise",
+      "snapshot": "enterprise-v011",
       "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/enterprise",
       "snapshot_validation": {
         "config_file_count": 5,
@@ -1198,7 +1198,7 @@
       "status": "available"
     },
     "custom_governance": {
-      "execution_time_seconds": 0.926403,
+      "execution_time_seconds": 0.747097,
       "origin": "FPI deterministic policy checks (not OPI findings)",
       "review_sla_days": 30,
       "rule_review_interval_days": 180,
@@ -9100,7 +9100,7 @@
       ],
       "complete_records": 291075,
       "engine": "DuckDB",
-      "execution_time_seconds": 0.101407,
+      "execution_time_seconds": 0.102317,
       "missing_records": 925,
       "observation_days": 365,
       "record_completeness_pct": 99.68,
@@ -9124,7 +9124,7 @@
       "analysis_status": "completed",
       "engine": "Google Mangle via codeberg.org/TauCeti/mangle-go",
       "engine_version": "0.7.0",
-      "execution_time_seconds": 2.092864,
+      "execution_time_seconds": 1.644303,
       "findings": [
         {
           "category_id": "P07",
@@ -10752,7 +10752,7 @@
       },
       "engine": "Open Process Intelligence",
       "event_count": 2037,
-      "execution_time_seconds": 0.06669,
+      "execution_time_seconds": 0.058985,
       "start_activities": {
         "request_submitted": 500
       },
@@ -10804,19 +10804,35 @@
       "version": "0.1.0"
     }
   },
+  "execution_provenance": {
+    "batfish_executed": true,
+    "dataset_assessment_date": "2026-12-04",
+    "engines_executed": [
+      "pybatfish",
+      "mangle-go",
+      "duckdb",
+      "opi",
+      "fpi-custom-governance-check"
+    ],
+    "executed_at": "2026-12-05T18:25:48Z",
+    "execution_mode": "fresh_engine_execution",
+    "new_engine_execution": true,
+    "note": "Fresh local engine execution against the supplied operational dataset and Batfish snapshot.",
+    "report_generated_at": "2026-12-05T18:25:48Z"
+  },
   "execution_timings_seconds": {
-    "aggregation_seconds": 0.007739,
-    "batfish_seconds": 11.05887,
+    "aggregation_seconds": 0.004076,
+    "batfish_seconds": 11.126412,
     "benchmark_seconds": 0.0,
-    "custom_governance_seconds": 0.926403,
-    "duckdb_telemetry_seconds": 0.101407,
-    "ingestion_seconds": 0.220785,
-    "mangle_seconds": 2.092864,
-    "normalization_seconds": 0.069565,
-    "opi_seconds": 0.06669,
-    "summary_seconds": 0.125423,
-    "total_seconds": 15.342693,
-    "validation_seconds": 0.668592
+    "custom_governance_seconds": 0.747097,
+    "duckdb_telemetry_seconds": 0.102317,
+    "ingestion_seconds": 0.214851,
+    "mangle_seconds": 1.644303,
+    "normalization_seconds": 0.065876,
+    "opi_seconds": 0.058985,
+    "summary_seconds": 0.095353,
+    "total_seconds": 14.853102,
+    "validation_seconds": 0.790013
   },
   "findings": [
     {
@@ -13260,7 +13276,7 @@
             "mapping_scope": {
               "filter": "FW-01-IN",
               "node": "fw-01",
-              "snapshot": "enterprise"
+              "snapshot": "enterprise-v011"
             },
             "mapping_source": "snapshot_config_and_operational_rule_inventory",
             "mapping_status": "matched",
@@ -13277,7 +13293,7 @@
             "mapping_scope": {
               "filter": "FW-02-IN",
               "node": "fw-02",
-              "snapshot": "enterprise"
+              "snapshot": "enterprise-v011"
             },
             "mapping_source": "snapshot_config_and_operational_rule_inventory",
             "mapping_status": "matched",
@@ -37770,69 +37786,6 @@
     }
   ],
   "input_directory": "../synthetic-firewall-enterprise/data/synthetic/enterprise",
-  "report_revision": {
-    "basis": "Archived engine evidence and the matching synthetic dataset/snapshot",
-    "evidence_corrections": {
-      "corrected_p10_findings": [
-        {
-          "finding_id": "FIND-P10-ENT-R016-ENT-R017",
-          "mappings": [
-            {
-              "mapping_scope": {
-                "filter": "FW-01-IN",
-                "node": "fw-01",
-                "snapshot": "enterprise"
-              },
-              "mapping_source": "snapshot_config_and_operational_rule_inventory",
-              "mapping_status": "matched",
-              "matched_rule_id": "ENT-R001",
-              "matched_sequence_number": 10,
-              "policy_rule_id": "ENT-R016"
-            },
-            {
-              "mapping_scope": {
-                "filter": "FW-02-IN",
-                "node": "fw-02",
-                "snapshot": "enterprise"
-              },
-              "mapping_source": "snapshot_config_and_operational_rule_inventory",
-              "mapping_status": "matched",
-              "matched_rule_id": "ENT-R017",
-              "matched_sequence_number": 170,
-              "policy_rule_id": "ENT-R017"
-            }
-          ]
-        }
-      ],
-      "method": "offline_saved_evidence_mapping",
-      "new_batfish_queries": 0,
-      "snapshot_directory": "../synthetic-firewall-enterprise/snapshots/synthetic/enterprise"
-    },
-    "new_engine_execution": false,
-    "note": "Offline report correction; saved engine statuses/timings describe the original run, not current backend availability. No new packet-space or process analysis was performed. Finding statuses and independent fixture truth are unchanged.",
-    "operational_file_sha256": {
-      "applications.csv": "6a08949e2234ac10f76a3689d078498bd6ba0dc407f7f718eb6f1394689052da",
-      "assets.csv": "1f333450c4dcdc6a50a5b829e37bbf1a54f5a2042f939d929bb399af56bf73b1",
-      "change_event_log.parquet": "5deef20ccbe1c16e866c00146ee84a2611e9ad1aa8423cb987a0fbf77ab0936f",
-      "dataset_manifest.json": "6b2eef01aef6a136189858b597d0768549baa680de0e0e8d138da721405020a9",
-      "firewall_rules.csv": "3fad88363a44331f988050f12569e421a217541de42e7ffe023b399dd27a2d1b",
-      "firewalls.csv": "2fb3b980b320482f7233ac42c2fac3bb3c9c45f1de18d524d6f78474711b0065",
-      "network_topology.json": "7e7e584d8c843e7b60cf80d8aa8c255bdc7eae6bac0c15edccabe16237e59c59",
-      "network_zones.csv": "7e77d0c8e09ff4abac8f585736c716da31f938c0d27a4bd3960e08fe49156bee",
-      "rule_usage.parquet": "e7172f4edf667bb600242a63b8cfc17f6d06f651e3db0bc4bf3a9e81e6d2c320",
-      "security_policies.json": "bd2036b862db8bd2b5f9b11c094065d87a8bf9da5e9559070605aeaba21594d0"
-    },
-    "revision_date": "2026-12-05",
-    "snapshot_config_sha256": {
-      "FW-01.cfg": "c6fd0156859a84e309f28bbc6a986ce4c75f0aa0462f2ace6b5b7c73b3f401e9",
-      "FW-02.cfg": "a54496a6edd1af11914f23b4d691f0f3b2a030f788f68f576e3986ad60174e29",
-      "FW-03.cfg": "e8d5f7d71b1314bfc2e9f2bcaa6aebc696b34c32fc38eaf963edf3205ede4eae",
-      "FW-04.cfg": "d67f4c45ef7b90f67a5bcc7cdcf58ca67e7aad0093fc98502a23c29c3fa142f9",
-      "FW-05.cfg": "425dff48e183c99c4354067402943a5b8aa8b81ee3d4af25581f5eaca21e45e6"
-    },
-    "source_assessment_date": "2026-12-04",
-    "source_assessment_sha256": "651c0ddf38652f9bbaf0e2a137de3fedee2f86abf013b11355e1df578b751987"
-  },
   "schema_version": "1.3",
   "summary": {
     "assessment_coverage": [
@@ -37986,7 +37939,7 @@
         "analysis_status": "parsed",
         "display_status": "Batfish snapshot parsed and verified.",
         "engine_id": "pybatfish",
-        "execution_time_seconds": 11.05887,
+        "execution_time_seconds": 11.126412,
         "name": "Batfish / Pybatfish",
         "scope": "Cisco IOS ACL parsing, packet-space shadowing/redundancy/conflict, broad-access checks, cross-firewall comparison, and routed reachability (P02, P03, P04, P05, P07, P09, P10).",
         "status": "available",
@@ -37995,7 +37948,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "mangle-go",
-        "execution_time_seconds": 2.092864,
+        "execution_time_seconds": 1.644303,
         "name": "Google Mangle via codeberg.org/TauCeti/mangle-go",
         "scope": "Declarative logic for P01, P06, P08, P11 and approved exceptions with proofs.",
         "status": "available",
@@ -38004,7 +37957,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "duckdb",
-        "execution_time_seconds": 0.101407,
+        "execution_time_seconds": 0.102317,
         "name": "DuckDB Telemetry Analytics",
         "scope": "SQL aggregation of rule usage telemetry completeness and zero-hit windows.",
         "status": "available",
@@ -38013,7 +37966,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "opi",
-        "execution_time_seconds": 0.06669,
+        "execution_time_seconds": 0.058985,
         "name": "Open Process Intelligence",
         "scope": "Change-request process discovery, variants, throughput, and bottlenecks.",
         "status": "available",
@@ -38022,7 +37975,7 @@
       {
         "analysis_status": "completed",
         "engine_id": "fpi-custom-governance-check",
-        "execution_time_seconds": 0.926403,
+        "execution_time_seconds": 0.747097,
         "name": "FPI Custom Governance Checks",
         "scope": "Deterministic policy checks (separate from OPI) for P12 approval, SLA, review freshness, and required metadata.",
         "status": "available",
@@ -66308,7 +66261,7 @@
       ],
       "complete_records": 291075,
       "engine": "DuckDB",
-      "execution_time_seconds": 0.101407,
+      "execution_time_seconds": 0.102317,
       "missing_records": 925,
       "observation_days": 365,
       "record_completeness_pct": 99.68,
@@ -66331,11 +66284,11 @@
   },
   "synthetic": true,
   "timing_interpretation": {
-    "component_seconds": 14.246234,
-    "note": "The five component timers are sequential, not nested. Wall-clock time also includes ingestion, validation, normalization, aggregation, summary, optional benchmarking and uninstrumented orchestration/serialization overhead. Report rendering is outside the assessment timer. These are saved-run timings.",
-    "other_instrumented_pipeline_seconds": 1.092104,
-    "remaining_overhead_seconds": 0.004355,
-    "wall_clock_seconds": 15.342693
+    "component_seconds": 13.679114,
+    "note": "The five component timers are sequential, not nested. Wall-clock time also includes ingestion, validation, normalization, aggregation, summary, optional benchmarking and uninstrumented orchestration/serialization overhead. Report rendering is outside the assessment timer. Timings were recorded during this assessment execution.",
+    "other_instrumented_pipeline_seconds": 1.170169,
+    "remaining_overhead_seconds": 0.003819,
+    "wall_clock_seconds": 14.853102
   },
   "validation": {
     "status": "passed"

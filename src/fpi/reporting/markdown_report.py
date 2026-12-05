@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from fpi.adapters.batfish import BATFISH_UNAVAILABLE_MESSAGE
+from fpi.reporting.provenance import resolve_execution_provenance
 
 
 def _fmt_days(seconds: float | int | None) -> str:
@@ -55,6 +56,8 @@ def _sample_batfish_findings(findings: list[dict[str, Any]]) -> list[dict[str, A
 def render_markdown_report(
     report: dict[str, Any],
     reference_benchmark: dict[str, Any] | None = None,
+    *,
+    report_generated_at: str | None = None,
 ) -> str:
     """Render a comprehensive, evidence-backed technical Markdown assessment report."""
     summary = report["summary"]
@@ -71,11 +74,12 @@ def render_markdown_report(
     batfish = report["batfish"]
     technical = Counter(f["status"] for f in report["findings"] if f["category_id"] != "P12")
     governance = Counter(f["status"] for f in report["findings"] if f["category_id"] == "P12")
-    bf_ok = batfish.get("status") == "available" and batfish.get("analysis_status") == "parsed"
+    provenance = resolve_execution_provenance(report, report_generated_at=report_generated_at)
+    bf_ok = provenance["batfish_ok"]
 
     executed_count = sum(1 for row in coverage if row["execution_state"] == "executed")
     batfish_summary_line = (
-        "Completed in saved run "
+        f"{provenance['batfish_summary_prefix']} "
         f"(`Batfish {batfish.get('component_versions', {}).get('Batfish', '')}`): "
         f"{len(batfish.get('parse_results', []))} device configs parsed (`PASSED`), "
         f"{batfish.get('diagnostics', {}).get('init_issues_count', 0)} init issues, "
@@ -101,7 +105,10 @@ def render_markdown_report(
         "## 1. Executive Summary",
         "",
         f"- **Dataset ID:** `{report.get('dataset_id')}` (synthetic: `{report.get('synthetic')}`)",
-        f"- **Assessment Date:** `{report.get('assessment_date')}`",
+        f"- **Dataset Assessment Date:** `{provenance['dataset_assessment_date']}`",
+        f"- **Execution Provenance:** `{provenance['mode']}` — {provenance['mode_label']}",
+        f"- **Engine Execution Timestamp (UTC):** `{provenance['executed_at_display']}`",
+        f"- **Report Generated Timestamp (UTC):** `{provenance['report_generated_at']}`",
         f"- **Category Coverage:** **{executed_count} / {len(coverage)}** problem categories "
         "genuinely evaluated.",
         f"- **Scope Assessed:** **{inv['firewalls']} firewalls**, **{inv['firewall_rules']} "
@@ -151,8 +158,9 @@ def render_markdown_report(
         "6. **Supplementary policy logic:** Python selects broad-access candidates for P07, "
         "applies a low-to-high-trust baseline for P09, and links shared policy subjects for P10. "
         "These components collaborate; they are not independent validators. See "
-        "[policy-context-checks.md](../../docs/policy-context-checks.md). P09's saved trace "
-        "exits the modeled network toward Database; it does not establish host/service delivery.",
+        f"[policy-context-checks.md](../../docs/policy-context-checks.md). "
+        f"{provenance['p09_trace_label']} exits the modeled network toward Database; "
+        "it does not establish host/service delivery.",
         "7. **Ground-Truth Isolation:** Detection engines never read `*_expected_findings.json`; "
         "ground truth is loaded solely by `fpi.benchmarking.compare` when `--benchmark` is passed.",
         "",
@@ -160,16 +168,26 @@ def render_markdown_report(
         "",
         "### Engine Availability and Runtime",
         "",
-        "| Engine | Version | Status | Analysis Status | Runtime | Scope |",
+        f"| Engine | Version | {provenance['engine_table_status_header']} "
+        "| Analysis Status | Runtime | Scope |",
         "|---|---|---|---|---:|---|",
     ]
-    if report.get("report_revision"):
-        revision = report["report_revision"]
+    if provenance["is_offline_refresh"]:
+        marker = lines.index("## 1. Executive Summary")
+        rev_prefix = (
+            f"Reporting correction: **{provenance['revision_date']}**. "
+            if provenance["revision_date"]
+            else ""
+        )
+        lines[marker:marker] = [
+            f"{rev_prefix}Recomputed from saved evidence; this is not a new Batfish scan. "
+            "Engine statuses and timings describe the original assessment.",
+            "",
+        ]
+    elif provenance["is_unspecified"]:
         marker = lines.index("## 1. Executive Summary")
         lines[marker:marker] = [
-            f"Reporting correction: **{revision.get('revision_date', '')}**. Recomputed from "
-            "saved evidence; engine statuses and timings describe the original assessment. "
-            "No new Batfish scan was performed.",
+            f"{provenance['disclaimer']}",
             "",
         ]
     for eng in engines_avail:
@@ -189,8 +207,7 @@ def render_markdown_report(
             f"pipeline wall-clock is {_fmt_seconds(total_seconds)}. "
             f"The remaining {_fmt_seconds(max(0.0, total_seconds - component_seconds))} "
             "covers work outside component timers, including ingestion, normalization, "
-            "aggregation and orchestration. Saved timings describe the original run; "
-            "report correction does not imply a new scan.",
+            f"aggregation and orchestration. {provenance['timing_note']}",
             "",
             "### Assessment Coverage Matrix (P01–P12)",
             "",
@@ -528,7 +545,8 @@ def render_markdown_report(
             "",
             "1. **Access review — Validate the Trust-Baseline Finding (`P09`):** Review and "
             "validate low-trust (`GUEST`) to high-trust (`DATABASE`) TCP/5432 forwarding against "
-            "authoritative policy; the saved trace reaches a modeled boundary, not a live service.",
+            f"authoritative policy; {provenance['p09_md_trace_label']} reaches a modeled boundary, "
+            "not a live service.",
             "2. **High — Resolve Conflicts, Cross-Firewall Drift, Expiry & Governance "
             "(`P05`, `P10`, `P11`, `P12`, `P01`, `P03`):** Reconcile opposing permit/deny pairs, "
             "align `POL-CUSTOMER-API` across `FW-01` and `FW-02`, remediate expired temporary "
@@ -560,11 +578,17 @@ def write_markdown_report(
     report: dict[str, Any],
     output_path: Path | str,
     reference_benchmark: dict[str, Any] | None = None,
+    *,
+    report_generated_at: str | None = None,
 ) -> None:
     path = Path(output_path).expanduser().resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        render_markdown_report(report, reference_benchmark=reference_benchmark),
+        render_markdown_report(
+            report,
+            reference_benchmark=reference_benchmark,
+            report_generated_at=report_generated_at,
+        ),
         encoding="utf-8",
         newline="\n",
     )

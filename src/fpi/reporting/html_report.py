@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from fpi.adapters.batfish import BATFISH_UNAVAILABLE_MESSAGE
+from fpi.reporting.provenance import resolve_execution_provenance
 
 
 def _esc(value: Any) -> str:
@@ -55,6 +56,8 @@ def _benchmark_counts(benchmark: dict[str, Any]) -> tuple[int, int, int]:
 def render_html_report(
     report: dict[str, Any],
     reference_benchmark: dict[str, Any] | None = None,
+    *,
+    report_generated_at: str | None = None,
 ) -> str:
     """Keep the executive view short; preserve evidence and qualifications on demand."""
     summary = report["summary"]
@@ -69,10 +72,11 @@ def render_html_report(
     timings = report["execution_timings_seconds"]
     opi = report["engines"]["opi"]
     batfish = report["batfish"]
-    bf_ok = batfish.get("status") == "available" and batfish.get("analysis_status") == "parsed"
+    provenance = resolve_execution_provenance(report, report_generated_at=report_generated_at)
+    bf_ok = provenance["batfish_ok"]
     executed = sum(c["execution_state"] == "executed" for c in coverage)
     batfish_categories = [c["category_id"] for c in coverage if "batfish" in c["engine"].lower()]
-    bf_label = "Saved Batfish run: completed" if bf_ok else BATFISH_UNAVAILABLE_MESSAGE
+    bf_label = provenance["batfish_label"]
     technical_ids = {
         str(rid) for f in findings if f["category_id"] != "P12" for rid in f["subject_ids"]
     }
@@ -121,7 +125,7 @@ def render_html_report(
         "Device associations — cross-firewall records count once per involved firewall",
     )
     engine_table = _table(
-        ["Component", "Version", "Saved-run status", "Runtime"],
+        ["Component", "Version", provenance["engine_table_status_header"], "Runtime"],
         [
             [
                 e["name"],
@@ -140,7 +144,8 @@ def render_html_report(
         f"Listed components: {_fmt_sec(component_seconds)}; pipeline wall-clock: "
         f"{_fmt_sec(total_seconds)}. The remaining "
         f"{_fmt_sec(max(0.0, total_seconds - component_seconds))} covers pipeline work outside "
-        "these component timers, including ingestion, normalization and aggregation."
+        "these component timers, including ingestion, normalization and aggregation. "
+        f"{provenance['timing_note']}"
     )
 
     rule_rows = fsum.get("rule_summary", [])
@@ -289,20 +294,17 @@ passes.</p>
     diag = batfish.get("diagnostics", {})
     parse_count = len(batfish.get("parse_results", []))
     batfish_note = (
-        f"The saved run parsed {parse_count} configurations; "
+        f"{provenance['parse_prefix']} {parse_count} configurations; "
         f"{diag.get('parse_warnings_count', 0)} parse warnings and "
         f"{diag.get('init_issues_count', 0)} initialization issues were recorded."
         if bf_ok
         else BATFISH_UNAVAILABLE_MESSAGE
     )
-    revision = report.get("report_revision", {})
-    revision_text = ""
-    if revision:
-        revision_text = (
-            '<p class="muted small">Reporting correction: '
-            f"{_esc(revision.get('revision_date', revision.get('date', '')))}. "
-            "Recomputed from saved evidence; this is not a new Batfish scan.</p>"
-        )
+    provenance_text = (
+        f'<p class="muted small">{_esc(provenance["html_header_note"])}</p>'
+        if provenance["html_header_note"]
+        else ""
+    )
     governance_table = _table(
         ["Governance observation", "Records"],
         [[reason, count] for reason, count in gov.get("by_reason", {}).items()],
@@ -369,11 +371,13 @@ Priorities describe simulated scenarios; this report makes no claims about a rea
 organization.</div>
 <header>
 <h1>Nexora · Firewall policy assessment</h1>
-<p class="muted">Evidence date: {_esc(report.get("assessment_date"))} ·
+<p class="muted">Dataset assessment date: {_esc(provenance["dataset_assessment_date"])} ·
 Dataset: {_esc(report.get("dataset_id"))} · Read-only analysis</p>
+<p class="muted small">Engine execution: {_esc(provenance["executed_at_display"])} ·
+Report generated: {_esc(provenance["report_generated_at"])}</p>
 <div class="pills"><span class="pill">{executed}/{len(coverage)} categories evaluated</span>
 <span class="pill">{_esc(bf_label)}</span></div>
-{revision_text}
+{provenance_text}
 </header>
 <section id="company-profile">
 <h2>01 · The company and its data</h2>
@@ -449,17 +453,18 @@ produce P12 governance findings.</p>
 <p class="muted">The components collaborate. They are isolated from benchmark ground truth,
 not independent of one another. Batfish contributes to {_esc(", ".join(batfish_categories))};
 collective coverage is {executed}/{len(coverage)} categories.</p>
-<details><summary>Saved execution, policy checks and evidence</summary><div class="details-body">
-<p>{_esc(batfish_note)} This describes the saved assessment; it does not check whether the
-backend is running now.</p>{engine_table}<p class="muted">{_esc(runtime_note)}</p>
+<details><summary>{_esc(provenance["details_summary"])}</summary><div class="details-body">
+<p>{_esc(batfish_note)} {_esc(provenance["context_note"])}</p>
+{engine_table}<p class="muted">{_esc(runtime_note)}</p>
 <p>Python supplies the business context: P07 flags broad-access review candidates;
 P09 applies a low-to-high-trust zone baseline to modeled forwarding; P10 compares witness actions
 in
 firewalls associated with the same declared policy. A differing witness establishes a
 specific inconsistency. Agreeing sampled flows do not prove whole-policy equivalence.</p>
-<p>The saved P09 trace exits the modeled network toward the Database zone. It proves
-forwarding at that boundary, not delivery to a database host or service. The trust baseline
-and P07 broad-access heuristic require validation against authoritative business requirements.</p>
+<p>{_esc(provenance["p09_trace_label"])} exits the modeled network toward the Database zone.
+It proves forwarding at that boundary, not delivery to a database host or service. The trust
+baseline and P07 broad-access heuristic require validation against authoritative business
+requirements.</p>
 <p><a href="../../docs/policy-context-checks.md">Supplementary policy-check definitions</a></p>
 <p>P10 evidence distinguishes the <strong>policy-linked rule</strong> from the
 <strong>rule actually matched</strong>. An earlier rule may determine the effective action.</p>
@@ -514,11 +519,17 @@ def write_html_report(
     report: dict[str, Any],
     output_path: Path | str,
     reference_benchmark: dict[str, Any] | None = None,
+    *,
+    report_generated_at: str | None = None,
 ) -> None:
     path = Path(output_path).expanduser().resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        render_html_report(report, reference_benchmark=reference_benchmark),
+        render_html_report(
+            report,
+            reference_benchmark=reference_benchmark,
+            report_generated_at=report_generated_at,
+        ),
         encoding="utf-8",
         newline="\n",
     )
